@@ -1671,6 +1671,7 @@
   var photoMgrCloseBtn = $('photoMgrCloseBtn');
   var photoMgrAddBtn = $('photoMgrAddBtn');
   var photoMgrClearBtn = $('photoMgrClearBtn');
+  var photoMgrSaveBtn = $('photoMgrSaveBtn');
 
   var photoLightbox = $('photoLightbox');
   var lightboxImg = $('lightboxImg');
@@ -2004,30 +2005,95 @@
     }
   }
 
-  /* --- Photo Manager Sheet UI (Instant Open + Chunked 4x5 Pagination for iPad Air 2) --- */
+  /* --- Photo Manager Sheet UI (Checkbox Selection + Save, Chunked 4x5 Pagination) --- */
   var PHOTO_MGR_PAGE_SIZE = 20;
   var photoMgrDirty = true;
   var photoMgrOpenedAt = 0;
   var photoMgrRenderToken = 0;
   var photoMgrShownLimit = PHOTO_MGR_PAGE_SIZE;
+  var photoMgrUncheckedIds = {};
+
+  function getUncheckedCount() {
+    var cnt = 0;
+    var i;
+    for (i = 0; i < savedPhotoItems.length; i++) {
+      if (photoMgrUncheckedIds[savedPhotoItems[i].id]) {
+        cnt += 1;
+      }
+    }
+    return cnt;
+  }
+
+  function updatePhotoMgrSelectionSummary() {
+    var total = savedPhotoItems.length;
+    if (total === 0) {
+      photoMgrSub.textContent = '현재 기본 샘플 사진 사용 중 · 사진을 추가하면 기기에 영구 저장됩니다';
+      if (photoMgrClearBtn) {
+        photoMgrClearBtn.textContent = '전체 해제';
+        photoMgrClearBtn.disabled = true;
+      }
+      if (photoMgrSaveBtn) {
+        photoMgrSaveBtn.textContent = '저장';
+        photoMgrSaveBtn.className = 'photo-mgr-save-btn';
+      }
+      return;
+    }
+
+    var unchecked = getUncheckedCount();
+    var selected = total - unchecked;
+    if (unchecked > 0) {
+      photoMgrSub.textContent = '총 ' + total + '장 중 ' + selected + '장 선택됨 · ' + unchecked + '장 제외 예정 (저장 시 반영)';
+    } else {
+      photoMgrSub.textContent = '총 ' + total + '장 모두 선택됨 · 제외할 사진을 눌러 체크를 해제하세요';
+    }
+
+    if (photoMgrClearBtn) {
+      photoMgrClearBtn.disabled = false;
+      photoMgrClearBtn.textContent = selected === 0 ? '전체 선택' : '전체 해제';
+    }
+    if (photoMgrSaveBtn) {
+      if (unchecked > 0) {
+        photoMgrSaveBtn.textContent = '저장 (' + unchecked + '장 제외)';
+        photoMgrSaveBtn.className = 'photo-mgr-save-btn has-removals';
+      } else {
+        photoMgrSaveBtn.textContent = '저장';
+        photoMgrSaveBtn.className = 'photo-mgr-save-btn';
+      }
+    }
+  }
 
   function buildThumbNode(item) {
+    var isUnchecked = !!photoMgrUncheckedIds[item.id];
     var wrap = document.createElement('div');
-    wrap.className = 'photo-thumb-item';
+    wrap.className = isUnchecked ? 'photo-thumb-item is-unchecked' : 'photo-thumb-item';
+    wrap.setAttribute('data-photo-id', item.id);
+    wrap.setAttribute('role', 'checkbox');
+    wrap.setAttribute('aria-checked', isUnchecked ? 'false' : 'true');
     var img = document.createElement('img');
     img.className = 'photo-thumb-img';
     img.alt = '저장된 사진';
     img.setAttribute('decoding', 'async');
     img.src = item.thumbUrl || item.url;
-    var delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'photo-thumb-del';
-    delBtn.setAttribute('data-photo-id', item.id);
-    delBtn.setAttribute('aria-label', '사진 삭제');
-    delBtn.textContent = '✕';
+    var checkBadge = document.createElement('span');
+    checkBadge.className = 'photo-thumb-check';
+    checkBadge.setAttribute('aria-hidden', 'true');
+    checkBadge.textContent = '✓';
     wrap.appendChild(img);
-    wrap.appendChild(delBtn);
+    wrap.appendChild(checkBadge);
     return wrap;
+  }
+
+  function syncVisibleThumbCheckStates() {
+    if (!photoMgrGrid) return;
+    var nodes = photoMgrGrid.querySelectorAll('.photo-thumb-item');
+    var i, id, isUnchecked;
+    for (i = 0; i < nodes.length; i++) {
+      id = nodes[i].getAttribute('data-photo-id');
+      isUnchecked = !!photoMgrUncheckedIds[id];
+      nodes[i].className = isUnchecked ? 'photo-thumb-item is-unchecked' : 'photo-thumb-item';
+      nodes[i].setAttribute('aria-checked', isUnchecked ? 'false' : 'true');
+    }
+    updatePhotoMgrSelectionSummary();
   }
 
   function renderPhotoManagerRange(startIdx, endIdx, token) {
@@ -2069,9 +2135,9 @@
     photoMgrRenderToken += 1;
     var token = photoMgrRenderToken;
 
+    updatePhotoMgrSelectionSummary();
+
     if (savedPhotoItems.length === 0) {
-      photoMgrSub.textContent = '현재 기본 샘플 사진 사용 중 · 사진을 추가하면 기기에 영구 저장됩니다';
-      photoMgrClearBtn.disabled = true;
       photoMgrGrid.innerHTML =
         '<div class="photo-mgr-empty">' +
         '아직 저장된 내 사진이 없습니다.<br>' +
@@ -2081,8 +2147,6 @@
       return;
     }
 
-    photoMgrSub.textContent = '아이패드에 영구 저장된 내 사진 ' + savedPhotoItems.length + '장 (자동 경량 압축)';
-    photoMgrClearBtn.disabled = false;
     photoMgrShownLimit = PHOTO_MGR_PAGE_SIZE;
     photoMgrGrid.innerHTML = '';
 
@@ -2092,6 +2156,7 @@
 
   function openPhotoManager() {
     photoMgrOpenedAt = Date.now();
+    photoMgrUncheckedIds = {};
     photoMgrSheet.className = 'photo-mgr-sheet visible';
     photoMgrSheet.setAttribute('aria-hidden', 'false');
     if (photoMgrDirty) {
@@ -2099,6 +2164,8 @@
       window.setTimeout(function () {
         renderPhotoManager(true);
       }, 16);
+    } else {
+      syncVisibleThumbCheckStates();
     }
   }
 
@@ -2273,42 +2340,87 @@
 
   if (photoMgrClearBtn) {
     photoMgrClearBtn.addEventListener('click', function () {
-      idbClearAllPhotos()
-        .catch(function () {})
-        .then(function () {
-          savedPhotoItems = [];
-          syncActivePhotoList(0, true);
-          showVoiceToast('저장된 사진을 모두 삭제하고 기본 사진으로 복원했습니다.', false);
-        });
+      if (!savedPhotoItems.length) return;
+      var unchecked = getUncheckedCount();
+      var selectAll = (unchecked === savedPhotoItems.length);
+      var i;
+      photoMgrUncheckedIds = {};
+      if (!selectAll) {
+        for (i = 0; i < savedPhotoItems.length; i++) {
+          photoMgrUncheckedIds[savedPhotoItems[i].id] = true;
+        }
+      }
+      syncVisibleThumbCheckStates();
+    });
+  }
+
+  if (photoMgrSaveBtn) {
+    photoMgrSaveBtn.addEventListener('click', function () {
+      var toRemove = [];
+      var kept = [];
+      var i;
+      for (i = 0; i < savedPhotoItems.length; i++) {
+        if (photoMgrUncheckedIds[savedPhotoItems[i].id]) {
+          toRemove.push(savedPhotoItems[i].id);
+        } else {
+          kept.push(savedPhotoItems[i]);
+        }
+      }
+
+      if (toRemove.length === 0) {
+        closePhotoManager();
+        return;
+      }
+
+      var delChain = Promise.resolve();
+      for (i = 0; i < toRemove.length; i++) {
+        (function (pid) {
+          delChain = delChain.then(function () {
+            return idbDeletePhoto(pid).catch(function () {});
+          });
+        })(toRemove[i]);
+      }
+
+      delChain.then(function () {
+        savedPhotoItems = kept;
+        photoMgrUncheckedIds = {};
+        syncActivePhotoList(0, true);
+        closePhotoManager();
+        if (kept.length === 0) {
+          showVoiceToast('선택 해제된 ' + toRemove.length + '장을 제외하고 기본 사진으로 복원했습니다.', false);
+        } else {
+          showVoiceToast(toRemove.length + '장 제외 · ' + kept.length + '장으로 저장되었습니다.', false);
+        }
+      });
     });
   }
 
   if (photoMgrGrid) {
     photoMgrGrid.addEventListener('click', function (e) {
       var target = e.target;
-      if (!target || target.tagName !== 'BUTTON') return;
-      if (target.id === 'photoMgrMoreBtn') {
-        var prevEnd = photoMgrShownLimit;
-        photoMgrShownLimit = Math.min(savedPhotoItems.length, photoMgrShownLimit + PHOTO_MGR_PAGE_SIZE);
-        renderPhotoManagerRange(prevEnd, photoMgrShownLimit, photoMgrRenderToken);
-        return;
-      }
-      var photoId = target.getAttribute('data-photo-id');
-      if (!photoId) return;
-      idbDeletePhoto(photoId)
-        .catch(function () {})
-        .then(function () {
-          var nextList = [];
-          var i;
-          for (i = 0; i < savedPhotoItems.length; i++) {
-            if (String(savedPhotoItems[i].id) !== String(photoId)) {
-              nextList.push(savedPhotoItems[i]);
-            }
+      while (target && target !== photoMgrGrid) {
+        if (target.id === 'photoMgrMoreBtn') {
+          var prevEnd = photoMgrShownLimit;
+          photoMgrShownLimit = Math.min(savedPhotoItems.length, photoMgrShownLimit + PHOTO_MGR_PAGE_SIZE);
+          renderPhotoManagerRange(prevEnd, photoMgrShownLimit, photoMgrRenderToken);
+          return;
+        }
+        var photoId = target.getAttribute && target.getAttribute('data-photo-id');
+        if (photoId) {
+          if (photoMgrUncheckedIds[photoId]) {
+            delete photoMgrUncheckedIds[photoId];
+            target.className = 'photo-thumb-item';
+            target.setAttribute('aria-checked', 'true');
+          } else {
+            photoMgrUncheckedIds[photoId] = true;
+            target.className = 'photo-thumb-item is-unchecked';
+            target.setAttribute('aria-checked', 'false');
           }
-          savedPhotoItems = nextList;
-          syncActivePhotoList(0, true);
-          showVoiceToast('사진을 삭제했습니다.', false);
-        });
+          updatePhotoMgrSelectionSummary();
+          return;
+        }
+        target = target.parentNode;
+      }
     });
   }
 

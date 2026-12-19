@@ -4206,30 +4206,50 @@ button:active {
   border-radius: 12px;
   overflow: hidden;
   background-color: #E5E5EA;
+  border: 2.5px solid #007AFF;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-transition: opacity 0.15s ease, border-color 0.15s ease;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.photo-thumb-item.is-unchecked {
+  border-color: transparent;
+  opacity: 0.38;
 }
 
 .photo-thumb-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 22%;
   display: block;
+  pointer-events: none;
 }
 
-.photo-thumb-del {
+.photo-thumb-check {
   position: absolute;
-  top: 5px;
-  right: 5px;
+  top: 6px;
+  right: 6px;
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background-color: rgba(255, 59, 48, 0.92);
+  background-color: #007AFF;
   color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 24px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 22px;
   text-align: center;
+  border: 2px solid #FFFFFF;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.photo-thumb-item.is-unchecked .photo-thumb-check {
+  background-color: rgba(20, 22, 28, 0.45);
+  color: transparent;
+  border-color: rgba(255, 255, 255, 0.85);
 }
 
 .photo-mgr-more-btn {
@@ -4256,8 +4276,6 @@ button:active {
 .photo-mgr-add-btn {
   position: relative;
   overflow: hidden;
-  -webkit-flex: 1;
-  flex: 1;
   display: -webkit-flex;
   display: flex;
   -webkit-align-items: center;
@@ -4265,28 +4283,47 @@ button:active {
   -webkit-justify-content: center;
   justify-content: center;
   height: 42px;
+  padding: 0 18px;
   border-radius: 13px;
-  background-color: #007AFF;
-  color: #FFFFFF;
-  font-size: 14px;
+  background-color: #F2F2F7;
+  color: #1D1D1F;
+  font-size: 13.5px;
   font-weight: 700;
-  margin-right: 10px;
+  margin-right: 8px;
   cursor: pointer;
 }
 
 .photo-mgr-clear-btn {
-  width: 112px;
   height: 42px;
+  padding: 0 16px;
   border-radius: 13px;
-  background-color: #FFF0EF;
-  color: #FF3B30;
+  background-color: #F2F2F7;
+  color: #6E6E73;
   font-size: 13.5px;
   font-weight: 700;
-  border: 1px solid rgba(255, 59, 48, 0.22);
+  margin-right: 10px;
 }
 
 .photo-mgr-clear-btn:disabled {
   opacity: 0.4;
+}
+
+.photo-mgr-save-btn {
+  -webkit-flex: 1;
+  flex: 1;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 13px;
+  background-color: #007AFF;
+  color: #FFFFFF;
+  font-size: 14.5px;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(0, 122, 255, 0.25);
+}
+
+.photo-mgr-save-btn.has-removals {
+  background-color: #FF3B30;
+  box-shadow: 0 3px 10px rgba(255, 59, 48, 0.26);
 }
 
 /* ==========================================================
@@ -4885,7 +4922,12 @@ body.is-night-mode .voice-chip {
   color: #64D2FF;
 }
 
-body.is-night-mode .photo-mgr-clear-btn,
+body.is-night-mode .photo-mgr-add-btn,
+body.is-night-mode .photo-mgr-clear-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #E5E5EA;
+  border: none;
+}
 body.is-night-mode .schedule-unlink-btn {
   background-color: rgba(255, 69, 58, 0.2);
   color: #FF6961;
