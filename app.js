@@ -1199,8 +1199,7 @@
   var timerPlus10Btn = $('timerPlus10Btn');
   var timerStartPauseBtn = $('timerStartPauseBtn');
   var timerResetBtn = $('timerResetBtn');
-  var topTimerPill = $('topTimerPill');
-  var topTimerPillText = $('topTimerPillText');
+  var topStatusPills = $('topStatusPills');
 
   var timers = [
     {
@@ -1272,33 +1271,123 @@
     return pad2(m) + ':' + pad2(s);
   }
 
+  var lastSlotsSig = '';
+  var lastTopPillsSig = '';
+
+  function getSlotLabelText(t) {
+    return (timers.length === 1 && !t.running)
+      ? ('타이머 ' + t.num)
+      : (t.num + ' · ' + formatMMSS(t.remainingSeconds));
+  }
+
   function renderTimerSlots() {
     if (!timerSlotsBar) return;
-    var html = '';
-    var i, t, cls, label;
+    var sigParts = [String(activeTimerIndex), String(timers.length)];
+    var i, t;
     for (i = 0; i < timers.length; i++) {
-      t = timers[i];
-      cls = 'timer-slot-chip';
-      if (i === activeTimerIndex) cls += ' is-active';
-      if (t.running) cls += ' is-running';
-
-      label = timers.length === 1 && !t.running
-        ? '타이머 ' + t.num
-        : t.num + ' · ' + formatMMSS(t.remainingSeconds);
-
-      html +=
-        '<button type="button" class="' + cls + '" data-timer-idx="' + i + '">' +
-        (t.running ? '<span class="timer-slot-dot" aria-hidden="true"></span>' : '') +
-        '<span>' + label + '</span>' +
-        (timers.length > 1
-          ? '<span class="timer-slot-del" data-del-idx="' + i + '" role="button" aria-label="타이머 ' + t.num + ' 삭제">✕</span>'
-          : '') +
-        '</button>';
+      sigParts.push(timers[i].num + ':' + (timers[i].running ? '1' : '0'));
     }
-    if (timers.length < MAX_TIMERS) {
-      html += '<button type="button" class="timer-slot-add" id="addTimerSlotBtn">+ 추가</button>';
+    var sig = sigParts.join('|');
+
+    // Only rebuild slot buttons when structure/state changes — never destroy DOM under user's finger on 1s ticks!
+    if (sig !== lastSlotsSig) {
+      lastSlotsSig = sig;
+      var html = '';
+      var cls;
+      for (i = 0; i < timers.length; i++) {
+        t = timers[i];
+        cls = 'timer-slot-chip';
+        if (i === activeTimerIndex) cls += ' is-active';
+        if (t.running) cls += ' is-running';
+        if (timers.length > 1) cls += ' has-del';
+
+        html +=
+          '<div class="' + cls + '">' +
+          '<button type="button" class="timer-slot-select" data-timer-idx="' + i + '">' +
+          (t.running ? '<span class="timer-slot-dot" aria-hidden="true"></span>' : '') +
+          '<span data-slot-label-idx="' + i + '">' + getSlotLabelText(t) + '</span>' +
+          '</button>' +
+          (timers.length > 1
+            ? '<button type="button" class="timer-slot-del" data-del-idx="' + i + '" aria-label="타이머 ' + t.num + ' 삭제">✕</button>'
+            : '') +
+          '</div>';
+      }
+      if (timers.length < MAX_TIMERS) {
+        html += '<button type="button" class="timer-slot-add" id="addTimerSlotBtn">+ 추가</button>';
+      }
+      timerSlotsBar.innerHTML = html;
+    } else {
+      var labelSpans = timerSlotsBar.querySelectorAll('[data-slot-label-idx]');
+      for (i = 0; i < labelSpans.length; i++) {
+        var idx = parseInt(labelSpans[i].getAttribute('data-slot-label-idx'), 10);
+        if (!isNaN(idx) && timers[idx]) {
+          labelSpans[i].textContent = getSlotLabelText(timers[idx]);
+        }
+      }
     }
-    timerSlotsBar.innerHTML = html;
+  }
+
+  function renderTopTimerPills() {
+    var runningIndices = [];
+    var sleepParts = [];
+    var ri, rt, pillLabel;
+    for (ri = 0; ri < timers.length; ri++) {
+      rt = timers[ri];
+      if (!rt.running) continue;
+      runningIndices.push(ri);
+      pillLabel = (timers.length === 1)
+        ? ('타이머 ' + formatMMSS(rt.remainingSeconds))
+        : (rt.num + ' · ' + formatMMSS(rt.remainingSeconds));
+      sleepParts.push(pillLabel);
+    }
+
+    if (topStatusPills) {
+      var topSig = timers.length + '|' + runningIndices.map(function (idx) {
+        return idx + ':' + timers[idx].num;
+      }).join(',');
+
+      if (topSig !== lastTopPillsSig) {
+        lastTopPillsSig = topSig;
+        var runningHtml = '';
+        for (ri = 0; ri < runningIndices.length; ri++) {
+          var tIdx = runningIndices[ri];
+          rt = timers[tIdx];
+          pillLabel = (timers.length === 1)
+            ? ('타이머 ' + formatMMSS(rt.remainingSeconds))
+            : (rt.num + ' · ' + formatMMSS(rt.remainingSeconds));
+          runningHtml +=
+            '<button type="button" class="status-pill status-pill-timer visible" data-top-timer-idx="' + tIdx + '" title="타이머 ' + rt.num + ' 보기">' +
+            '<span class="status-pill-dot"></span>' +
+            '<span data-top-pill-label-idx="' + tIdx + '">' + pillLabel + '</span>' +
+            '</button>';
+        }
+        topStatusPills.innerHTML = runningHtml;
+      } else {
+        var topSpans = topStatusPills.querySelectorAll('[data-top-pill-label-idx]');
+        for (ri = 0; ri < topSpans.length; ri++) {
+          var pIdx = parseInt(topSpans[ri].getAttribute('data-top-pill-label-idx'), 10);
+          if (!isNaN(pIdx) && timers[pIdx]) {
+            rt = timers[pIdx];
+            topSpans[ri].textContent = (timers.length === 1)
+              ? ('타이머 ' + formatMMSS(rt.remainingSeconds))
+              : (rt.num + ' · ' + formatMMSS(rt.remainingSeconds));
+          }
+        }
+      }
+    }
+
+    if (sleepParts.length > 0) {
+      if (sleepTimerPill) {
+        sleepTimerPill.textContent = sleepParts.length === 1
+          ? (timers.length === 1 ? sleepParts[0] : '타이머 ' + sleepParts[0])
+          : ('타이머 ' + sleepParts.join('  ·  '));
+        sleepTimerPill.className = 'sleep-timer-pill visible';
+      }
+    } else {
+      if (sleepTimerPill) {
+        sleepTimerPill.className = 'sleep-timer-pill';
+      }
+    }
   }
 
   function renderTimer() {
@@ -1321,29 +1410,7 @@
 
     highlightActivePreset(t.remainingSeconds);
     renderTimerSlots();
-
-    var soonestIdx = getSoonestRunningTimerIndex();
-    var runningCnt = getRunningCount();
-    if (soonestIdx !== -1) {
-      var st = timers[soonestIdx];
-      var extra = runningCnt > 1 ? ' (+' + (runningCnt - 1) + ')' : '';
-      var pillStr = '타이머 ' + formatMMSS(st.remainingSeconds) + extra;
-      if (topTimerPill && topTimerPillText) {
-        topTimerPillText.textContent = pillStr;
-        topTimerPill.className = 'status-pill status-pill-timer visible';
-      }
-      if (sleepTimerPill) {
-        sleepTimerPill.textContent = pillStr;
-        sleepTimerPill.className = 'sleep-timer-pill visible';
-      }
-    } else {
-      if (topTimerPill) {
-        topTimerPill.className = 'status-pill status-pill-timer';
-      }
-      if (sleepTimerPill) {
-        sleepTimerPill.className = 'sleep-timer-pill';
-      }
-    }
+    renderTopTimerPills();
   }
 
   function highlightActivePreset(seconds) {
@@ -2432,14 +2499,22 @@
       goToPage(1);
     });
   }
-  if (topTimerPill) {
-    topTimerPill.addEventListener('click', function () {
-      var soonestIdx = getSoonestRunningTimerIndex();
-      if (soonestIdx !== -1) {
-        activeTimerIndex = soonestIdx;
-        renderTimer();
+  if (topStatusPills) {
+    topStatusPills.addEventListener('click', function (e) {
+      var target = e.target;
+      while (target && target !== topStatusPills) {
+        var idxAttr = target.getAttribute && target.getAttribute('data-top-timer-idx');
+        if (idxAttr !== null && idxAttr !== '') {
+          var idx = parseInt(idxAttr, 10);
+          if (!isNaN(idx) && idx >= 0 && idx < timers.length) {
+            activeTimerIndex = idx;
+            renderTimer();
+          }
+          goToPage(0);
+          return;
+        }
+        target = target.parentNode;
       }
-      goToPage(0);
     });
   }
 

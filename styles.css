@@ -1770,9 +1770,9 @@ button:active {
 }
 
 .timer-slot-chip {
-  height: 26px;
-  padding: 0 9px;
-  border-radius: 13px;
+  height: 28px;
+  padding: 0;
+  border-radius: 14px;
   background-color: #F2F2F7;
   color: #6E6E73;
   font-size: 11.5px;
@@ -1787,6 +1787,26 @@ button:active {
   font-variant-numeric: tabular-nums;
   -webkit-font-feature-settings: "tnum";
   font-feature-settings: "tnum";
+  overflow: hidden;
+}
+
+.timer-slot-select {
+  height: 100%;
+  padding: 0 10px;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.timer-slot-chip.has-del .timer-slot-select {
+  padding: 0 4px 0 9px;
 }
 
 .timer-slot-chip.is-running {
@@ -1819,18 +1839,26 @@ button:active {
 }
 
 .timer-slot-del {
-  margin-left: 5px;
-  font-size: 11px;
+  height: 100%;
+  min-width: 24px;
+  padding: 0 7px 0 4px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
   line-height: 1;
   color: #8E8E93;
-  padding: 2px 3px;
-  border-radius: 8px;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
 }
 
 .timer-slot-add {
-  height: 26px;
+  height: 28px;
   padding: 0 10px;
-  border-radius: 13px;
+  border-radius: 14px;
   background-color: rgba(0, 122, 255, 0.1);
   color: #007AFF;
   font-size: 11.5px;
@@ -3812,10 +3840,18 @@ button:active {
 
 .timer-alarm-card.is-expanded .timer-slot-chip {
   height: 40px;
-  padding: 0 16px;
+  padding: 0;
   border-radius: 20px;
   font-size: 15.5px;
   margin-right: 10px;
+}
+
+.timer-alarm-card.is-expanded .timer-slot-select {
+  padding: 0 16px;
+}
+
+.timer-alarm-card.is-expanded .timer-slot-chip.has-del .timer-slot-select {
+  padding: 0 8px 0 16px;
 }
 
 .timer-alarm-card.is-expanded .timer-slot-dot {
@@ -3825,9 +3861,9 @@ button:active {
 }
 
 .timer-alarm-card.is-expanded .timer-slot-del {
-  margin-left: 8px;
-  font-size: 14px;
-  padding: 2px 5px;
+  min-width: 34px;
+  padding: 0 12px 0 6px;
+  font-size: 15px;
 }
 
 .timer-alarm-card.is-expanded .timer-slot-add {
