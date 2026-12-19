@@ -366,6 +366,15 @@
     var nightCls = isNightFlag ? ' is-night' : '';
     var sleepSuffix = isSleepMode ? ' is-sleeping' : '';
     weatherCard.className = 'card weather-card weather-theme-' + themeKey + nightCls + sleepSuffix;
+    if (document.body) {
+      if (isNightFlag) {
+        if (document.body.className.indexOf('is-night-mode') === -1) {
+          document.body.className = (document.body.className ? document.body.className + ' ' : '') + 'is-night-mode';
+        }
+      } else {
+        document.body.className = document.body.className.replace(/\s*is-night-mode/g, '').trim();
+      }
+    }
   }
 
   fxPreviewBtn.addEventListener('click', function () {
@@ -2287,6 +2296,7 @@
   /* ----------------------------------------------------------
      Initialize Dashboard
      ---------------------------------------------------------- */
+  applyWeatherTheme(liveWeatherTheme, liveIsNight);
   loadAlarmState();
   renderAlarmUI();
   renderTimer();
