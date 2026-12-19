@@ -2665,6 +2665,7 @@
   var pagesTrack = $('pagesTrack');
   var navDashboardBtn = $('navDashboardBtn');
   var navScheduleBtn = $('navScheduleBtn');
+  var navRecipeBtn = $('navRecipeBtn');
 
   var scheduleCard = $('scheduleCard');
   var scheduleCardAnchor = $('scheduleCardAnchor');
@@ -2700,23 +2701,32 @@
   var scheduleUrlLen = $('scheduleUrlLen');
   var scheduleUnlinkBtn = $('scheduleUnlinkBtn');
 
-  var activePageIndex = 0; // 0 = Dashboard, 1 = Schedule
+  var activePageIndex = 0; // 0 = Dashboard, 1 = Schedule, 2 = Recipe
+  var PAGE_COUNT = 3;
   var scheduleConfig = {
     title: '우리 아이 스케줄',
     url: ''
   };
 
+  function setNavBtnState(btn, isActive) {
+    if (!btn) return;
+    btn.className = isActive ? 'page-switch-btn active' : 'page-switch-btn';
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+  }
+
   function goToPage(pageIdx) {
-    activePageIndex = pageIdx === 1 ? 1 : 0;
+    var idx = parseInt(pageIdx, 10);
+    if (isNaN(idx) || idx < 0) idx = 0;
+    if (idx > PAGE_COUNT - 1) idx = PAGE_COUNT - 1;
+    activePageIndex = idx;
     if (pagesTrack) {
-      pagesTrack.className = activePageIndex === 1 ? 'pages-track show-schedule' : 'pages-track';
+      pagesTrack.className = idx === 1
+        ? 'pages-track show-schedule'
+        : (idx === 2 ? 'pages-track show-recipe' : 'pages-track');
     }
-    if (navDashboardBtn && navScheduleBtn) {
-      navDashboardBtn.className = activePageIndex === 0 ? 'page-switch-btn active' : 'page-switch-btn';
-      navDashboardBtn.setAttribute('aria-selected', activePageIndex === 0 ? 'true' : 'false');
-      navScheduleBtn.className = activePageIndex === 1 ? 'page-switch-btn active' : 'page-switch-btn';
-      navScheduleBtn.setAttribute('aria-selected', activePageIndex === 1 ? 'true' : 'false');
-    }
+    setNavBtnState(navDashboardBtn, idx === 0);
+    setNavBtnState(navScheduleBtn, idx === 1);
+    setNavBtnState(navRecipeBtn, idx === 2);
   }
 
   if (navDashboardBtn) {
@@ -2727,6 +2737,11 @@
   if (navScheduleBtn) {
     navScheduleBtn.addEventListener('click', function () {
       goToPage(1);
+    });
+  }
+  if (navRecipeBtn) {
+    navRecipeBtn.addEventListener('click', function () {
+      goToPage(2);
     });
   }
   if (topStatusPills) {
@@ -2770,10 +2785,10 @@
     var dx = e.changedTouches[0].clientX - swipeStartX;
     var dy = e.changedTouches[0].clientY - swipeStartY;
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-      if (dx < 0 && activePageIndex === 0) {
-        goToPage(1);
-      } else if (dx > 0 && activePageIndex === 1) {
-        goToPage(0);
+      if (dx < 0 && activePageIndex < PAGE_COUNT - 1) {
+        goToPage(activePageIndex + 1);
+      } else if (dx > 0 && activePageIndex > 0) {
+        goToPage(activePageIndex - 1);
       }
     }
   }
