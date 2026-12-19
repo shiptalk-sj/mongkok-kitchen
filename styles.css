@@ -2346,10 +2346,13 @@ button:active {
 }
 
 .photo-manage-btn {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 12;
   height: 36px;
-  min-width: 56px;
+  min-width: 58px;
   padding: 0 14px;
-  margin-right: 8px;
   border-radius: 18px;
   background-color: rgba(20, 22, 28, 0.64);
   color: #FFFFFF;
@@ -2358,6 +2361,14 @@ button:active {
   border: 1px solid rgba(255, 255, 255, 0.28);
   touch-action: manipulation;
   cursor: pointer;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+.photo-manage-btn:active {
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  opacity: 0.78;
 }
 
 .photo-add-btn {

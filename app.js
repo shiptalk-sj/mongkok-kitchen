@@ -2155,8 +2155,34 @@
   }
 
   if (photoManageBtn) {
+    var manageTouchX = 0;
+    var manageTouchY = 0;
+    var lastManageTouchTs = 0;
+
+    photoManageBtn.addEventListener('touchstart', function (e) {
+      e.stopPropagation();
+      if (e.touches && e.touches.length === 1) {
+        manageTouchX = e.touches[0].clientX;
+        manageTouchY = e.touches[0].clientY;
+      }
+    }, false);
+
+    photoManageBtn.addEventListener('touchend', function (e) {
+      e.stopPropagation();
+      if (e.changedTouches && e.changedTouches.length === 1) {
+        var dx = Math.abs(e.changedTouches[0].clientX - manageTouchX);
+        var dy = Math.abs(e.changedTouches[0].clientY - manageTouchY);
+        if (dx < 24 && dy < 24) {
+          e.preventDefault();
+          lastManageTouchTs = Date.now();
+          openPhotoManager();
+        }
+      }
+    }, { passive: false });
+
     photoManageBtn.addEventListener('click', function (e) {
       e.stopPropagation();
+      if (Date.now() - lastManageTouchTs < 500) return;
       openPhotoManager();
     });
   }
