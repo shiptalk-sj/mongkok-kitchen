@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-22">
+  <link rel="stylesheet" href="styles.css?v=20261219-23">
 </head>
 <body>
   <div class="viewport-stage">
@@ -274,7 +274,9 @@
         <!-- RIGHT COLUMN (45%) -->
         <section class="col-right">
           <!-- Right Top: Compact Timer & Alarm Card -->
-          <div class="card timer-alarm-card">
+          <div id="timerAlarmAnchor" style="display:none;"></div>
+          <div class="card timer-alarm-card" id="timerAlarmCard" title="숫자나 빈 영역을 터치하면 전체 화면으로 봅니다">
+            <button type="button" class="timer-fs-close-btn" id="timerFsCloseBtn" aria-label="전체화면 닫기">✕ 닫기</button>
             <!-- Apple Segmented Control -->
             <div class="segmented-control" role="tablist">
               <button type="button" class="seg-btn active" id="tabTimerBtn" role="tab" aria-selected="true">타이머</button>
@@ -394,7 +396,17 @@
 
           <!-- PAGE 2: Daughter's Schedule (OneDrive Excel / Google Sheets) -->
           <section class="page-slide schedule-page" id="pageSchedule" aria-label="스케줄 화면">
-            <div class="card schedule-card">
+            <div id="scheduleCardAnchor" style="display:none;"></div>
+            <div class="card schedule-card" id="scheduleCard">
+              <!-- Floating compact toolbar shown only in Fullscreen Schedule Mode -->
+              <div class="schedule-fs-toolbar" id="scheduleFsToolbar" aria-hidden="true">
+                <div class="schedule-fs-zoom-group" id="scheduleFsZoomGroup">
+                  <button type="button" class="schedule-fs-btn" id="scheduleFsZoomOutBtn" aria-label="축소">−</button>
+                  <button type="button" class="schedule-fs-zoom-val" id="scheduleFsZoomResetBtn" title="화면 맞춤">100%</button>
+                  <button type="button" class="schedule-fs-btn" id="scheduleFsZoomInBtn" aria-label="확대">+</button>
+                </div>
+                <button type="button" class="schedule-fs-close-btn" id="scheduleFsCloseBtn" aria-label="전체화면 닫기">✕ 닫기</button>
+              </div>
               <div class="schedule-card-header">
                 <div class="schedule-title-group">
                   <span class="schedule-icon" aria-hidden="true">
@@ -411,9 +423,10 @@
                 <div class="schedule-header-actions">
                   <div class="schedule-zoom-group" id="scheduleZoomGroup">
                     <button type="button" class="schedule-zoom-btn" id="scheduleZoomOutBtn" aria-label="축소">−</button>
-                    <button type="button" class="schedule-zoom-val" id="scheduleZoomResetBtn" title="원래 크기로">100%</button>
+                    <button type="button" class="schedule-zoom-val" id="scheduleZoomResetBtn" title="화면 맞춤">100%</button>
                     <button type="button" class="schedule-zoom-btn" id="scheduleZoomInBtn" aria-label="확대">+</button>
                   </div>
+                  <button type="button" class="schedule-action-btn schedule-fs-trigger" id="scheduleFsBtn" aria-label="전체화면으로 크게 보기">⛶ 크게 보기</button>
                   <button type="button" class="schedule-action-btn" id="scheduleReloadBtn">↻ 새로고침</button>
                   <button type="button" class="schedule-action-btn is-primary" id="scheduleConfigBtn">링크 설정</button>
                 </div>
@@ -653,6 +666,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-22"></script>
+  <script src="app.js?v=20261219-23"></script>
 </body>
 </html>

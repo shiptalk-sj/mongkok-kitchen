@@ -1021,6 +1021,57 @@
   var ringStopBtn = $('ringStopBtn');
   var isRinging = false;
 
+  var timerAlarmCard = $('timerAlarmCard');
+  var timerAlarmAnchor = $('timerAlarmAnchor');
+  var timerFsCloseBtn = $('timerFsCloseBtn');
+  var isTimerFsOpen = false;
+  var isScheduleFsOpen = false;
+
+  function isInteractiveTarget(node) {
+    var cur = node;
+    while (cur && cur !== document.body) {
+      var tag = cur.tagName;
+      if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'LABEL' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'A') {
+        return true;
+      }
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+
+  function openTimerFullscreen() {
+    if (!timerAlarmCard || isTimerFsOpen) return;
+    isTimerFsOpen = true;
+    document.body.appendChild(timerAlarmCard);
+    if (timerAlarmCard.className.indexOf('is-expanded') === -1) {
+      timerAlarmCard.className += ' is-expanded';
+    }
+  }
+
+  function closeTimerFullscreen() {
+    if (!timerAlarmCard || !isTimerFsOpen) return;
+    isTimerFsOpen = false;
+    timerAlarmCard.className = timerAlarmCard.className.replace(/\s*is-expanded/g, '');
+    if (timerAlarmAnchor && timerAlarmAnchor.parentNode) {
+      timerAlarmAnchor.parentNode.insertBefore(timerAlarmCard, timerAlarmAnchor.nextSibling);
+    }
+  }
+
+  if (timerAlarmCard) {
+    timerAlarmCard.addEventListener('click', function (e) {
+      if (isTimerFsOpen) return;
+      if (isInteractiveTarget(e.target)) return;
+      openTimerFullscreen();
+    });
+  }
+
+  if (timerFsCloseBtn) {
+    timerFsCloseBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeTimerFullscreen();
+    });
+  }
+
   function openClockFullscreen() {
     if (!clockFsOverlay) return;
     isClockFsOpen = true;
@@ -1094,6 +1145,8 @@
     exitSleepMode();
     closeClockFullscreen();
     closeWeatherFullscreen();
+    closeTimerFullscreen();
+    closeScheduleFullscreen();
     isRinging = true;
     ringTitle.textContent = title;
     ringSubtitle.textContent = subtitle;
@@ -2278,12 +2331,21 @@
   var navDashboardBtn = $('navDashboardBtn');
   var navScheduleBtn = $('navScheduleBtn');
 
+  var scheduleCard = $('scheduleCard');
+  var scheduleCardAnchor = $('scheduleCardAnchor');
   var scheduleTitleDisplay = $('scheduleTitleDisplay');
   var scheduleSourceBadge = $('scheduleSourceBadge');
   var scheduleZoomGroup = $('scheduleZoomGroup');
   var scheduleZoomOutBtn = $('scheduleZoomOutBtn');
   var scheduleZoomResetBtn = $('scheduleZoomResetBtn');
   var scheduleZoomInBtn = $('scheduleZoomInBtn');
+  var scheduleFsBtn = $('scheduleFsBtn');
+  var scheduleFsToolbar = $('scheduleFsToolbar');
+  var scheduleFsZoomGroup = $('scheduleFsZoomGroup');
+  var scheduleFsZoomOutBtn = $('scheduleFsZoomOutBtn');
+  var scheduleFsZoomResetBtn = $('scheduleFsZoomResetBtn');
+  var scheduleFsZoomInBtn = $('scheduleFsZoomInBtn');
+  var scheduleFsCloseBtn = $('scheduleFsCloseBtn');
   var scheduleReloadBtn = $('scheduleReloadBtn');
   var scheduleConfigBtn = $('scheduleConfigBtn');
   var scheduleConnectBtn = $('scheduleConnectBtn');
@@ -2351,7 +2413,7 @@
   var swipeTracking = false;
 
   function onSwipeStart(e) {
-    if (isSleepMode || isRinging || isLightboxOpen || isClockFsOpen || isWeatherFsOpen) return;
+    if (isSleepMode || isRinging || isLightboxOpen || isClockFsOpen || isWeatherFsOpen || isTimerFsOpen || isScheduleFsOpen) return;
     // Do not hijack pan/scroll when schedule PDF image is zoomed in
     if (activePageIndex === 1 && scheduleZoom > 1.02 && e.currentTarget === pagesViewport) return;
     if (!e.touches || e.touches.length !== 1) return;
@@ -2523,10 +2585,13 @@
     var kind = detectScheduleType(url);
 
     if (!url) {
+      if (isScheduleFsOpen) closeScheduleFullscreen();
       scheduleSourceBadge.textContent = '미연결';
       scheduleSourceBadge.className = 'schedule-source-badge';
       scheduleEmptyState.className = 'schedule-empty-state';
       if (scheduleZoomGroup) scheduleZoomGroup.className = 'schedule-zoom-group';
+      if (scheduleFsZoomGroup) scheduleFsZoomGroup.className = 'schedule-fs-zoom-group';
+      if (scheduleFsBtn) scheduleFsBtn.className = 'schedule-action-btn schedule-fs-trigger';
       if (scheduleImgWrap) scheduleImgWrap.className = 'schedule-img-wrap';
       if (scheduleImg) scheduleImg.src = '';
       scheduleIframe.className = 'schedule-iframe';
@@ -2538,6 +2603,7 @@
 
     scheduleEmptyState.className = 'schedule-empty-state hidden';
     scheduleSourceBadge.className = 'schedule-source-badge is-connected';
+    if (scheduleFsBtn) scheduleFsBtn.className = 'schedule-action-btn schedule-fs-trigger visible';
 
     if (kind === 'gdrive' && scheduleImgWrap && scheduleImg) {
       var gFileId = getGoogleDriveFileId(url);
@@ -2549,6 +2615,7 @@
 
       scheduleSourceBadge.textContent = 'Google Drive PDF 연동됨';
       if (scheduleZoomGroup) scheduleZoomGroup.className = 'schedule-zoom-group visible';
+      if (scheduleFsZoomGroup) scheduleFsZoomGroup.className = 'schedule-fs-zoom-group visible';
       scheduleIframe.className = 'schedule-iframe';
       scheduleIframe.src = 'about:blank';
       scheduleCsvWrap.className = 'schedule-csv-wrap';
@@ -2558,7 +2625,8 @@
 
       var triedFallback = false;
       scheduleImg.onload = function () {
-        scheduleBaseW = scheduleImg.clientWidth || (scheduleImgWrap.clientWidth - 12) || 960;
+        scheduleBaseW = scheduleImgWrap.clientWidth || scheduleImg.clientWidth || 992;
+        centerScheduleAtFit();
       };
       scheduleImg.onerror = function () {
         if (!triedFallback) {
@@ -2570,6 +2638,7 @@
     } else if (kind === 'csv') {
       scheduleSourceBadge.textContent = 'Google 시트 (자동 동기화)';
       if (scheduleZoomGroup) scheduleZoomGroup.className = 'schedule-zoom-group';
+      if (scheduleFsZoomGroup) scheduleFsZoomGroup.className = 'schedule-fs-zoom-group';
       if (scheduleImgWrap) scheduleImgWrap.className = 'schedule-img-wrap';
       scheduleIframe.className = 'schedule-iframe';
       scheduleIframe.src = 'about:blank';
@@ -2614,6 +2683,7 @@
           ? 'OneDrive 엑셀 연동됨'
           : (kind === 'gsheets' ? 'Google 시트 연동됨' : '웹 문서 연동됨');
       if (scheduleZoomGroup) scheduleZoomGroup.className = 'schedule-zoom-group';
+      if (scheduleFsZoomGroup) scheduleFsZoomGroup.className = 'schedule-fs-zoom-group';
       if (scheduleImgWrap) scheduleImgWrap.className = 'schedule-img-wrap';
       scheduleCsvWrap.className = 'schedule-csv-wrap';
       scheduleCsvWrap.innerHTML = '';
@@ -2654,30 +2724,83 @@
     scheduleModalSheet.setAttribute('aria-hidden', 'true');
   }
 
-  /* --- PDF-Style Zoom, Pinch-to-Zoom & Double-Tap Zoom for Schedule Image --- */
+  /* --- Fullscreen Schedule Card & PDF-Style Zoom --- */
+  function centerScheduleAtFit() {
+    if (!scheduleImgWrap || !scheduleImg) return;
+    if (scheduleZoom > 1.01) return;
+    var natW = scheduleImg.naturalWidth || 0;
+    var natH = scheduleImg.naturalHeight || 0;
+    var imgH = scheduleImg.clientHeight || 0;
+    var wrapH = scheduleImgWrap.clientHeight || 0;
+    // For landscape PDFs slightly taller than container at 100% width, center vertically to hide top/bottom paper margins
+    if (natW >= natH && imgH > wrapH) {
+      scheduleImgWrap.scrollTop = Math.round((imgH - wrapH) / 2);
+    } else {
+      scheduleImgWrap.scrollTop = 0;
+    }
+    scheduleImgWrap.scrollLeft = 0;
+  }
+
+  function openScheduleFullscreen() {
+    if (!scheduleCard || isScheduleFsOpen) return;
+    isScheduleFsOpen = true;
+    document.body.appendChild(scheduleCard);
+    if (scheduleCard.className.indexOf('is-expanded') === -1) {
+      scheduleCard.className += ' is-expanded';
+    }
+    if (scheduleFsToolbar) {
+      scheduleFsToolbar.setAttribute('aria-hidden', 'false');
+    }
+    window.setTimeout(function () {
+      if (scheduleImgWrap) {
+        scheduleBaseW = scheduleImgWrap.clientWidth || 1024;
+        setScheduleZoom(scheduleZoom);
+      }
+    }, 30);
+  }
+
+  function closeScheduleFullscreen() {
+    if (!scheduleCard || !isScheduleFsOpen) return;
+    isScheduleFsOpen = false;
+    scheduleCard.className = scheduleCard.className.replace(/\s*is-expanded/g, '');
+    if (scheduleFsToolbar) {
+      scheduleFsToolbar.setAttribute('aria-hidden', 'true');
+    }
+    if (scheduleCardAnchor && scheduleCardAnchor.parentNode) {
+      scheduleCardAnchor.parentNode.insertBefore(scheduleCard, scheduleCardAnchor.nextSibling);
+    }
+    window.setTimeout(function () {
+      if (scheduleImgWrap) {
+        scheduleBaseW = scheduleImgWrap.clientWidth || 992;
+        setScheduleZoom(scheduleZoom);
+      }
+    }, 30);
+  }
+
   function setScheduleZoom(nextScale) {
     if (!scheduleImgWrap || !scheduleImg) return;
     var s = clamp(nextScale, 1.0, 3.0);
     s = Math.round(s * 100) / 100;
     scheduleZoom = s;
 
-    if (scheduleZoomResetBtn) {
-      scheduleZoomResetBtn.textContent = Math.round(s * 100) + '%';
-    }
+    var pctText = Math.round(s * 100) + '%';
+    if (scheduleZoomResetBtn) scheduleZoomResetBtn.textContent = pctText;
+    if (scheduleFsZoomResetBtn) scheduleFsZoomResetBtn.textContent = pctText;
 
     if (s <= 1.01) {
       scheduleImgWrap.className = 'schedule-img-wrap visible';
       scheduleImg.style.width = '';
       scheduleImg.style.height = '';
-      scheduleImgWrap.scrollLeft = 0;
-      scheduleImgWrap.scrollTop = 0;
+      scheduleBaseW = scheduleImgWrap.clientWidth || (isScheduleFsOpen ? 1024 : 992);
+      centerScheduleAtFit();
     } else {
-      var prevW = scheduleImg.clientWidth || scheduleBaseW || 960;
-      var prevH = scheduleImg.clientHeight || 620;
+      var prevW = scheduleImg.clientWidth || scheduleBaseW || 992;
+      var prevH = scheduleImg.clientHeight || 660;
       var cxRatio = (scheduleImgWrap.scrollLeft + scheduleImgWrap.clientWidth / 2) / prevW;
       var cyRatio = (scheduleImgWrap.scrollTop + scheduleImgWrap.clientHeight / 2) / prevH;
 
-      var baseW = scheduleBaseW || (scheduleImgWrap.clientWidth - 12) || 960;
+      var baseW = scheduleImgWrap.clientWidth || scheduleBaseW || (isScheduleFsOpen ? 1024 : 992);
+      scheduleBaseW = baseW;
       scheduleImgWrap.className = 'schedule-img-wrap visible is-zoomed';
       scheduleImg.style.width = Math.round(baseW * s) + 'px';
       scheduleImg.style.height = 'auto';
@@ -2689,18 +2812,48 @@
     }
   }
 
+  if (scheduleFsBtn) {
+    scheduleFsBtn.addEventListener('click', function () {
+      openScheduleFullscreen();
+    });
+  }
+  if (scheduleFsCloseBtn) {
+    scheduleFsCloseBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeScheduleFullscreen();
+    });
+  }
+
   if (scheduleZoomInBtn) {
     scheduleZoomInBtn.addEventListener('click', function () {
-      setScheduleZoom(scheduleZoom + 0.35);
+      setScheduleZoom(scheduleZoom + 0.2);
     });
   }
   if (scheduleZoomOutBtn) {
     scheduleZoomOutBtn.addEventListener('click', function () {
-      setScheduleZoom(scheduleZoom - 0.35);
+      setScheduleZoom(scheduleZoom - 0.2);
     });
   }
   if (scheduleZoomResetBtn) {
     scheduleZoomResetBtn.addEventListener('click', function () {
+      setScheduleZoom(1.0);
+    });
+  }
+  if (scheduleFsZoomInBtn) {
+    scheduleFsZoomInBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setScheduleZoom(scheduleZoom + 0.2);
+    });
+  }
+  if (scheduleFsZoomOutBtn) {
+    scheduleFsZoomOutBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setScheduleZoom(scheduleZoom - 0.2);
+    });
+  }
+  if (scheduleFsZoomResetBtn) {
+    scheduleFsZoomResetBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
       setScheduleZoom(1.0);
     });
   }
