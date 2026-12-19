@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-2">
+  <link rel="stylesheet" href="styles.css?v=20261219-3">
 </head>
 <body>
   <div class="viewport-stage">
@@ -23,17 +23,6 @@
         </div>
         <div class="top-bar-right">
           <span class="sync-status" id="weatherSyncStatus">날씨 불러오는 중...</span>
-          <button type="button" class="voice-btn" id="voiceCmdBtn" aria-label="음성 명령" title="음성으로 타이머·알람 제어">
-            <span class="voice-btn-icon" aria-hidden="true">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                <line x1="12" y1="19" x2="12" y2="23"></line>
-                <line x1="8" y1="23" x2="16" y2="23"></line>
-              </svg>
-            </span>
-            <span id="voiceBtnLabel">음성</span>
-          </button>
           <button type="button" class="sleep-btn" id="sleepModeBtn" aria-label="절전 시계 모드 켜기" title="절전 모드 (15분 무입력 시 자동 전환)">
             <span class="sleep-btn-icon" aria-hidden="true">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -383,32 +372,6 @@
     </div>
   </div>
 
-  <!-- Floating Voice Command / Dictation Glass Sheet -->
-  <div class="voice-sheet" id="voiceSheet" role="dialog" aria-hidden="true">
-    <div class="voice-sheet-card">
-      <div class="voice-sheet-top">
-        <div class="voice-status-group">
-          <span class="voice-orb" id="voiceOrb" aria-hidden="true"></span>
-          <span class="voice-sheet-title" id="voiceSheetTitle">음성 명령 대기 중</span>
-        </div>
-        <button type="button" class="voice-close-btn" id="voiceCloseBtn" aria-label="닫기">✕</button>
-      </div>
-      <div class="voice-transcript is-placeholder" id="voiceTranscript">예: "진라면 타이머", "짜파게티 켜줘", "아침 7시 30분 알람"</div>
-      <form class="voice-fallback-form" id="voiceFallbackForm">
-        <input type="text" class="voice-input" id="voiceTextInput" placeholder="명령 입력 또는 아이패드 키보드 마이크(받아쓰기) 사용" autocomplete="off">
-        <button type="submit" class="voice-submit-btn">실행</button>
-      </form>
-      <div class="voice-chips" id="voiceChips">
-        <button type="button" class="voice-chip" data-cmd="진라면 타이머">진라면 4분</button>
-        <button type="button" class="voice-chip" data-cmd="짜파게티 타이머">짜파게티 5분</button>
-        <button type="button" class="voice-chip" data-cmd="아침 7시 30분 알람 켜줘">아침 7:30 알람</button>
-        <button type="button" class="voice-chip" data-cmd="타이머 일시정지">일시정지</button>
-        <button type="button" class="voice-chip" data-cmd="다음 사진">다음 사진</button>
-      </div>
-      <div class="voice-note" id="voiceNote"></div>
-    </div>
-  </div>
-
   <!-- Fullscreen Photo Lightbox Viewer (Edge-to-Edge Maximum Size) -->
   <div class="photo-lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="lightbox-body" id="lightboxBody">
@@ -473,6 +436,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-2"></script>
+  <script src="app.js?v=20261219-3"></script>
 </body>
 </html>
