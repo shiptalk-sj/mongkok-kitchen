@@ -1193,8 +1193,10 @@
   var timerReadout = $('timerReadout');
   var timerProgressFill = $('timerProgressFill');
   var timerPresetsContainer = $('timerPresets');
+  var timerMinus10Btn = $('timerMinus10Btn');
   var timerMinusBtn = $('timerMinusBtn');
   var timerPlusBtn = $('timerPlusBtn');
+  var timerPlus10Btn = $('timerPlus10Btn');
   var timerStartPauseBtn = $('timerStartPauseBtn');
   var timerResetBtn = $('timerResetBtn');
   var topTimerPill = $('topTimerPill');
@@ -1348,9 +1350,8 @@
     var buttons = timerPresetsContainer.getElementsByTagName('button');
     var i;
     for (i = 0; i < buttons.length; i++) {
-      var isAddTen = buttons[i].getAttribute('data-add-ten') === 'true';
       var btnSec = parseInt(buttons[i].getAttribute('data-seconds'), 10);
-      if ((isAddTen && seconds >= 600) || (!isAddTen && btnSec === seconds)) {
+      if (btnSec === seconds) {
         buttons[i].className = 'preset-btn active';
       } else {
         buttons[i].className = 'preset-btn';
@@ -1513,74 +1514,52 @@
   timerPresetsContainer.addEventListener('click', function (e) {
     var target = e.target;
     if (!target || target.tagName !== 'BUTTON') return;
-    var t = getActiveTimer();
-    var isAddTen = target.getAttribute('data-add-ten') === 'true';
-    if (isAddTen) {
-      var step = 600;
-      if (t.running) {
-        var addedMs = step * 1000;
-        var maxLeftMs = 5940 * 1000;
-        var nextLeftMs = Math.min(maxLeftMs, (t.endTimestamp - Date.now()) + addedMs);
-        t.endTimestamp = Date.now() + nextLeftMs;
-        t.remainingSeconds = Math.ceil(nextLeftMs / 1000);
-        t.totalSeconds = Math.max(t.totalSeconds, t.remainingSeconds);
-        t.selectedLabel = Math.floor(t.totalSeconds / 60) + '분';
-        renderTimer();
-      } else {
-        // First tap from a ramen preset (3/4/5 min) starts cleanly at 10:00; each subsequent tap adds +10:00
-        var isRamenPreset = (t.remainingSeconds === 180 || t.remainingSeconds === 240 || t.remainingSeconds === 300);
-        var nextSec = isRamenPreset ? step : Math.min(5940, t.remainingSeconds + step);
-        t.selectedPreset = nextSec;
-        t.totalSeconds = nextSec;
-        t.remainingSeconds = nextSec;
-        t.selectedLabel = Math.floor(nextSec / 60) + '분';
-        renderTimer();
-      }
-      return;
-    }
     var sec = parseInt(target.getAttribute('data-seconds'), 10);
     if (!isNaN(sec)) {
       selectTimerPreset(sec, target.textContent);
     }
   });
 
-  timerMinusBtn.addEventListener('click', function () {
+  function adjustActiveTimer(deltaSeconds) {
     var t = getActiveTimer();
-    var delta = -60;
     if (t.running) {
-      var leftMs = t.endTimestamp - Date.now() + delta * 1000;
-      if (leftMs < 10000) leftMs = 10000;
-      t.endTimestamp = Date.now() + leftMs;
-      t.remainingSeconds = Math.ceil(leftMs / 1000);
+      var maxLeftMs = 5940 * 1000;
+      var nextLeftMs = (t.endTimestamp - Date.now()) + deltaSeconds * 1000;
+      if (nextLeftMs < 10000) nextLeftMs = 10000;
+      if (nextLeftMs > maxLeftMs) nextLeftMs = maxLeftMs;
+      t.endTimestamp = Date.now() + nextLeftMs;
+      t.remainingSeconds = Math.ceil(nextLeftMs / 1000);
       if (t.remainingSeconds > t.totalSeconds) {
         t.totalSeconds = t.remainingSeconds;
       }
     } else {
-      t.remainingSeconds = Math.max(60, t.remainingSeconds + delta);
+      t.remainingSeconds = clamp(t.remainingSeconds + deltaSeconds, 60, 5940);
       t.totalSeconds = t.remainingSeconds;
       t.selectedPreset = t.remainingSeconds;
       t.selectedLabel = Math.floor(t.remainingSeconds / 60) + '분';
     }
     renderTimer();
+  }
+
+  if (timerMinus10Btn) {
+    timerMinus10Btn.addEventListener('click', function () {
+      adjustActiveTimer(-600);
+    });
+  }
+
+  timerMinusBtn.addEventListener('click', function () {
+    adjustActiveTimer(-60);
   });
 
   timerPlusBtn.addEventListener('click', function () {
-    var t = getActiveTimer();
-    var delta = 60;
-    if (t.running) {
-      var maxLeftMs = 5940 * 1000;
-      var nextLeftMs = Math.min(maxLeftMs, (t.endTimestamp - Date.now()) + delta * 1000);
-      t.endTimestamp = Date.now() + nextLeftMs;
-      t.remainingSeconds = Math.ceil(nextLeftMs / 1000);
-      t.totalSeconds = Math.max(t.totalSeconds, t.remainingSeconds);
-    } else {
-      t.remainingSeconds = Math.min(5940, t.remainingSeconds + delta);
-      t.totalSeconds = t.remainingSeconds;
-      t.selectedPreset = t.remainingSeconds;
-      t.selectedLabel = Math.floor(t.remainingSeconds / 60) + '분';
-    }
-    renderTimer();
+    adjustActiveTimer(60);
   });
+
+  if (timerPlus10Btn) {
+    timerPlus10Btn.addEventListener('click', function () {
+      adjustActiveTimer(600);
+    });
+  }
 
   timerStartPauseBtn.addEventListener('click', function () {
     var t = getActiveTimer();

@@ -1919,32 +1919,21 @@ button:active {
   -webkit-flex: 1;
   flex: 1;
   height: 36px;
-  padding: 0 3px;
+  padding: 0 4px;
   border-radius: 10px;
   background-color: #F2F2F7;
   color: #3A3A3C;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
-  margin-right: 5px;
+  margin-right: 6px;
   -webkit-transition: background-color 0.18s ease, color 0.18s ease;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-#timerPresets .preset-btn:nth-child(1),
-#timerPresets .preset-btn:nth-child(2) {
-  -webkit-flex: 1.05;
-  flex: 1.05;
-}
-
 #timerPresets .preset-btn:nth-child(3) {
-  -webkit-flex: 1.24;
-  flex: 1.24;
-}
-
-#timerPresets .preset-btn:nth-child(4) {
-  -webkit-flex: 0.72;
-  flex: 0.72;
+  -webkit-flex: 1.12;
+  flex: 1.12;
 }
 
 .preset-btn:last-child {
@@ -1966,7 +1955,7 @@ button:active {
 .ctrl-btn {
   height: 38px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   display: -webkit-flex;
   display: flex;
@@ -1981,8 +1970,10 @@ button:active {
   flex: 1;
   background-color: #F2F2F7;
   color: #1D1D1F;
-  margin-right: 8px;
-  font-size: 13.5px;
+  margin-right: 6px;
+  padding: 0 2px;
+  font-size: 12.5px;
+  white-space: nowrap;
 }
 
 .ctrl-adjust:last-child {
@@ -3882,6 +3873,10 @@ button:active {
   border-radius: 16px;
   font-size: 20px;
   margin-right: 12px;
+}
+
+.timer-alarm-card.is-expanded .ctrl-adjust:last-child {
+  margin-right: 0;
 }
 
 .timer-alarm-card.is-expanded .ctrl-primary {
