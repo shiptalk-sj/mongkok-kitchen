@@ -1812,20 +1812,20 @@
         var rawDataUrl = ev.target.result;
         // Keep SVGs directly without rasterizing
         if (file.type === 'image/svg+xml') {
-          resolve(rawDataUrl);
+          resolve({ dataUrl: rawDataUrl, thumbUrl: rawDataUrl });
           return;
         }
         var img = new Image();
         img.onerror = function () {
           // Fallback to original dataUrl if decode fails
-          resolve(rawDataUrl);
+          resolve({ dataUrl: rawDataUrl, thumbUrl: rawDataUrl });
         };
         img.onload = function () {
           try {
             var w = img.naturalWidth || img.width || 0;
             var h = img.naturalHeight || img.height || 0;
             if (!w || !h) {
-              resolve(rawDataUrl);
+              resolve({ dataUrl: rawDataUrl, thumbUrl: rawDataUrl });
               return;
             }
             var scale = 1;
@@ -1844,9 +1844,24 @@
             ctx.drawImage(img, 0, 0, targetW, targetH);
 
             var compressed = canvas.toDataURL('image/jpeg', 0.82);
-            resolve(compressed);
+
+            // Generate lightweight 280px thumbnail for instant Photo Manager scrolling on iPad Air 2
+            var THUMB_MAX = 280;
+            var tScale = (w > THUMB_MAX || h > THUMB_MAX) ? (THUMB_MAX / Math.max(w, h)) : 1;
+            var tw = Math.max(1, Math.round(w * tScale));
+            var th = Math.max(1, Math.round(h * tScale));
+            var tCanvas = document.createElement('canvas');
+            tCanvas.width = tw;
+            tCanvas.height = th;
+            var tCtx = tCanvas.getContext('2d');
+            tCtx.fillStyle = '#FFFFFF';
+            tCtx.fillRect(0, 0, tw, th);
+            tCtx.drawImage(canvas, 0, 0, tw, th);
+            var thumbCompressed = tCanvas.toDataURL('image/jpeg', 0.72);
+
+            resolve({ dataUrl: compressed, thumbUrl: thumbCompressed });
           } catch (err) {
-            resolve(rawDataUrl);
+            resolve({ dataUrl: rawDataUrl, thumbUrl: rawDataUrl });
           }
         };
         img.src = rawDataUrl;
@@ -1989,13 +2004,71 @@
     }
   }
 
-  /* --- Photo Manager Sheet UI --- */
+  /* --- Photo Manager Sheet UI (Instant Open + Chunked 4x5 Pagination for iPad Air 2) --- */
+  var PHOTO_MGR_PAGE_SIZE = 20;
   var photoMgrDirty = true;
+  var photoMgrOpenedAt = 0;
+  var photoMgrRenderToken = 0;
+  var photoMgrShownLimit = PHOTO_MGR_PAGE_SIZE;
+
+  function buildThumbNode(item) {
+    var wrap = document.createElement('div');
+    wrap.className = 'photo-thumb-item';
+    var img = document.createElement('img');
+    img.className = 'photo-thumb-img';
+    img.alt = '저장된 사진';
+    img.setAttribute('decoding', 'async');
+    img.src = item.thumbUrl || item.url;
+    var delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'photo-thumb-del';
+    delBtn.setAttribute('data-photo-id', item.id);
+    delBtn.setAttribute('aria-label', '사진 삭제');
+    delBtn.textContent = '✕';
+    wrap.appendChild(img);
+    wrap.appendChild(delBtn);
+    return wrap;
+  }
+
+  function renderPhotoManagerRange(startIdx, endIdx, token) {
+    if (token !== photoMgrRenderToken || !photoMgrGrid) return;
+    var CHUNK = 4;
+    var sliceEnd = Math.min(endIdx, startIdx + CHUNK);
+    var frag = document.createDocumentFragment();
+    var i;
+    for (i = startIdx; i < sliceEnd; i++) {
+      if (savedPhotoItems[i]) {
+        frag.appendChild(buildThumbNode(savedPhotoItems[i]));
+      }
+    }
+    var oldMore = $('photoMgrMoreBtn');
+    if (oldMore && oldMore.parentNode) {
+      oldMore.parentNode.removeChild(oldMore);
+    }
+    photoMgrGrid.appendChild(frag);
+
+    if (sliceEnd < endIdx) {
+      window.setTimeout(function () {
+        renderPhotoManagerRange(sliceEnd, endIdx, token);
+      }, 16);
+    } else if (endIdx < savedPhotoItems.length) {
+      var remaining = savedPhotoItems.length - endIdx;
+      var moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.id = 'photoMgrMoreBtn';
+      moreBtn.className = 'photo-mgr-more-btn';
+      moreBtn.textContent = '+ 사진 더 보기 (남은 ' + remaining + '장)';
+      photoMgrGrid.appendChild(moreBtn);
+    }
+  }
 
   function renderPhotoManager(forceRender) {
     if (!photoMgrGrid) return;
     if (!forceRender && !photoMgrDirty) return;
     photoMgrDirty = false;
+    photoMgrRenderToken += 1;
+    var token = photoMgrRenderToken;
+
     if (savedPhotoItems.length === 0) {
       photoMgrSub.textContent = '현재 기본 샘플 사진 사용 중 · 사진을 추가하면 기기에 영구 저장됩니다';
       photoMgrClearBtn.disabled = true;
@@ -2010,25 +2083,22 @@
 
     photoMgrSub.textContent = '아이패드에 영구 저장된 내 사진 ' + savedPhotoItems.length + '장 (자동 경량 압축)';
     photoMgrClearBtn.disabled = false;
+    photoMgrShownLimit = PHOTO_MGR_PAGE_SIZE;
+    photoMgrGrid.innerHTML = '';
 
-    var html = '';
-    var i;
-    for (i = 0; i < savedPhotoItems.length; i++) {
-      var item = savedPhotoItems[i];
-      html +=
-        '<div class="photo-thumb-item">' +
-        '<img class="photo-thumb-img" src="' + item.url + '" alt="저장된 사진">' +
-        '<button type="button" class="photo-thumb-del" data-photo-id="' + item.id + '" aria-label="사진 삭제">✕</button>' +
-        '</div>';
-    }
-    photoMgrGrid.innerHTML = html;
+    var initialEnd = Math.min(savedPhotoItems.length, photoMgrShownLimit);
+    renderPhotoManagerRange(0, initialEnd, token);
   }
 
   function openPhotoManager() {
+    photoMgrOpenedAt = Date.now();
     photoMgrSheet.className = 'photo-mgr-sheet visible';
     photoMgrSheet.setAttribute('aria-hidden', 'false');
     if (photoMgrDirty) {
-      renderPhotoManager(true);
+      // Paint modal frame immediately (<16ms), then populate thumbnails in non-blocking chunks
+      window.setTimeout(function () {
+        renderPhotoManager(true);
+      }, 16);
     }
   }
 
@@ -2100,6 +2170,7 @@
         savedPhotoItems.push({
           id: rawSaved[i].id,
           url: rawSaved[i].dataUrl,
+          thumbUrl: rawSaved[i].thumbUrl || '',
           caption: rawSaved[i].caption || ''
         });
       }
@@ -2193,6 +2264,7 @@
 
   if (photoMgrSheet) {
     photoMgrSheet.addEventListener('click', function (e) {
+      if (Date.now() - photoMgrOpenedAt < 350) return;
       if (e.target === photoMgrSheet) {
         closePhotoManager();
       }
@@ -2215,6 +2287,12 @@
     photoMgrGrid.addEventListener('click', function (e) {
       var target = e.target;
       if (!target || target.tagName !== 'BUTTON') return;
+      if (target.id === 'photoMgrMoreBtn') {
+        var prevEnd = photoMgrShownLimit;
+        photoMgrShownLimit = Math.min(savedPhotoItems.length, photoMgrShownLimit + PHOTO_MGR_PAGE_SIZE);
+        renderPhotoManagerRange(prevEnd, photoMgrShownLimit, photoMgrRenderToken);
+        return;
+      }
       var photoId = target.getAttribute('data-photo-id');
       if (!photoId) return;
       idbDeletePhoto(photoId)
@@ -2256,12 +2334,13 @@
     for (i = 0; i < imageFiles.length; i++) {
       (function (file, seq) {
         chain = chain.then(function () {
-          return compressImageFile(file).then(function (dataUrl) {
+          return compressImageFile(file).then(function (imgResult) {
             var nowTs = Date.now() + seq;
             var record = {
               id: 'p_' + nowTs + '_' + Math.floor(Math.random() * 10000),
               caption: cleanCaptionFromPath(file.name),
-              dataUrl: dataUrl,
+              dataUrl: imgResult.dataUrl,
+              thumbUrl: imgResult.thumbUrl,
               createdAt: nowTs
             };
             return idbSavePhoto(record)
@@ -2272,6 +2351,7 @@
                 savedPhotoItems.push({
                   id: record.id,
                   url: record.dataUrl,
+                  thumbUrl: record.thumbUrl,
                   caption: record.caption
                 });
                 addedCount += 1;
