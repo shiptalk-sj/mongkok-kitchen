@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-7">
+  <link rel="stylesheet" href="styles.css?v=20261219-8">
 </head>
 <body>
   <div class="viewport-stage">
@@ -18,12 +18,22 @@
         <div class="top-bar-left">
           <span class="brand-dot"></span>
           <span class="brand-title">Mongkok Kitchen</span>
-          <span class="brand-sep">·</span>
-          <span class="brand-location">서울 서초구</span>
         </div>
-        <div class="page-switcher" role="tablist" aria-label="화면 전환">
-          <button type="button" class="page-switch-btn active" id="navDashboardBtn" role="tab" aria-selected="true">대시보드</button>
-          <button type="button" class="page-switch-btn" id="navScheduleBtn" role="tab" aria-selected="false">스케줄</button>
+        <div class="top-bar-center">
+          <div class="page-switcher" role="tablist" aria-label="화면 전환">
+            <button type="button" class="page-switch-btn active" id="navDashboardBtn" role="tab" aria-selected="true">대시보드</button>
+            <button type="button" class="page-switch-btn" id="navScheduleBtn" role="tab" aria-selected="false">스케줄</button>
+          </div>
+          <div class="top-status-pills" id="topStatusPills">
+            <button type="button" class="status-pill status-pill-timer" id="topTimerPill" title="실행 중인 타이머 보기">
+              <span class="status-pill-dot"></span>
+              <span id="topTimerPillText">타이머 04:00</span>
+            </button>
+            <button type="button" class="status-pill status-pill-alarm" id="topAlarmPill" title="설정된 매일 알람 보기">
+              <span class="status-pill-dot"></span>
+              <span id="topAlarmPillText">알람 07:30</span>
+            </button>
+          </div>
         </div>
         <div class="top-bar-right">
           <span class="sync-status" id="weatherSyncStatus">날씨 불러오는 중...</span>
@@ -530,6 +540,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-7"></script>
+  <script src="app.js?v=20261219-8"></script>
 </body>
 </html>

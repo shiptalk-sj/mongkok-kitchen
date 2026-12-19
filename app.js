@@ -839,6 +839,10 @@
   var timerPlusBtn = $('timerPlusBtn');
   var timerStartPauseBtn = $('timerStartPauseBtn');
   var timerResetBtn = $('timerResetBtn');
+  var topTimerPill = $('topTimerPill');
+  var topTimerPillText = $('topTimerPillText');
+  var topAlarmPill = $('topAlarmPill');
+  var topAlarmPillText = $('topAlarmPillText');
 
   var timerSelectedPreset = 240; // Default: 진라면 4분 (04:00)
   var timerSelectedLabel = '진라면 4분';
@@ -860,6 +864,10 @@
     if (timerRunning) {
       timerStartPauseBtn.textContent = '일시정지';
       timerStartPauseBtn.className = 'ctrl-btn ctrl-primary is-paused-mode';
+      if (topTimerPill && topTimerPillText) {
+        topTimerPillText.textContent = '타이머 ' + pad2(mins) + ':' + pad2(secs);
+        topTimerPill.className = 'status-pill status-pill-timer visible';
+      }
       if (sleepTimerPill) {
         sleepTimerPill.textContent = '타이머 ' + pad2(mins) + ':' + pad2(secs);
         sleepTimerPill.className = 'sleep-timer-pill visible';
@@ -867,6 +875,9 @@
     } else {
       timerStartPauseBtn.textContent = '시작';
       timerStartPauseBtn.className = 'ctrl-btn ctrl-primary';
+      if (topTimerPill) {
+        topTimerPill.className = 'status-pill status-pill-timer';
+      }
       if (sleepTimerPill) {
         sleepTimerPill.className = 'sleep-timer-pill';
       }
@@ -1061,9 +1072,16 @@
     if (alarmState.enabled) {
       alarmStatusText.textContent = '매일 ' + formatAlarmKorean(alarmState.hour24, alarmState.minute) + '에 울림';
       alarmStatusText.className = 'alarm-status-text is-on';
+      if (topAlarmPill && topAlarmPillText) {
+        topAlarmPillText.textContent = '알람 ' + formatAlarmKorean(alarmState.hour24, alarmState.minute);
+        topAlarmPill.className = 'status-pill status-pill-alarm visible';
+      }
     } else {
       alarmStatusText.textContent = '알람 꺼짐';
       alarmStatusText.className = 'alarm-status-text';
+      if (topAlarmPill) {
+        topAlarmPill.className = 'status-pill status-pill-alarm';
+      }
     }
   }
 
@@ -1979,6 +1997,18 @@
   if (navScheduleBtn) {
     navScheduleBtn.addEventListener('click', function () {
       goToPage(1);
+    });
+  }
+  if (topTimerPill) {
+    topTimerPill.addEventListener('click', function () {
+      goToPage(0);
+      switchTab('timer');
+    });
+  }
+  if (topAlarmPill) {
+    topAlarmPill.addEventListener('click', function () {
+      goToPage(0);
+      switchTab('alarm');
     });
   }
 
