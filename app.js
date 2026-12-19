@@ -287,6 +287,18 @@
     soundBtnLabel.textContent = '소리';
   }
 
+  function unlockAudioOnFirstGesture() {
+    if (soundUnlocked) return;
+    var ctx = ensureAudioContext();
+    if (ctx) {
+      setSoundButtonEnabled();
+    }
+    document.removeEventListener('touchstart', unlockAudioOnFirstGesture, false);
+    document.removeEventListener('click', unlockAudioOnFirstGesture, false);
+  }
+  document.addEventListener('touchstart', unlockAudioOnFirstGesture, false);
+  document.addEventListener('click', unlockAudioOnFirstGesture, false);
+
   function renderSoundOptionsUI() {
     var applyGroup = function (container, activeVal) {
       if (!container) return;
@@ -1446,6 +1458,7 @@
       t.totalSeconds = t.selectedPreset;
     }
     ensureAudioContext();
+    setSoundButtonEnabled();
     t.running = true;
     t.endTimestamp = Date.now() + t.remainingSeconds * 1000;
     ensureMasterTimerTick();
