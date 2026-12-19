@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-28">
+  <link rel="stylesheet" href="styles.css?v=20261219-29">
 </head>
 <body>
   <div class="viewport-stage">
@@ -279,26 +279,30 @@
               <!-- Multi-Timer Slot Bar (up to 3 simultaneous timers) -->
               <div class="timer-slots-bar" id="timerSlotsBar" aria-label="멀티 타이머 목록"></div>
 
-              <div class="timer-display-box">
-                <div class="timer-readout" id="timerReadout">04:00</div>
-                <div class="timer-progress-track">
-                  <div class="timer-progress-fill" id="timerProgressFill" style="width: 100%;"></div>
-                </div>
-              </div>
+              <!-- Left (Readout + Presets + Adjust) / Right (Square Start + Reset) -->
+              <div class="timer-split-body">
+                <div class="timer-left-col">
+                  <div class="timer-display-box">
+                    <div class="timer-readout" id="timerReadout">04:00</div>
+                    <div class="timer-progress-track">
+                      <div class="timer-progress-fill" id="timerProgressFill" style="width: 100%;"></div>
+                    </div>
+                  </div>
 
-              <div class="timer-presets" id="timerPresets">
-                <button type="button" class="preset-btn" data-seconds="180">비빔면 3분</button>
-                <button type="button" class="preset-btn active" data-seconds="240">진라면 4분</button>
-                <button type="button" class="preset-btn" data-seconds="300">짜파게티 5분</button>
-                <button type="button" class="preset-btn" data-seconds="600" data-add-ten="true">+10분</button>
-              </div>
+                  <div class="timer-presets" id="timerPresets">
+                    <button type="button" class="preset-btn preset-bibim" data-seconds="180">비빔면 3분</button>
+                    <button type="button" class="preset-btn preset-jin active" data-seconds="240">진라면 4분</button>
+                    <button type="button" class="preset-btn preset-jjapa" data-seconds="300">짜파게티 5분</button>
+                    <button type="button" class="preset-btn preset-ten" data-seconds="600" data-add-ten="true">+10분</button>
+                  </div>
 
-              <div class="timer-controls">
-                <div class="timer-adjust-group">
-                  <button type="button" class="ctrl-btn ctrl-adjust" id="timerMinusBtn">-1분</button>
-                  <button type="button" class="ctrl-btn ctrl-adjust" id="timerPlusBtn">+1분</button>
+                  <div class="timer-adjust-group">
+                    <button type="button" class="ctrl-btn ctrl-adjust" id="timerMinusBtn">-1분</button>
+                    <button type="button" class="ctrl-btn ctrl-adjust" id="timerPlusBtn">+1분</button>
+                  </div>
                 </div>
-                <div class="timer-action-group">
+
+                <div class="timer-right-col">
                   <button type="button" class="ctrl-btn ctrl-primary" id="timerStartPauseBtn">시작</button>
                   <button type="button" class="ctrl-btn ctrl-secondary" id="timerResetBtn">초기화</button>
                 </div>
@@ -601,6 +605,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-28"></script>
+  <script src="app.js?v=20261219-29"></script>
 </body>
 </html>

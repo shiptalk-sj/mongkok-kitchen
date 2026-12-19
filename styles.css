@@ -1690,7 +1690,7 @@ button:active {
   height: 266px;
   min-height: 266px;
   margin-bottom: 12px;
-  padding: 14px 18px 14px 18px;
+  padding: 12px 16px 14px 16px;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
@@ -1766,7 +1766,7 @@ button:active {
   align-items: center;
   height: 28px;
   min-height: 28px;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 
 .timer-slot-chip {
@@ -1838,10 +1838,43 @@ button:active {
   white-space: nowrap;
 }
 
+/* Timer Split Layout: Left (Readout + Presets + -1/+1) / Right (Square Start + Reset) */
+.timer-split-body {
+  -webkit-flex: 1;
+  flex: 1;
+  min-height: 0;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: stretch;
+  align-items: stretch;
+}
+
+.timer-left-col {
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+  margin-right: 12px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.timer-right-col {
+  width: 108px;
+  min-width: 108px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
 /* Timer UI */
 .timer-display-box {
   text-align: center;
-  padding: 2px 0 6px 0;
+  padding: 0 0 4px 0;
 }
 
 .timer-readout {
@@ -1853,7 +1886,7 @@ button:active {
   font-variant-numeric: tabular-nums;
   -webkit-font-feature-settings: "tnum";
   font-feature-settings: "tnum";
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .timer-readout.is-running {
@@ -1879,23 +1912,39 @@ button:active {
 .timer-presets {
   display: -webkit-flex;
   display: flex;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .preset-btn {
   -webkit-flex: 1;
   flex: 1;
-  height: 38px;
-  padding: 0 4px;
-  border-radius: 11px;
+  height: 36px;
+  padding: 0 3px;
+  border-radius: 10px;
   background-color: #F2F2F7;
   color: #3A3A3C;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
-  margin-right: 7px;
+  margin-right: 5px;
   -webkit-transition: background-color 0.18s ease, color 0.18s ease;
   transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+#timerPresets .preset-btn:nth-child(1),
+#timerPresets .preset-btn:nth-child(2) {
+  -webkit-flex: 1.05;
+  flex: 1.05;
+}
+
+#timerPresets .preset-btn:nth-child(3) {
+  -webkit-flex: 1.24;
+  flex: 1.24;
+}
+
+#timerPresets .preset-btn:nth-child(4) {
+  -webkit-flex: 0.72;
+  flex: 0.72;
 }
 
 .preset-btn:last-child {
@@ -1908,33 +1957,16 @@ button:active {
   border: 1.5px solid #FF9500;
 }
 
-.timer-controls {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-justify-content: space-between;
-  justify-content: space-between;
-}
-
 .timer-adjust-group {
   display: -webkit-flex;
   display: flex;
-  width: 39%;
-  margin-right: 10px;
-}
-
-.timer-action-group {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-flex: 1;
-  flex: 1;
+  width: 100%;
 }
 
 .ctrl-btn {
-  height: 44px;
-  border-radius: 13px;
-  font-size: 14.5px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 14px;
   font-weight: 700;
   display: -webkit-flex;
   display: flex;
@@ -1949,7 +1981,7 @@ button:active {
   flex: 1;
   background-color: #F2F2F7;
   color: #1D1D1F;
-  margin-right: 7px;
+  margin-right: 8px;
   font-size: 13.5px;
 }
 
@@ -1958,22 +1990,29 @@ button:active {
 }
 
 .ctrl-primary {
-  -webkit-flex: 1.35;
-  flex: 1.35;
+  -webkit-flex: 1;
+  flex: 1;
+  width: 100%;
+  min-height: 110px;
+  border-radius: 20px;
+  font-size: 20px;
   background-color: #FF9500;
   color: #FFFFFF;
-  margin-right: 8px;
-  box-shadow: 0 3px 10px rgba(255, 149, 0, 0.28);
+  margin-bottom: 10px;
+  box-shadow: 0 4px 14px rgba(255, 149, 0, 0.3);
 }
 
 .ctrl-primary.is-paused-mode {
   background-color: #FF3B30;
-  box-shadow: 0 3px 10px rgba(255, 59, 48, 0.26);
+  box-shadow: 0 4px 14px rgba(255, 59, 48, 0.28);
 }
 
 .ctrl-secondary {
-  -webkit-flex: 1;
-  flex: 1;
+  height: 48px;
+  min-height: 48px;
+  width: 100%;
+  border-radius: 15px;
+  font-size: 14.5px;
   background-color: #E5E5EA;
   color: #3A3A3C;
 }
@@ -3749,7 +3788,7 @@ button:active {
 }
 
 .timer-alarm-card.is-expanded .tab-panel.active {
-  max-width: 820px;
+  max-width: 900px;
   width: 100%;
   margin: 0 auto;
   -webkit-justify-content: center;
@@ -3757,11 +3796,27 @@ button:active {
 }
 
 .timer-alarm-card.is-expanded .timer-slots-bar {
-  height: 44px;
-  min-height: 44px;
-  margin-bottom: 14px;
+  height: 46px;
+  min-height: 46px;
+  margin-bottom: 28px;
   -webkit-justify-content: center;
   justify-content: center;
+}
+
+.timer-alarm-card.is-expanded .timer-split-body {
+  -webkit-flex: 0 0 auto;
+  flex: 0 0 auto;
+  -webkit-align-items: stretch;
+  align-items: stretch;
+}
+
+.timer-alarm-card.is-expanded .timer-left-col {
+  margin-right: 28px;
+}
+
+.timer-alarm-card.is-expanded .timer-right-col {
+  width: 224px;
+  min-width: 224px;
 }
 
 .timer-alarm-card.is-expanded .timer-slot-chip {
@@ -3792,14 +3847,14 @@ button:active {
 }
 
 .timer-alarm-card.is-expanded .timer-display-box {
-  padding: 6px 0 28px 0;
+  padding: 0 0 24px 0;
 }
 
 .timer-alarm-card.is-expanded .timer-readout {
-  font-size: 196px;
+  font-size: 186px;
   line-height: 1.0;
   letter-spacing: -6px;
-  margin-bottom: 26px;
+  margin-bottom: 22px;
 }
 
 .timer-alarm-card.is-expanded .timer-progress-track {
@@ -3808,11 +3863,11 @@ button:active {
 }
 
 .timer-alarm-card.is-expanded .timer-presets {
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 
 .timer-alarm-card.is-expanded .preset-btn {
-  height: 58px;
+  height: 60px;
   border-radius: 16px;
   font-size: 18px;
   margin-right: 12px;
@@ -3822,23 +3877,25 @@ button:active {
   margin-right: 0;
 }
 
-.timer-alarm-card.is-expanded .ctrl-btn {
-  height: 68px;
-  border-radius: 18px;
-  font-size: 20px;
-}
-
 .timer-alarm-card.is-expanded .ctrl-adjust {
-  min-width: 112px;
+  height: 62px;
+  border-radius: 16px;
+  font-size: 20px;
   margin-right: 12px;
 }
 
 .timer-alarm-card.is-expanded .ctrl-primary {
-  margin-right: 12px;
+  min-height: 224px;
+  border-radius: 32px;
+  font-size: 36px;
+  margin-bottom: 18px;
 }
 
 .timer-alarm-card.is-expanded .ctrl-secondary {
-  min-width: 136px;
+  height: 84px;
+  min-height: 84px;
+  border-radius: 22px;
+  font-size: 22px;
 }
 
 /* Alarm Tab Fullscreen Sizing */
