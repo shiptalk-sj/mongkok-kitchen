@@ -1364,14 +1364,42 @@
     });
   }
 
-  function syncActivePhotoList(jumpToIndex, immediate) {
-    if (savedPhotoItems.length > 0) {
-      photoItems = savedPhotoItems;
-    } else {
-      photoItems = defaultPhotoItems;
+  function shuffleArrayCopy(arr, avoidFirstIdOrUrl) {
+    var copy = arr.slice();
+    var i, j, tmp;
+    for (i = copy.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
     }
-    var targetIdx = typeof jumpToIndex === 'number' ? jumpToIndex : 0;
-    showPhotoAt(targetIdx, !!immediate);
+    // Avoid showing the same photo twice in a row when reshuffling
+    if (copy.length > 1 && avoidFirstIdOrUrl) {
+      var firstKey = copy[0].id || copy[0].url;
+      if (firstKey === avoidFirstIdOrUrl) {
+        tmp = copy[0];
+        copy[0] = copy[copy.length - 1];
+        copy[copy.length - 1] = tmp;
+      }
+    }
+    return copy;
+  }
+
+  function syncActivePhotoList(jumpToIndex, immediate) {
+    var baseList = savedPhotoItems.length > 0 ? savedPhotoItems : defaultPhotoItems;
+    if (typeof jumpToIndex === 'number' && jumpToIndex > 0 && jumpToIndex < baseList.length) {
+      // Put newly added photo first, shuffle the rest
+      var pinned = baseList[jumpToIndex];
+      var rest = [];
+      var k;
+      for (k = 0; k < baseList.length; k++) {
+        if (k !== jumpToIndex) rest.push(baseList[k]);
+      }
+      photoItems = [pinned].concat(shuffleArrayCopy(rest));
+    } else {
+      photoItems = shuffleArrayCopy(baseList);
+    }
+    showPhotoAt(0, !!immediate);
     resetSlideshowTimer();
     renderPhotoManager();
   }
@@ -1441,6 +1469,20 @@
     photoLightbox.setAttribute('aria-hidden', 'true');
   }
 
+  function advancePhotoRandomDeck() {
+    if (photoItems.length <= 1) return;
+    if (currentPhotoIndex + 1 >= photoItems.length) {
+      // Completed a full shuffled cycle -> reshuffle for next cycle without repeating last photo
+      var lastItem = photoItems[currentPhotoIndex];
+      var lastKey = lastItem ? (lastItem.id || lastItem.url) : '';
+      var baseList = savedPhotoItems.length > 0 ? savedPhotoItems : defaultPhotoItems;
+      photoItems = shuffleArrayCopy(baseList, lastKey);
+      showPhotoAt(0, false);
+    } else {
+      showPhotoAt(currentPhotoIndex + 1, false);
+    }
+  }
+
   function resetSlideshowTimer() {
     if (slideTimer) {
       window.clearInterval(slideTimer);
@@ -1448,7 +1490,7 @@
     }
     if (photoItems.length > 1 && !isSleepMode) {
       slideTimer = window.setInterval(function () {
-        showPhotoAt(currentPhotoIndex + 1, false);
+        advancePhotoRandomDeck();
       }, SLIDE_INTERVAL_MS);
     }
   }
@@ -1592,7 +1634,7 @@
     lightboxNextBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       if (photoItems.length > 1) {
-        showPhotoAt(currentPhotoIndex + 1, false);
+        advancePhotoRandomDeck();
         resetSlideshowTimer();
       }
     });
