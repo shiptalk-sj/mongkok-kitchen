@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261220-01">
+  <link rel="stylesheet" href="styles.css?v=20261220-02">
 </head>
 <body>
   <div class="viewport-stage">
@@ -416,74 +416,88 @@
             </div>
           </section>
 
-          <!-- PAGE 3: Recipes (진미채볶음 / 두부조림 / 어묵볶음) -->
+          <!-- PAGE 3: Recipes (진미채볶음 / 두부조림 / 어묵볶음) — photo + ingredients + sauce infographic -->
           <section class="page-slide recipe-page" id="pageRecipe" aria-label="레시피 화면">
             <article class="card recipe-card">
               <div class="recipe-photo-wrap">
                 <img class="recipe-photo" src="recipes/jinmichae.jpg" alt="진미채볶음">
+                <div class="recipe-photo-title"><h2 class="recipe-title">진미채볶음</h2><span class="recipe-meta">3~4인분</span></div>
               </div>
               <div class="recipe-body">
-                <div class="recipe-title-row">
-                  <h2 class="recipe-title">진미채볶음</h2>
-                  <span class="recipe-meta">15분 · 3~4인분</span>
-                </div>
                 <div class="recipe-section-label">재료</div>
-                <p class="recipe-ingredients">진미채 200g · 마요네즈 1큰술 · 식용유 2큰술 · 참기름·통깨 약간</p>
-                <p class="recipe-ingredients recipe-sauce"><strong>양념</strong> 고추장 2 · 고춧가루 0.5 · 간장 1 · 설탕 0.5 · 다진마늘 0.5 · 올리고당 3 (큰술)</p>
-                <div class="recipe-section-label">만드는 법</div>
-                <ol class="recipe-steps">
-                  <li>진미채를 먹기 좋게 자르고 물에 살짝 헹구 뒤 물기를 빼고 마요네즈에 버무린다.</li>
-                  <li>팬에 식용유와 올리고당을 뚜 양념을 넣고 약불에서 바글바글 끓인다.</li>
-                  <li>불을 끄고 진미채를 넣어 양념이 고루 묻도록 버무린다.</li>
-                  <li>올리고당·참기름·통깨를 넣고 한 번 더 섞어 마무리.</li>
-                </ol>
-                <div class="recipe-tip">불을 끄고 버무려야 딱딱해지지 않고, 마요네즈 덕분에 식어도 부드러워요.</div>
+                <div class="ing-grid">
+                  <div class="ing-tile"><span class="ing-name">진미채</span><span class="ing-amt">200g</span></div>
+                  <div class="ing-tile"><span class="ing-name">마요네즈</span><span class="ing-amt">1큰술</span></div>
+                  <div class="ing-tile"><span class="ing-name">식용유</span><span class="ing-amt">2큰술</span></div>
+                </div>
+                <div class="sauce-panel">
+                  <div class="sauce-head"><span class="sauce-title">양념</span><span class="sauce-legend"><span class="spoon"></span> = 1큰술</span></div>
+                  <ul class="sauce-list">
+                    <li class="sauce-row"><span class="sauce-name">고추장</span><span class="sauce-dots"><span class="spoon"></span><span class="spoon"></span></span><span class="sauce-amt"><b>2</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">고춧가루</span><span class="sauce-dots"><span class="spoon half"></span></span><span class="sauce-amt"><b>0.5</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">간장</span><span class="sauce-dots"><span class="spoon"></span></span><span class="sauce-amt"><b>1</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">설탕</span><span class="sauce-dots"><span class="spoon half"></span></span><span class="sauce-amt"><b>0.5</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">다진마늘</span><span class="sauce-dots"><span class="spoon half"></span></span><span class="sauce-amt"><b>0.5</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">올리고당</span><span class="sauce-dots"><span class="spoon"></span><span class="spoon"></span><span class="spoon"></span></span><span class="sauce-amt"><b>3</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">참기름·통깨</span><span class="sauce-dots"></span><span class="sauce-amt">약간</span></li>
+                  </ul>
+                </div>
               </div>
             </article>
 
             <article class="card recipe-card">
               <div class="recipe-photo-wrap">
                 <img class="recipe-photo" src="recipes/dubu-jorim.jpg" alt="두부조림">
+                <div class="recipe-photo-title"><h2 class="recipe-title">두부조림</h2><span class="recipe-meta">2~3인분</span></div>
               </div>
               <div class="recipe-body">
-                <div class="recipe-title-row">
-                  <h2 class="recipe-title">두부조림</h2>
-                  <span class="recipe-meta">20분 · 2~3인분</span>
-                </div>
                 <div class="recipe-section-label">재료</div>
-                <p class="recipe-ingredients">두부 1모(300g) · 대파 1/2대 · 양파 1/4개(선택) · 식용유 · 소금 약간</p>
-                <p class="recipe-ingredients recipe-sauce"><strong>양념</strong> 간장 3 · 고춧가루 1 · 설탕 0.5 · 다진마늘 1 · 참기름 1 (큰술) · 물 1/2컵</p>
-                <div class="recipe-section-label">만드는 법</div>
-                <ol class="recipe-steps">
-                  <li>두부를 1cm 두께로 썰어 물기를 닦고 소금을 살짝 뿌린다.</li>
-                  <li>기름 두른 팬에 두부를 앞뒤로 노릇하게 굽는다.</li>
-                  <li>양념을 섞어 두부 위에 고루 끼얹고 양파·대파를 올린다.</li>
-                  <li>중약불에서 양념을 끼얹어 가며 5~7분, 국물이 자작해질 때까지 졸인다.</li>
-                </ol>
-                <div class="recipe-tip">두부를 충분히 노릇하게 구워야 졸일 때 부서지지 않아요.</div>
+                <div class="ing-grid">
+                  <div class="ing-tile"><span class="ing-name">두부</span><span class="ing-amt">1모 (300g)</span></div>
+                  <div class="ing-tile"><span class="ing-name">대파</span><span class="ing-amt">1/2대</span></div>
+                  <div class="ing-tile"><span class="ing-name">양파</span><span class="ing-amt">1/4개</span></div>
+                  <div class="ing-tile"><span class="ing-name">식용유</span><span class="ing-amt">적당량</span></div>
+                  <div class="ing-tile"><span class="ing-name">소금</span><span class="ing-amt">약간</span></div>
+                </div>
+                <div class="sauce-panel">
+                  <div class="sauce-head"><span class="sauce-title">양념</span><span class="sauce-legend"><span class="spoon"></span> = 1큰술</span></div>
+                  <ul class="sauce-list">
+                    <li class="sauce-row"><span class="sauce-name">간장</span><span class="sauce-dots"><span class="spoon"></span><span class="spoon"></span><span class="spoon"></span></span><span class="sauce-amt"><b>3</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">고춧가루</span><span class="sauce-dots"><span class="spoon"></span></span><span class="sauce-amt"><b>1</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">설탕</span><span class="sauce-dots"><span class="spoon half"></span></span><span class="sauce-amt"><b>0.5</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">다진마늘</span><span class="sauce-dots"><span class="spoon"></span></span><span class="sauce-amt"><b>1</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">참기름</span><span class="sauce-dots"><span class="spoon"></span></span><span class="sauce-amt"><b>1</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">물</span><span class="sauce-dots"></span><span class="sauce-amt">1/2컵</span></li>
+                  </ul>
+                </div>
               </div>
             </article>
 
             <article class="card recipe-card">
               <div class="recipe-photo-wrap">
                 <img class="recipe-photo" src="recipes/eomuk-bokkeum.jpg" alt="어묵볶음">
+                <div class="recipe-photo-title"><h2 class="recipe-title">어묵볶음</h2><span class="recipe-meta">2~3인분</span></div>
               </div>
               <div class="recipe-body">
-                <div class="recipe-title-row">
-                  <h2 class="recipe-title">어묵볶음</h2>
-                  <span class="recipe-meta">15분 · 2~3인분</span>
-                </div>
                 <div class="recipe-section-label">재료</div>
-                <p class="recipe-ingredients">사각어묵 4장 · 양파 1/2개 · 당근 약간 · 대파 약간 · 식용유 1큰술</p>
-                <p class="recipe-ingredients recipe-sauce"><strong>양념</strong> 간장 1.5 · 설탕 0.5 · 다진마늘 0.5 · 물 3 · 올리고당 1 (큰술) · 참기름·통깨</p>
-                <div class="recipe-section-label">만드는 법</div>
-                <ol class="recipe-steps">
-                  <li>어묵을 한입 크기로 썰어 끓는 물에 살짝 데쳐 기름기를 뺀다.</li>
-                  <li>팬에 기름을 두르고 양파·당근을 볶다가 어묵을 넣는다.</li>
-                  <li>간장·설탕·다진마늘·물을 넣고 중불에서 2~3분 볶는다.</li>
-                  <li>대파·올리고당을 넣고 살짝 더 볶은 뒤 참기름·통깨로 마무리.</li>
-                </ol>
-                <div class="recipe-tip">매콤하게 먹고 싶으면 고춧가루 0.5큰술을 더하세요.</div>
+                <div class="ing-grid">
+                  <div class="ing-tile"><span class="ing-name">사각어묵</span><span class="ing-amt">4장</span></div>
+                  <div class="ing-tile"><span class="ing-name">양파</span><span class="ing-amt">1/2개</span></div>
+                  <div class="ing-tile"><span class="ing-name">당근</span><span class="ing-amt">약간</span></div>
+                  <div class="ing-tile"><span class="ing-name">대파</span><span class="ing-amt">약간</span></div>
+                  <div class="ing-tile"><span class="ing-name">식용유</span><span class="ing-amt">1큰술</span></div>
+                </div>
+                <div class="sauce-panel">
+                  <div class="sauce-head"><span class="sauce-title">양념</span><span class="sauce-legend"><span class="spoon"></span> = 1큰술</span></div>
+                  <ul class="sauce-list">
+                    <li class="sauce-row"><span class="sauce-name">간장</span><span class="sauce-dots"><span class="spoon"></span><span class="spoon half"></span></span><span class="sauce-amt"><b>1.5</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">설탕</span><span class="sauce-dots"><span class="spoon half"></span></span><span class="sauce-amt"><b>0.5</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">다진마늘</span><span class="sauce-dots"><span class="spoon half"></span></span><span class="sauce-amt"><b>0.5</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">올리고당</span><span class="sauce-dots"><span class="spoon"></span></span><span class="sauce-amt"><b>1</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">물</span><span class="sauce-dots"><span class="spoon"></span><span class="spoon"></span><span class="spoon"></span></span><span class="sauce-amt"><b>3</b>큰술</span></li>
+                    <li class="sauce-row"><span class="sauce-name">참기름·통깨</span><span class="sauce-dots"></span><span class="sauce-amt">약간</span></li>
+                  </ul>
+                </div>
               </div>
             </article>
           </section>
@@ -675,6 +689,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261220-01"></script>
+  <script src="app.js?v=20261220-02"></script>
 </body>
 </html>
