@@ -1256,8 +1256,9 @@
     var buttons = timerPresetsContainer.getElementsByTagName('button');
     var i;
     for (i = 0; i < buttons.length; i++) {
+      var isAddTen = buttons[i].getAttribute('data-add-ten') === 'true';
       var btnSec = parseInt(buttons[i].getAttribute('data-seconds'), 10);
-      if (btnSec === seconds) {
+      if ((isAddTen && seconds >= 600) || (!isAddTen && btnSec === seconds)) {
         buttons[i].className = 'preset-btn active';
       } else {
         buttons[i].className = 'preset-btn';
@@ -1319,6 +1320,32 @@
   timerPresetsContainer.addEventListener('click', function (e) {
     var target = e.target;
     if (!target || target.tagName !== 'BUTTON') return;
+    var isAddTen = target.getAttribute('data-add-ten') === 'true';
+    if (isAddTen) {
+      var step = 600;
+      if (timerRunning) {
+        var addedMs = step * 1000;
+        var maxLeftMs = 5940 * 1000;
+        var nextLeftMs = Math.min(maxLeftMs, (timerEndTimestamp - Date.now()) + addedMs);
+        timerEndTimestamp = Date.now() + nextLeftMs;
+        timerRemainingSeconds = Math.ceil(nextLeftMs / 1000);
+        timerTotalSeconds = Math.max(timerTotalSeconds, timerRemainingSeconds);
+        timerSelectedLabel = Math.floor(timerTotalSeconds / 60) + '분';
+        highlightActivePreset(timerRemainingSeconds);
+        renderTimer();
+      } else {
+        // First tap from a ramen preset (3/4/5 min) starts cleanly at 10:00; each subsequent tap adds +10:00
+        var isRamenPreset = (timerRemainingSeconds === 180 || timerRemainingSeconds === 240 || timerRemainingSeconds === 300);
+        var nextSec = isRamenPreset ? step : Math.min(5940, timerRemainingSeconds + step);
+        timerSelectedPreset = nextSec;
+        timerTotalSeconds = nextSec;
+        timerRemainingSeconds = nextSec;
+        timerSelectedLabel = Math.floor(nextSec / 60) + '분';
+        highlightActivePreset(nextSec);
+        renderTimer();
+      }
+      return;
+    }
     var sec = parseInt(target.getAttribute('data-seconds'), 10);
     if (!isNaN(sec)) {
       selectTimerPreset(sec, target.textContent);
