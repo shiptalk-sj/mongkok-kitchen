@@ -2015,6 +2015,8 @@
   var scheduleConfigBtn = $('scheduleConfigBtn');
   var scheduleConnectBtn = $('scheduleConnectBtn');
   var scheduleEmptyState = $('scheduleEmptyState');
+  var scheduleImgWrap = $('scheduleImgWrap');
+  var scheduleImg = $('scheduleImg');
   var scheduleIframe = $('scheduleIframe');
   var scheduleCsvWrap = $('scheduleCsvWrap');
 
@@ -2134,10 +2136,18 @@
     return trimmed;
   }
 
+  function getGoogleDriveFileId(url) {
+    if (!url) return '';
+    var m = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+    if (!m) m = url.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*\bid=([a-zA-Z0-9_-]+)/i);
+    if (!m) m = url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/i);
+    return m && m[1] ? m[1] : '';
+  }
+
   function detectScheduleType(url) {
     if (!url) return 'none';
     if (/output=csv/i.test(url) || /\.csv(\?|$)/i.test(url)) return 'csv';
-    if (/drive\.google\.com\/file\/d\//i.test(url)) return 'gdrive';
+    if (getGoogleDriveFileId(url)) return 'gdrive';
     if (/onedrive\.live\.com|1drv\.ms|sharepoint\.com|office\.com/i.test(url)) return 'onedrive';
     if (/docs\.google\.com\/spreadsheets/i.test(url)) return 'gsheets';
     return 'iframe';
@@ -2239,6 +2249,8 @@
       scheduleSourceBadge.textContent = '미연결';
       scheduleSourceBadge.className = 'schedule-source-badge';
       scheduleEmptyState.className = 'schedule-empty-state';
+      if (scheduleImgWrap) scheduleImgWrap.className = 'schedule-img-wrap';
+      if (scheduleImg) scheduleImg.src = '';
       scheduleIframe.className = 'schedule-iframe';
       scheduleIframe.src = 'about:blank';
       scheduleCsvWrap.className = 'schedule-csv-wrap';
@@ -2249,8 +2261,32 @@
     scheduleEmptyState.className = 'schedule-empty-state hidden';
     scheduleSourceBadge.className = 'schedule-source-badge is-connected';
 
-    if (kind === 'csv') {
+    if (kind === 'gdrive' && scheduleImgWrap && scheduleImg) {
+      var gFileId = getGoogleDriveFileId(url);
+      var rkM = url.match(/[?&]resourcekey=([^&#]+)/i);
+      var rkPart = rkM && rkM[1] ? '&resourcekey=' + rkM[1] : '';
+      var cbPart = forceBust ? '&_cb=' + Date.now() : '';
+      var thumbPrimary = 'https://drive.google.com/thumbnail?id=' + gFileId + '&sz=w2000' + rkPart + cbPart;
+      var thumbFallback = 'https://lh3.googleusercontent.com/d/' + gFileId + '=w2000';
+
+      scheduleSourceBadge.textContent = 'Google Drive PDF 연동됨';
+      scheduleIframe.className = 'schedule-iframe';
+      scheduleIframe.src = 'about:blank';
+      scheduleCsvWrap.className = 'schedule-csv-wrap';
+      scheduleCsvWrap.innerHTML = '';
+      scheduleImgWrap.className = 'schedule-img-wrap visible';
+
+      var triedFallback = false;
+      scheduleImg.onerror = function () {
+        if (!triedFallback) {
+          triedFallback = true;
+          scheduleImg.src = thumbFallback;
+        }
+      };
+      scheduleImg.src = thumbPrimary;
+    } else if (kind === 'csv') {
       scheduleSourceBadge.textContent = 'Google 시트 (자동 동기화)';
+      if (scheduleImgWrap) scheduleImgWrap.className = 'schedule-img-wrap';
       scheduleIframe.className = 'schedule-iframe';
       scheduleIframe.src = 'about:blank';
       scheduleCsvWrap.className = 'schedule-csv-wrap visible';
@@ -2290,11 +2326,10 @@
         });
     } else {
       scheduleSourceBadge.textContent =
-        kind === 'gdrive'
-          ? 'Google Drive PDF 연동됨'
-          : (kind === 'onedrive'
-            ? 'OneDrive 엑셀 연동됨'
-            : (kind === 'gsheets' ? 'Google 시트 연동됨' : '웹 문서 연동됨'));
+        kind === 'onedrive'
+          ? 'OneDrive 엑셀 연동됨'
+          : (kind === 'gsheets' ? 'Google 시트 연동됨' : '웹 문서 연동됨');
+      if (scheduleImgWrap) scheduleImgWrap.className = 'schedule-img-wrap';
       scheduleCsvWrap.className = 'schedule-csv-wrap';
       scheduleCsvWrap.innerHTML = '';
       scheduleIframe.className = 'schedule-iframe visible';
@@ -2332,6 +2367,19 @@
     if (!scheduleModalSheet) return;
     scheduleModalSheet.className = 'schedule-modal-sheet';
     scheduleModalSheet.setAttribute('aria-hidden', 'true');
+  }
+
+  if (scheduleImg) {
+    scheduleImg.addEventListener('click', function () {
+      if (!scheduleImg.src || !photoLightbox || !lightboxImg) return;
+      isLightboxOpen = true;
+      lightboxImg.src = scheduleImg.src;
+      lightboxCounter.textContent = scheduleConfig.title || '스케줄표';
+      if (lightboxPrevBtn) lightboxPrevBtn.style.display = 'none';
+      if (lightboxNextBtn) lightboxNextBtn.style.display = 'none';
+      photoLightbox.className = 'photo-lightbox visible';
+      photoLightbox.setAttribute('aria-hidden', 'false');
+    });
   }
 
   if (scheduleConfigBtn) {
