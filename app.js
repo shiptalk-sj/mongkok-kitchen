@@ -2011,6 +2011,10 @@
 
   var scheduleTitleDisplay = $('scheduleTitleDisplay');
   var scheduleSourceBadge = $('scheduleSourceBadge');
+  var scheduleZoomGroup = $('scheduleZoomGroup');
+  var scheduleZoomOutBtn = $('scheduleZoomOutBtn');
+  var scheduleZoomResetBtn = $('scheduleZoomResetBtn');
+  var scheduleZoomInBtn = $('scheduleZoomInBtn');
   var scheduleReloadBtn = $('scheduleReloadBtn');
   var scheduleConfigBtn = $('scheduleConfigBtn');
   var scheduleConnectBtn = $('scheduleConnectBtn');
@@ -2019,6 +2023,8 @@
   var scheduleImg = $('scheduleImg');
   var scheduleIframe = $('scheduleIframe');
   var scheduleCsvWrap = $('scheduleCsvWrap');
+  var scheduleZoom = 1.0;
+  var scheduleBaseW = 0;
 
   var scheduleModalSheet = $('scheduleModalSheet');
   var scheduleModalCloseBtn = $('scheduleModalCloseBtn');
@@ -2077,6 +2083,8 @@
 
   function onSwipeStart(e) {
     if (isSleepMode || isRinging || isLightboxOpen) return;
+    // Do not hijack pan/scroll when schedule PDF image is zoomed in
+    if (activePageIndex === 1 && scheduleZoom > 1.02 && e.currentTarget === pagesViewport) return;
     if (!e.touches || e.touches.length !== 1) return;
     swipeStartX = e.touches[0].clientX;
     swipeStartY = e.touches[0].clientY;
@@ -2249,6 +2257,7 @@
       scheduleSourceBadge.textContent = '미연결';
       scheduleSourceBadge.className = 'schedule-source-badge';
       scheduleEmptyState.className = 'schedule-empty-state';
+      if (scheduleZoomGroup) scheduleZoomGroup.className = 'schedule-zoom-group';
       if (scheduleImgWrap) scheduleImgWrap.className = 'schedule-img-wrap';
       if (scheduleImg) scheduleImg.src = '';
       scheduleIframe.className = 'schedule-iframe';
@@ -2266,17 +2275,22 @@
       var rkM = url.match(/[?&]resourcekey=([^&#]+)/i);
       var rkPart = rkM && rkM[1] ? '&resourcekey=' + rkM[1] : '';
       var cbPart = forceBust ? '&_cb=' + Date.now() : '';
-      var thumbPrimary = 'https://drive.google.com/thumbnail?id=' + gFileId + '&sz=w2000' + rkPart + cbPart;
-      var thumbFallback = 'https://lh3.googleusercontent.com/d/' + gFileId + '=w2000';
+      var thumbPrimary = 'https://drive.google.com/thumbnail?id=' + gFileId + '&sz=w2400' + rkPart + cbPart;
+      var thumbFallback = 'https://lh3.googleusercontent.com/d/' + gFileId + '=w2400';
 
       scheduleSourceBadge.textContent = 'Google Drive PDF 연동됨';
+      if (scheduleZoomGroup) scheduleZoomGroup.className = 'schedule-zoom-group visible';
       scheduleIframe.className = 'schedule-iframe';
       scheduleIframe.src = 'about:blank';
       scheduleCsvWrap.className = 'schedule-csv-wrap';
       scheduleCsvWrap.innerHTML = '';
       scheduleImgWrap.className = 'schedule-img-wrap visible';
+      setScheduleZoom(1.0);
 
       var triedFallback = false;
+      scheduleImg.onload = function () {
+        scheduleBaseW = scheduleImg.clientWidth || (scheduleImgWrap.clientWidth - 12) || 960;
+      };
       scheduleImg.onerror = function () {
         if (!triedFallback) {
           triedFallback = true;
@@ -2286,6 +2300,7 @@
       scheduleImg.src = thumbPrimary;
     } else if (kind === 'csv') {
       scheduleSourceBadge.textContent = 'Google 시트 (자동 동기화)';
+      if (scheduleZoomGroup) scheduleZoomGroup.className = 'schedule-zoom-group';
       if (scheduleImgWrap) scheduleImgWrap.className = 'schedule-img-wrap';
       scheduleIframe.className = 'schedule-iframe';
       scheduleIframe.src = 'about:blank';
@@ -2329,6 +2344,7 @@
         kind === 'onedrive'
           ? 'OneDrive 엑셀 연동됨'
           : (kind === 'gsheets' ? 'Google 시트 연동됨' : '웹 문서 연동됨');
+      if (scheduleZoomGroup) scheduleZoomGroup.className = 'schedule-zoom-group';
       if (scheduleImgWrap) scheduleImgWrap.className = 'schedule-img-wrap';
       scheduleCsvWrap.className = 'schedule-csv-wrap';
       scheduleCsvWrap.innerHTML = '';
@@ -2369,17 +2385,104 @@
     scheduleModalSheet.setAttribute('aria-hidden', 'true');
   }
 
-  if (scheduleImg) {
-    scheduleImg.addEventListener('click', function () {
-      if (!scheduleImg.src || !photoLightbox || !lightboxImg) return;
-      isLightboxOpen = true;
-      lightboxImg.src = scheduleImg.src;
-      lightboxCounter.textContent = scheduleConfig.title || '스케줄표';
-      if (lightboxPrevBtn) lightboxPrevBtn.style.display = 'none';
-      if (lightboxNextBtn) lightboxNextBtn.style.display = 'none';
-      photoLightbox.className = 'photo-lightbox visible';
-      photoLightbox.setAttribute('aria-hidden', 'false');
+  /* --- PDF-Style Zoom, Pinch-to-Zoom & Double-Tap Zoom for Schedule Image --- */
+  function setScheduleZoom(nextScale) {
+    if (!scheduleImgWrap || !scheduleImg) return;
+    var s = clamp(nextScale, 1.0, 3.0);
+    s = Math.round(s * 100) / 100;
+    scheduleZoom = s;
+
+    if (scheduleZoomResetBtn) {
+      scheduleZoomResetBtn.textContent = Math.round(s * 100) + '%';
+    }
+
+    if (s <= 1.01) {
+      scheduleImgWrap.className = 'schedule-img-wrap visible';
+      scheduleImg.style.width = '';
+      scheduleImg.style.height = '';
+      scheduleImgWrap.scrollLeft = 0;
+      scheduleImgWrap.scrollTop = 0;
+    } else {
+      var prevW = scheduleImg.clientWidth || scheduleBaseW || 960;
+      var prevH = scheduleImg.clientHeight || 620;
+      var cxRatio = (scheduleImgWrap.scrollLeft + scheduleImgWrap.clientWidth / 2) / prevW;
+      var cyRatio = (scheduleImgWrap.scrollTop + scheduleImgWrap.clientHeight / 2) / prevH;
+
+      var baseW = scheduleBaseW || (scheduleImgWrap.clientWidth - 12) || 960;
+      scheduleImgWrap.className = 'schedule-img-wrap visible is-zoomed';
+      scheduleImg.style.width = Math.round(baseW * s) + 'px';
+      scheduleImg.style.height = 'auto';
+
+      var newW = scheduleImg.clientWidth || (baseW * s);
+      var newH = scheduleImg.clientHeight || (prevH * s);
+      scheduleImgWrap.scrollLeft = Math.max(0, Math.round(cxRatio * newW - scheduleImgWrap.clientWidth / 2));
+      scheduleImgWrap.scrollTop = Math.max(0, Math.round(cyRatio * newH - scheduleImgWrap.clientHeight / 2));
+    }
+  }
+
+  if (scheduleZoomInBtn) {
+    scheduleZoomInBtn.addEventListener('click', function () {
+      setScheduleZoom(scheduleZoom + 0.35);
     });
+  }
+  if (scheduleZoomOutBtn) {
+    scheduleZoomOutBtn.addEventListener('click', function () {
+      setScheduleZoom(scheduleZoom - 0.35);
+    });
+  }
+  if (scheduleZoomResetBtn) {
+    scheduleZoomResetBtn.addEventListener('click', function () {
+      setScheduleZoom(1.0);
+    });
+  }
+
+  // Two-finger pinch-to-zoom & double-tap zoom on iPad
+  var pinchStartDist = 0;
+  var pinchStartZoom = 1.0;
+  var isPinching = false;
+  var lastScheduleTapTs = 0;
+
+  function getTouchDistance(t1, t2) {
+    var dx = t1.clientX - t2.clientX;
+    var dy = t1.clientY - t2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  if (scheduleImgWrap) {
+    scheduleImgWrap.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches.length === 2) {
+        isPinching = true;
+        pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+        pinchStartZoom = scheduleZoom;
+        if (scheduleBaseW === 0 && scheduleImg) {
+          scheduleBaseW = scheduleImg.clientWidth || (scheduleImgWrap.clientWidth - 12) || 960;
+        }
+      } else if (e.touches && e.touches.length === 1) {
+        var nowTs = Date.now();
+        if (nowTs - lastScheduleTapTs < 300) {
+          e.preventDefault();
+          lastScheduleTapTs = 0;
+          setScheduleZoom(scheduleZoom > 1.2 ? 1.0 : 1.8);
+        } else {
+          lastScheduleTapTs = nowTs;
+        }
+      }
+    }, { passive: false });
+
+    scheduleImgWrap.addEventListener('touchmove', function (e) {
+      if (isPinching && e.touches && e.touches.length === 2 && pinchStartDist > 10) {
+        e.preventDefault();
+        var dist = getTouchDistance(e.touches[0], e.touches[1]);
+        var ratio = dist / pinchStartDist;
+        setScheduleZoom(pinchStartZoom * ratio);
+      }
+    }, { passive: false });
+
+    scheduleImgWrap.addEventListener('touchend', function (e) {
+      if (!e.touches || e.touches.length < 2) {
+        isPinching = false;
+      }
+    }, false);
   }
 
   if (scheduleConfigBtn) {

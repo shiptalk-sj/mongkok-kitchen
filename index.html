@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-13">
+  <link rel="stylesheet" href="styles.css?v=20261219-14">
 </head>
 <body>
   <div class="viewport-stage">
@@ -405,6 +405,11 @@
                   <span class="schedule-source-badge" id="scheduleSourceBadge">미연결</span>
                 </div>
                 <div class="schedule-header-actions">
+                  <div class="schedule-zoom-group" id="scheduleZoomGroup">
+                    <button type="button" class="schedule-zoom-btn" id="scheduleZoomOutBtn" aria-label="축소">−</button>
+                    <button type="button" class="schedule-zoom-val" id="scheduleZoomResetBtn" title="원래 크기로">100%</button>
+                    <button type="button" class="schedule-zoom-btn" id="scheduleZoomInBtn" aria-label="확대">+</button>
+                  </div>
                   <button type="button" class="schedule-action-btn" id="scheduleReloadBtn">↻ 새로고침</button>
                   <button type="button" class="schedule-action-btn is-primary" id="scheduleConfigBtn">링크 설정</button>
                 </div>
@@ -546,6 +551,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-13"></script>
+  <script src="app.js?v=20261219-14"></script>
 </body>
 </html>
