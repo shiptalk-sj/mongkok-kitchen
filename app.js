@@ -1068,7 +1068,6 @@
 
   var photoLightbox = $('photoLightbox');
   var lightboxImg = $('lightboxImg');
-  var lightboxCaption = $('lightboxCaption');
   var lightboxCounter = $('lightboxCounter');
   var lightboxCloseBtn = $('lightboxCloseBtn');
   var lightboxPrevBtn = $('lightboxPrevBtn');
@@ -1303,7 +1302,6 @@
 
     if (isLightboxOpen && lightboxImg) {
       lightboxImg.src = item.url;
-      lightboxCaption.textContent = item.caption || '';
       lightboxCounter.textContent = (currentPhotoIndex + 1) + ' / ' + photoItems.length;
     }
   }
@@ -1313,7 +1311,6 @@
     isLightboxOpen = true;
     var item = photoItems[currentPhotoIndex];
     lightboxImg.src = item.url;
-    lightboxCaption.textContent = item.caption || '';
     lightboxCounter.textContent = (currentPhotoIndex + 1) + ' / ' + photoItems.length;
     var showNav = photoItems.length > 1 ? 'block' : 'none';
     if (lightboxPrevBtn) lightboxPrevBtn.style.display = showNav;

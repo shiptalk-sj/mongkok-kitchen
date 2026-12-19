@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
@@ -385,19 +385,14 @@
     </div>
   </div>
 
-  <!-- Fullscreen Photo Lightbox Viewer -->
+  <!-- Fullscreen Photo Lightbox Viewer (Edge-to-Edge Maximum Size) -->
   <div class="photo-lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="lightbox-top-bar">
-      <div class="lightbox-meta">
-        <span class="lightbox-caption" id="lightboxCaption"></span>
-        <span class="lightbox-counter" id="lightboxCounter">1 / 4</span>
-      </div>
-      <button type="button" class="lightbox-close-btn" id="lightboxCloseBtn" aria-label="전체 화면 닫기">✕ 닫기</button>
-    </div>
     <div class="lightbox-body" id="lightboxBody">
-      <button type="button" class="lightbox-nav-btn lightbox-prev" id="lightboxPrevBtn" aria-label="이전 사진">‹</button>
       <img class="lightbox-img" id="lightboxImg" alt="전체 화면 사진">
+      <button type="button" class="lightbox-close-btn" id="lightboxCloseBtn" aria-label="전체 화면 닫기">✕ 닫기</button>
+      <button type="button" class="lightbox-nav-btn lightbox-prev" id="lightboxPrevBtn" aria-label="이전 사진">‹</button>
       <button type="button" class="lightbox-nav-btn lightbox-next" id="lightboxNextBtn" aria-label="다음 사진">›</button>
+      <span class="lightbox-counter" id="lightboxCounter">1 / 4</span>
     </div>
   </div>
 
