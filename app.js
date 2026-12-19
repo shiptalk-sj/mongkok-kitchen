@@ -1949,6 +1949,7 @@
   var scheduleConfigForm = $('scheduleConfigForm');
   var scheduleTitleInput = $('scheduleTitleInput');
   var scheduleUrlInput = $('scheduleUrlInput');
+  var scheduleUrlLen = $('scheduleUrlLen');
   var scheduleUnlinkBtn = $('scheduleUnlinkBtn');
 
   var activePageIndex = 0; // 0 = Dashboard, 1 = Schedule
@@ -2021,11 +2022,19 @@
   function extractScheduleUrl(rawInput) {
     var trimmed = (rawInput || '').trim();
     if (!trimmed) return '';
-    // Automatically extract src="..." if user pasted full OneDrive/Google <iframe> snippet
-    var srcMatch = trimmed.match(/src\s*=\s*["']([^"']+)["']/i);
-    if (srcMatch && srcMatch[1]) {
-      trimmed = srcMatch[1].replace(/&amp;/g, '&');
+    // Match double-quoted src="..." FIRST so single quotes inside (e.g. Item='202612'!Print_Area) are never truncated!
+    var dqMatch = trimmed.match(/src\s*=\s*"([^"]+)"/i);
+    if (dqMatch && dqMatch[1]) {
+      trimmed = dqMatch[1];
+    } else {
+      var sqMatch = trimmed.match(/src\s*=\s*'([^']+)'/i);
+      if (sqMatch && sqMatch[1]) {
+        trimmed = sqMatch[1];
+      }
     }
+    trimmed = trimmed.replace(/&amp;/g, '&').replace(/\s+/g, '').trim();
+    // Encode raw single quotes so iframe src stays valid
+    trimmed = trimmed.replace(/'/g, '%27');
     return trimmed;
   }
 
@@ -2199,10 +2208,21 @@
     }
   }
 
+  function updateScheduleUrlLength() {
+    if (scheduleUrlLen && scheduleUrlInput) {
+      scheduleUrlLen.textContent = (scheduleUrlInput.value || '').trim().length + '자';
+    }
+  }
+
+  if (scheduleUrlInput) {
+    scheduleUrlInput.addEventListener('input', updateScheduleUrlLength);
+  }
+
   function openScheduleModal() {
     if (!scheduleModalSheet) return;
     scheduleTitleInput.value = scheduleConfig.title || '우리 아이 스케줄';
     scheduleUrlInput.value = scheduleConfig.url || '';
+    updateScheduleUrlLength();
     scheduleModalSheet.className = 'schedule-modal-sheet visible';
     scheduleModalSheet.setAttribute('aria-hidden', 'false');
   }

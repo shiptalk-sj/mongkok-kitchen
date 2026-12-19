@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-6">
+  <link rel="stylesheet" href="styles.css?v=20261219-7">
 </head>
 <body>
   <div class="viewport-stage">
@@ -452,8 +452,11 @@
           <input type="text" class="schedule-text-input" id="scheduleTitleInput" placeholder="예: 딸아이 주간 스케줄" maxlength="30">
         </div>
         <div class="schedule-field-group">
-          <label class="schedule-field-label" for="scheduleUrlInput">OneDrive 포함 코드 또는 URL</label>
-          <textarea class="schedule-textarea" id="scheduleUrlInput" rows="3" placeholder="예: <iframe src=&quot;https://onedrive.live.com/embed?...&quot;></iframe> 또는 https://docs.google.com/spreadsheets/..."></textarea>
+          <div class="schedule-field-label-row">
+            <label class="schedule-field-label" for="scheduleUrlInput">OneDrive 포함 코드 또는 URL</label>
+            <span class="schedule-url-len" id="scheduleUrlLen">0자</span>
+          </div>
+          <textarea class="schedule-textarea" id="scheduleUrlInput" rows="6" placeholder="예: <iframe src=&quot;https://onedrive.live.com/embed?...&quot;></iframe> 또는 https://docs.google.com/spreadsheets/..."></textarea>
         </div>
         <div class="schedule-modal-footer">
           <button type="submit" class="schedule-save-btn">저장 및 불러오기</button>
@@ -527,6 +530,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-6"></script>
+  <script src="app.js?v=20261219-7"></script>
 </body>
 </html>
