@@ -2147,13 +2147,15 @@
   function openPhotoManager() {
     photoMgrOpenedAt = Date.now();
     photoMgrUncheckedIds = {};
+    photoMgrSheet.style.display = 'flex';
     photoMgrSheet.className = 'photo-mgr-sheet visible';
     photoMgrSheet.setAttribute('aria-hidden', 'false');
+    // Force immediate WebKit composite commit on iPadOS 15 before populating thumbnails
+    void photoMgrSheet.offsetHeight;
     if (photoMgrDirty) {
-      // Paint modal frame immediately (<16ms), then populate thumbnails in non-blocking chunks
       window.setTimeout(function () {
         renderPhotoManager(true);
-      }, 16);
+      }, 30);
     } else {
       syncVisibleThumbCheckStates();
     }
@@ -2161,6 +2163,7 @@
 
   function closePhotoManager() {
     photoMgrSheet.className = 'photo-mgr-sheet';
+    photoMgrSheet.style.display = 'none';
     photoMgrSheet.setAttribute('aria-hidden', 'true');
   }
 
@@ -2283,34 +2286,19 @@
   }
 
   if (photoManageBtn) {
-    var manageTouchX = 0;
-    var manageTouchY = 0;
     var lastManageTouchTs = 0;
 
+    // Trigger immediately on touchstart (finger-down) so iPad Safari never drops or delays the 1st tap
     photoManageBtn.addEventListener('touchstart', function (e) {
+      e.preventDefault();
       e.stopPropagation();
-      if (e.touches && e.touches.length === 1) {
-        manageTouchX = e.touches[0].clientX;
-        manageTouchY = e.touches[0].clientY;
-      }
-    }, false);
-
-    photoManageBtn.addEventListener('touchend', function (e) {
-      e.stopPropagation();
-      if (e.changedTouches && e.changedTouches.length === 1) {
-        var dx = Math.abs(e.changedTouches[0].clientX - manageTouchX);
-        var dy = Math.abs(e.changedTouches[0].clientY - manageTouchY);
-        if (dx < 24 && dy < 24) {
-          e.preventDefault();
-          lastManageTouchTs = Date.now();
-          openPhotoManager();
-        }
-      }
+      lastManageTouchTs = Date.now();
+      openPhotoManager();
     }, { passive: false });
 
     photoManageBtn.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (Date.now() - lastManageTouchTs < 500) return;
+      if (Date.now() - lastManageTouchTs < 650) return;
       openPhotoManager();
     });
   }
@@ -2321,7 +2309,7 @@
 
   if (photoMgrSheet) {
     photoMgrSheet.addEventListener('click', function (e) {
-      if (Date.now() - photoMgrOpenedAt < 350) return;
+      if (Date.now() - photoMgrOpenedAt < 450) return;
       if (e.target === photoMgrSheet) {
         closePhotoManager();
       }
