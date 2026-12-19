@@ -4128,7 +4128,12 @@ button:active {
   left: 0;
   z-index: 9550;
   background-color: rgba(10, 12, 18, 0.56);
-  display: none;
+  /* Always laid out (pre-composited) and toggled via visibility so iPadOS paints it instantly */
+  display: -webkit-flex;
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
   -webkit-align-items: center;
   align-items: center;
   -webkit-justify-content: center;
@@ -4137,8 +4142,9 @@ button:active {
 }
 
 .photo-mgr-sheet.visible {
-  display: -webkit-flex;
-  display: flex;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .photo-mgr-card {

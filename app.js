@@ -2147,7 +2147,6 @@
   function openPhotoManager() {
     photoMgrOpenedAt = Date.now();
     photoMgrUncheckedIds = {};
-    photoMgrSheet.style.display = 'flex';
     photoMgrSheet.className = 'photo-mgr-sheet visible';
     photoMgrSheet.setAttribute('aria-hidden', 'false');
     // Force immediate WebKit composite commit on iPadOS 15 before populating thumbnails
@@ -2163,7 +2162,6 @@
 
   function closePhotoManager() {
     photoMgrSheet.className = 'photo-mgr-sheet';
-    photoMgrSheet.style.display = 'none';
     photoMgrSheet.setAttribute('aria-hidden', 'true');
   }
 
@@ -2285,23 +2283,52 @@
     });
   }
 
-  if (photoManageBtn) {
-    var lastManageTouchTs = 0;
+  /*
+   * Coordinate-based 'Manage' tap detection at the document capture phase.
+   * Does NOT depend on which element iPadOS WebKit hit-tests, so the 1st tap always opens the manager.
+   */
+  var manageClickSuppressUntil = 0;
 
-    // Trigger immediately on touchstart (finger-down) so iPad Safari never drops or delays the 1st tap
-    photoManageBtn.addEventListener('touchstart', function (e) {
+  function isSheetVisible(el) {
+    return !!(el && el.className && el.className.indexOf('visible') !== -1);
+  }
+
+  function tryOpenManagerAtPoint(x, y) {
+    if (!photoManageBtn) return false;
+    if (isSleepMode || isRinging || isLightboxOpen || isClockFsOpen || isWeatherFsOpen || isTimerFsOpen || isScheduleFsOpen) return false;
+    if (isSheetVisible(photoMgrSheet) || isSheetVisible(soundModalSheet) || isSheetVisible(scheduleModalSheet)) return false;
+    if (activePageIndex !== 0) return false;
+    var r = photoManageBtn.getBoundingClientRect();
+    if (!r || !r.width || !r.height) return false;
+    var pad = 10;
+    if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) {
+      manageClickSuppressUntil = Date.now() + 700;
+      openPhotoManager();
+      return true;
+    }
+    return false;
+  }
+
+  document.addEventListener('touchstart', function (e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    if (tryOpenManagerAtPoint(e.touches[0].clientX, e.touches[0].clientY)) {
       e.preventDefault();
       e.stopPropagation();
-      lastManageTouchTs = Date.now();
-      openPhotoManager();
-    }, { passive: false });
+    }
+  }, { capture: true, passive: false });
 
-    photoManageBtn.addEventListener('click', function (e) {
+  document.addEventListener('click', function (e) {
+    // Swallow the delayed ghost click that follows the opening touch
+    if (Date.now() < manageClickSuppressUntil) {
+      e.preventDefault();
       e.stopPropagation();
-      if (Date.now() - lastManageTouchTs < 650) return;
-      openPhotoManager();
-    });
-  }
+      return;
+    }
+    if (tryOpenManagerAtPoint(e.clientX, e.clientY)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
 
   if (photoMgrCloseBtn) {
     photoMgrCloseBtn.addEventListener('click', closePhotoManager);
@@ -2309,7 +2336,7 @@
 
   if (photoMgrSheet) {
     photoMgrSheet.addEventListener('click', function (e) {
-      if (Date.now() - photoMgrOpenedAt < 450) return;
+      if (Date.now() - photoMgrOpenedAt < 700) return;
       if (e.target === photoMgrSheet) {
         closePhotoManager();
       }
