@@ -511,6 +511,10 @@ button:active {
   display: flex;
   -webkit-flex-wrap: wrap;
   flex-wrap: wrap;
+  -webkit-align-content: flex-start;
+  align-content: flex-start;
+  /* Fixed 2-row height so every card's sauce panel lines up at the same height */
+  height: 108px;
   margin-right: -6px;
   margin-bottom: 6px;
 }
@@ -518,6 +522,7 @@ button:active {
 .ing-tile {
   width: -webkit-calc(33.333% - 6px);
   width: calc(33.333% - 6px);
+  height: 48px;
   margin: 0 6px 6px 0;
   padding: 7px 8px;
   border-radius: 12px;
