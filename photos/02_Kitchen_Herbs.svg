@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 680" width="900" height="680">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EAF3EC"/>
+      <stop offset="65%" stop-color="#D7E8DC"/>
+      <stop offset="100%" stop-color="#C1D8C8"/>
+    </linearGradient>
+    <linearGradient id="pot1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E59876"/>
+      <stop offset="65%" stop-color="#D47E59"/>
+      <stop offset="100%" stop-color="#B96543"/>
+    </linearGradient>
+    <linearGradient id="pot2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FAF7F2"/>
+      <stop offset="70%" stop-color="#EBE4DA"/>
+      <stop offset="100%" stop-color="#D5CBBF"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="680" fill="url(#bg2)"/>
+  <!-- Sunlit Kitchen Wall Tiles Subtle Grid -->
+  <g stroke="#FFFFFF" stroke-width="1.5" opacity="0.35">
+    <line x1="0" y1="140" x2="900" y2="140"/>
+    <line x1="0" y1="280" x2="900" y2="280"/>
+    <line x1="0" y1="420" x2="900" y2="420"/>
+    <line x1="180" y1="0" x2="180" y2="500"/>
+    <line x1="360" y1="0" x2="360" y2="500"/>
+    <line x1="540" y1="0" x2="540" y2="500"/>
+    <line x1="720" y1="0" x2="720" y2="500"/>
+  </g>
+  <!-- Marble Countertop -->
+  <rect x="0" y="486" width="900" height="194" fill="#F8F7F4"/>
+  <path d="M0,530 Q220,515 440,548 T900,525" fill="none" stroke="#E5E2DC" stroke-width="4" opacity="0.7"/>
+  <path d="M60,610 Q320,585 590,625 T900,600" fill="none" stroke="#E5E2DC" stroke-width="3" opacity="0.5"/>
+  <!-- Shadows -->
+  <ellipse cx="290" cy="542" rx="108" ry="20" fill="#5F7265" opacity="0.18"/>
+  <ellipse cx="600" cy="546" rx="116" ry="22" fill="#5F7265" opacity="0.18"/>
+
+  <!-- Left Terracotta Basil Plant -->
+  <g>
+    <path d="M290,390 C285,310 265,250 240,195" stroke="#3B7A57" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M292,390 C300,305 322,240 345,180" stroke="#2E6B48" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M290,390 C290,315 290,235 290,150" stroke="#34724E" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- Basil Leaves -->
+    <ellipse cx="222" cy="235" rx="48" ry="26" transform="rotate(-32 222 235)" fill="#4D9B6A"/>
+    <ellipse cx="258" cy="175" rx="44" ry="24" transform="rotate(-18 258 175)" fill="#59AB77"/>
+    <ellipse cx="328" cy="175" rx="46" ry="25" transform="rotate(24 328 175)" fill="#448E60"/>
+    <ellipse cx="364" cy="242" rx="50" ry="26" transform="rotate(34 364 242)" fill="#52A370"/>
+    <ellipse cx="215" cy="312" rx="52" ry="27" transform="rotate(-16 215 312)" fill="#3F875B"/>
+    <ellipse cx="360" cy="318" rx="50" ry="26" transform="rotate(15 360 318)" fill="#4A9767"/>
+    <ellipse cx="290" cy="255" rx="46" ry="28" fill="#64B882"/>
+    <ellipse cx="290" cy="136" rx="34" ry="22" fill="#6EC38C"/>
+    <!-- Pot -->
+    <path d="M204,386 L376,386 L354,538 L226,538 Z" fill="url(#pot1)"/>
+    <rect x="192" y="362" width="196" height="32" rx="10" fill="#E39370"/>
+  </g>
+
+  <!-- Right Ceramic Rosemary Herb Pot -->
+  <g>
+    <g stroke="#2F6A52" stroke-width="5" stroke-linecap="round">
+      <line x1="600" y1="400" x2="530" y2="210"/>
+      <line x1="600" y1="400" x2="585" y2="165"/>
+      <line x1="600" y1="400" x2="645" y2="185"/>
+      <line x1="600" y1="400" x2="682" y2="245"/>
+    </g>
+    <!-- Rosemary Needles -->
+    <g fill="#4E9476">
+      <ellipse cx="545" cy="260" rx="22" ry="6" transform="rotate(-48 545 260)"/>
+      <ellipse cx="520" cy="248" rx="20" ry="6" transform="rotate(28 520 248)"/>
+      <ellipse cx="568" cy="315" rx="22" ry="6" transform="rotate(-40 568 315)"/>
+      <ellipse cx="585" cy="230" rx="24" ry="6" transform="rotate(-35 585 230)"/>
+      <ellipse cx="595" cy="195" rx="22" ry="6" transform="rotate(30 595 195)"/>
+      <ellipse cx="630" cy="255" rx="24" ry="6" transform="rotate(42 630 255)"/>
+      <ellipse cx="655" cy="220" rx="22" ry="6" transform="rotate(-24 655 220)"/>
+      <ellipse cx="662" cy="295" rx="24" ry="6" transform="rotate(36 662 295)"/>
+      <ellipse cx="628" cy="325" rx="24" ry="6" transform="rotate(-32 628 325)"/>
+      <ellipse cx="690" cy="272" rx="22" ry="6" transform="rotate(14 690 272)"/>
+    </g>
+    <!-- Ceramic Pot -->
+    <rect x="506" y="388" width="188" height="156" rx="26" fill="url(#pot2)"/>
+    <rect x="506" y="454" width="188" height="16" fill="#C7D7CC" opacity="0.55"/>
+  </g>
+</svg>

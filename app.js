@@ -1,0 +1,2128 @@
+/* ==========================================================
+   Apple-Style Kitchen Web Dashboard - Vanilla JS (iOS 12 Safe)
+   No ES2020+ syntax (no ?., ??, Array.at, replaceAll, etc.)
+   ========================================================== */
+(function () {
+  'use strict';
+
+  /* ----------------------------------------------------------
+     Helpers
+     ---------------------------------------------------------- */
+  function pad2(num) {
+    var n = Math.floor(Math.abs(num));
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function clamp(val, min, max) {
+    if (val < min) return min;
+    if (val > max) return max;
+    return val;
+  }
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  /* ----------------------------------------------------------
+     1. Web Audio Engine (iOS Safari Unlock + Alarm Melody)
+     ---------------------------------------------------------- */
+  var audioCtx = null;
+  var soundUnlocked = false;
+  var alarmSoundInterval = null;
+
+  var refreshBtn = $('refreshBtn');
+  var soundToggleBtn = $('soundToggleBtn');
+  var soundBtnIcon = $('soundBtnIcon');
+  var soundBtnLabel = $('soundBtnLabel');
+
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', function () {
+      refreshBtn.className = 'refresh-btn is-reloading';
+      window.setTimeout(function () {
+        var baseUrl = window.location.origin + window.location.pathname;
+        window.location.replace(baseUrl + '?r=' + Date.now());
+      }, 120);
+    });
+  }
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        audioCtx = new AudioCtx();
+      }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try {
+        audioCtx.resume();
+      } catch (e) {
+        // Ignore resume error on restricted devices
+      }
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, startOffset, duration, volume, type) {
+    var ctx = ensureAudioContext();
+    if (!ctx) return;
+    var now = ctx.currentTime + startOffset;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume || 0.2, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.03);
+  }
+
+  function playRadarPulse(startOffset, duration, baseFreq, peakGain) {
+    var ctx = ensureAudioContext();
+    if (!ctx) return;
+    var now = ctx.currentTime + startOffset;
+    var freq = baseFreq || 2093.0; // Crisp C7 iOS Radar fundamental
+    var vol = peakGain || 0.48;
+
+    // Master envelope for crisp, punchy electronic radar attack & cut
+    var env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(vol, now + 0.008);
+    env.gain.setValueAtTime(vol * 0.9, now + Math.max(0.02, duration - 0.025));
+    env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    // Band-shaped filter to replicate iOS Radar's bright, penetrating metallic ring
+    var filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(freq * 1.15, now);
+    filter.Q.setValueAtTime(1.4, now);
+
+    // Layer 1: Sawtooth for unmistakable penetrating iPhone alarm bite
+    var oscMain = ctx.createOscillator();
+    oscMain.type = 'sawtooth';
+    oscMain.frequency.setValueAtTime(freq, now);
+
+    // Layer 2: Octave-below square for body on small iPad speakers
+    var oscSub = ctx.createOscillator();
+    oscSub.type = 'square';
+    oscSub.frequency.setValueAtTime(freq * 0.5, now);
+    var subGain = ctx.createGain();
+    subGain.gain.setValueAtTime(0.45, now);
+
+    // Layer 3: High harmonic shimmer for Radar chime brightness
+    var oscHigh = ctx.createOscillator();
+    oscHigh.type = 'sine';
+    oscHigh.frequency.setValueAtTime(freq * 1.5, now);
+    var highGain = ctx.createGain();
+    highGain.gain.setValueAtTime(0.32, now);
+
+    oscMain.connect(filter);
+    oscSub.connect(subGain);
+    subGain.connect(filter);
+    oscHigh.connect(highGain);
+    highGain.connect(env);
+
+    filter.connect(env);
+    env.connect(ctx.destination);
+
+    oscMain.start(now);
+    oscSub.start(now);
+    oscHigh.start(now);
+    oscMain.stop(now + duration + 0.02);
+    oscSub.stop(now + duration + 0.02);
+    oscHigh.stop(now + duration + 0.02);
+  }
+
+  function playUnlockChime() {
+    // Crisp iPhone-style double confirmation ping
+    playRadarPulse(0.0, 0.09, 1760.0, 0.3);
+    playRadarPulse(0.11, 0.14, 2093.0, 0.34);
+  }
+
+  function playAlarmPattern() {
+    // Classic iPhone/iPad "Radar" (레이더) urgent repeating alarm cadence
+    playRadarPulse(0.00, 0.095, 2093.0, 0.56);
+    playRadarPulse(0.125, 0.095, 2093.0, 0.56);
+    playRadarPulse(0.25, 0.095, 2093.0, 0.56);
+    playRadarPulse(0.375, 0.14, 2093.0, 0.62);
+    playRadarPulse(0.58, 0.095, 2349.3, 0.56);
+    playRadarPulse(0.705, 0.15, 2093.0, 0.62);
+  }
+
+  function startAlarmSoundLoop() {
+    stopAlarmSoundLoop();
+    playAlarmPattern();
+    alarmSoundInterval = window.setInterval(function () {
+      playAlarmPattern();
+    }, 1080);
+  }
+
+  function stopAlarmSoundLoop() {
+    if (alarmSoundInterval) {
+      window.clearInterval(alarmSoundInterval);
+      alarmSoundInterval = null;
+    }
+  }
+
+  function setSoundButtonEnabled() {
+    soundUnlocked = true;
+    soundToggleBtn.className = 'sound-btn sound-enabled';
+    soundBtnLabel.textContent = '소리 켜짐';
+    soundBtnIcon.innerHTML =
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
+      '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
+      '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>' +
+      '</svg>';
+  }
+
+  soundToggleBtn.addEventListener('click', function () {
+    ensureAudioContext();
+    setSoundButtonEnabled();
+    playUnlockChime();
+  });
+
+  /* ----------------------------------------------------------
+     2. Clock & Date Card (updates every 250ms for accuracy)
+     ---------------------------------------------------------- */
+  var WEEKDAYS_FULL = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+  var WEEKDAYS_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
+
+  var dateYearEl = $('dateYear');
+  var dateMonthDayEl = $('dateMonthDay');
+  var weekdayBadgeEl = $('weekdayBadge');
+  var timeAmPmEl = $('timeAmPm');
+  var timeHMEl = $('timeHM');
+  var timeSecEl = $('timeSec');
+
+  function updateClock() {
+    var now = new Date();
+    var year = now.getFullYear();
+    var month = now.getMonth() + 1;
+    var day = now.getDate();
+    var dayIdx = now.getDay();
+    var hours24 = now.getHours();
+    var minutes = now.getMinutes();
+    var seconds = now.getSeconds();
+
+    var isPM = hours24 >= 12;
+    var hours12 = hours24 % 12;
+    if (hours12 === 0) {
+      hours12 = 12;
+    }
+
+    dateYearEl.textContent = year + '년';
+    dateMonthDayEl.textContent = month + '월 ' + day + '일';
+    weekdayBadgeEl.textContent = WEEKDAYS_FULL[dayIdx];
+
+    if (dayIdx === 0) {
+      weekdayBadgeEl.className = 'weekday-badge is-sunday';
+    } else if (dayIdx === 6) {
+      weekdayBadgeEl.className = 'weekday-badge is-saturday';
+    } else {
+      weekdayBadgeEl.className = 'weekday-badge is-weekday';
+    }
+
+    timeAmPmEl.textContent = isPM ? '오후' : '오전';
+    timeHMEl.textContent = pad2(hours12) + ':' + pad2(minutes);
+    timeSecEl.textContent = pad2(seconds);
+
+    if (sleepDateEl) {
+      sleepDateEl.textContent = year + '년 ' + month + '월 ' + day + '일 ' + WEEKDAYS_FULL[dayIdx];
+      sleepAmPmEl.textContent = isPM ? '오후' : '오전';
+      sleepHMEl.textContent = pad2(hours12) + ':' + pad2(minutes);
+    }
+
+    checkNightAutoSleep(now);
+    checkDailyAlarm(now);
+  }
+
+  /* ----------------------------------------------------------
+     3. Weather + Air Quality + 7-Day Forecast (Open-Meteo)
+     Location: Seoul Seocho-gu (37.4836, 127.0327)
+     ---------------------------------------------------------- */
+  var LAT = 37.4836;
+  var LON = 127.0327;
+  var WEATHER_REFRESH_MS = 30 * 60 * 1000;
+
+  var weatherCard = $('weatherCard');
+  var fxPreviewBtn = $('fxPreviewBtn');
+  var weatherSyncStatus = $('weatherSyncStatus');
+  var weatherConditionText = $('weatherConditionText');
+  var weatherMainIcon = $('weatherMainIcon');
+  var weatherCurrentTemp = $('weatherCurrentTemp');
+  var weatherFeelsLike = $('weatherFeelsLike');
+  var weatherHumidity = $('weatherHumidity');
+  var weatherWind = $('weatherWind');
+  var weatherTodayRange = $('weatherTodayRange');
+  var daypartRow = $('daypartRow');
+
+  var pm10Badge = $('pm10Badge');
+  var pm10Value = $('pm10Value');
+  var pm10Bar = $('pm10Bar');
+  var pm25Badge = $('pm25Badge');
+  var pm25Value = $('pm25Value');
+  var pm25Bar = $('pm25Bar');
+  var forecastList = $('forecastList');
+
+  var FX_MODES = [
+    { key: 'sunny', label: '맑음' },
+    { key: 'cloudy', label: '흐림' },
+    { key: 'rainy', label: '비' },
+    { key: 'snowy', label: '눈' }
+  ];
+  var liveWeatherTheme = 'sunny';
+  var previewIndex = -1; // -1 = live weather
+
+  function applyWeatherTheme(themeKey) {
+    var sleepSuffix = isSleepMode ? ' is-sleeping' : '';
+    weatherCard.className = 'card weather-card weather-theme-' + themeKey + sleepSuffix;
+  }
+
+  fxPreviewBtn.addEventListener('click', function () {
+    previewIndex += 1;
+    if (previewIndex >= FX_MODES.length) {
+      previewIndex = -1;
+      applyWeatherTheme(liveWeatherTheme);
+      fxPreviewBtn.className = 'fx-preview-btn';
+      fxPreviewBtn.textContent = '효과 미리보기';
+    } else {
+      var mode = FX_MODES[previewIndex];
+      applyWeatherTheme(mode.key);
+      fxPreviewBtn.className = 'fx-preview-btn is-previewing';
+      fxPreviewBtn.textContent = '미리보기 · ' + mode.label;
+    }
+  });
+
+  function mapWmoCode(code) {
+    if (code === 0) return { label: '맑음', theme: 'sunny', icon: 'sunny' };
+    if (code === 1) return { label: '대체로 맑음', theme: 'sunny', icon: 'partly' };
+    if (code === 2) return { label: '구름 조금', theme: 'cloudy', icon: 'partly' };
+    if (code === 3) return { label: '흐림', theme: 'cloudy', icon: 'cloudy' };
+    if (code === 45 || code === 48) return { label: '안개', theme: 'cloudy', icon: 'cloudy' };
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+      return { label: code >= 63 || code >= 81 ? '비' : '약한 비', theme: 'rainy', icon: 'rainy' };
+    }
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+      return { label: '눈', theme: 'snowy', icon: 'snowy' };
+    }
+    if (code >= 95) {
+      return { label: '뇌우', theme: 'rainy', icon: 'storm' };
+    }
+    return { label: '흐림', theme: 'cloudy', icon: 'cloudy' };
+  }
+
+  function getWeatherIconSvg(iconType, size) {
+    var s = size || 24;
+    if (iconType === 'sunny') {
+      return (
+        '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none">' +
+        '<circle cx="16" cy="16" r="6.5" fill="#FF9500"/>' +
+        '<g stroke="#FF9500" stroke-width="2.2" stroke-linecap="round">' +
+        '<line x1="16" y1="3" x2="16" y2="6.2"/>' +
+        '<line x1="16" y1="25.8" x2="16" y2="29"/>' +
+        '<line x1="3" y1="16" x2="6.2" y2="16"/>' +
+        '<line x1="25.8" y1="16" x2="29" y2="16"/>' +
+        '<line x1="6.8" y1="6.8" x2="9.1" y2="9.1"/>' +
+        '<line x1="22.9" y1="22.9" x2="25.2" y2="25.2"/>' +
+        '<line x1="25.2" y1="6.8" x2="22.9" y2="9.1"/>' +
+        '<line x1="9.1" y1="22.9" x2="6.8" y2="25.2"/>' +
+        '</g></svg>'
+      );
+    }
+    if (iconType === 'partly') {
+      return (
+        '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none">' +
+        '<circle cx="12.5" cy="12" r="5" fill="#FF9500"/>' +
+        '<path d="M11 24.5h12.5a4.5 4.5 0 0 0 .8-8.93A6.2 6.2 0 0 0 12.2 14a4.8 4.8 0 0 0-1.2 10.5z" fill="#8E9BAE"/>' +
+        '</svg>'
+      );
+    }
+    if (iconType === 'rainy') {
+      return (
+        '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M9.5 19.5h13a4.5 4.5 0 0 0 .7-8.95A6.3 6.3 0 0 0 11 9.4a4.9 4.9 0 0 0-1.5 10.1z" fill="#7D93B2"/>' +
+        '<g stroke="#007AFF" stroke-width="2.1" stroke-linecap="round">' +
+        '<line x1="11.5" y1="23" x2="10" y2="27.5"/>' +
+        '<line x1="16.5" y1="23" x2="15" y2="27.5"/>' +
+        '<line x1="21.5" y1="23" x2="20" y2="27.5"/>' +
+        '</g></svg>'
+      );
+    }
+    if (iconType === 'snowy') {
+      return (
+        '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M9.5 19h13a4.5 4.5 0 0 0 .7-8.95A6.3 6.3 0 0 0 11 8.9a4.9 4.9 0 0 0-1.5 10.1z" fill="#8EA7C5"/>' +
+        '<circle cx="11" cy="24.5" r="1.8" fill="#5AC8FA"/>' +
+        '<circle cx="16" cy="26" r="1.8" fill="#007AFF"/>' +
+        '<circle cx="21" cy="24.5" r="1.8" fill="#5AC8FA"/>' +
+        '</svg>'
+      );
+    }
+    if (iconType === 'storm') {
+      return (
+        '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none">' +
+        '<path d="M9.5 19h13a4.5 4.5 0 0 0 .7-8.95A6.3 6.3 0 0 0 11 8.9a4.9 4.9 0 0 0-1.5 10.1z" fill="#63748C"/>' +
+        '<polygon points="16.5,20 12.5,25.5 16,25.5 14.5,30 20,23.5 16.5,23.5" fill="#FF9500"/>' +
+        '</svg>'
+      );
+    }
+    return (
+      '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none">' +
+      '<path d="M9 22.5h14a5 5 0 0 0 .8-9.93A6.8 6.8 0 0 0 10.8 11.2a5.3 5.3 0 0 0-1.8 11.3z" fill="#8E9BAE"/>' +
+      '</svg>'
+    );
+  }
+
+  function getKoreaAirGrade(val, type) {
+    var v = typeof val === 'number' && !isNaN(val) ? val : 0;
+    if (type === 'pm10') {
+      if (v <= 30) return { label: '좋음', cls: 'aq-good', pct: clamp((v / 150) * 100, 8, 100) };
+      if (v <= 80) return { label: '보통', cls: 'aq-moderate', pct: clamp((v / 150) * 100, 22, 100) };
+      if (v <= 150) return { label: '나쁨', cls: 'aq-bad', pct: clamp((v / 150) * 100, 55, 100) };
+      return { label: '매우나쁨', cls: 'aq-very-bad', pct: 100 };
+    }
+    // pm2.5
+    if (v <= 15) return { label: '좋음', cls: 'aq-good', pct: clamp((v / 75) * 100, 8, 100) };
+    if (v <= 35) return { label: '보통', cls: 'aq-moderate', pct: clamp((v / 75) * 100, 22, 100) };
+    if (v <= 75) return { label: '나쁨', cls: 'aq-bad', pct: clamp((v / 75) * 100, 55, 100) };
+    return { label: '매우나쁨', cls: 'aq-very-bad', pct: 100 };
+  }
+
+  function getShortConditionLabel(code) {
+    if (code === 0 || code === 1) return '맑음';
+    if (code === 2) return '구름';
+    if (code === 3) return '흐림';
+    if (code === 45 || code === 48) return '안개';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return '비';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '눈';
+    if (code >= 95) return '뇌우';
+    return '흐림';
+  }
+
+  function getWeatherSeverityRank(code) {
+    if (code >= 95) return 5;
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 4;
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 3;
+    if (code === 45 || code === 48 || code === 3) return 2;
+    if (code === 2) return 1;
+    return 0;
+  }
+
+  function renderDayparts(hourly) {
+    if (!daypartRow || !hourly || !hourly.time || !hourly.time.length) return;
+    var now = new Date();
+    var nowHour = now.getHours();
+    var todayStr = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+
+    // Map today's hours 0..23 (plus next day 0..2 as hours 24..26 for late night)
+    var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    var tomorrowStr = tomorrow.getFullYear() + '-' + pad2(tomorrow.getMonth() + 1) + '-' + pad2(tomorrow.getDate());
+
+    var byHour = {};
+    var i;
+    for (i = 0; i < hourly.time.length; i++) {
+      var ts = hourly.time[i]; // "YYYY-MM-DDTHH:MM"
+      var parts = ts.split('T');
+      if (parts.length !== 2) continue;
+      var dStr = parts[0];
+      var hNum = parseInt(parts[1].substring(0, 2), 10);
+      if (dStr === todayStr) {
+        byHour[hNum] = {
+          temp: hourly.temperature_2m[i],
+          code: hourly.weather_code[i],
+          pop: hourly.precipitation_probability ? hourly.precipitation_probability[i] : 0
+        };
+      } else if (dStr === tomorrowStr && hNum <= 2) {
+        byHour[24 + hNum] = {
+          temp: hourly.temperature_2m[i],
+          code: hourly.weather_code[i],
+          pop: hourly.precipitation_probability ? hourly.precipitation_probability[i] : 0
+        };
+      }
+    }
+
+    var slots = [
+      { key: 'morning', label: '오전', hours: [6, 7, 8, 9, 10, 11], repHour: 9, rangeText: '06-11시', isNow: nowHour >= 6 && nowHour <= 11 },
+      { key: 'afternoon', label: '오후', hours: [12, 13, 14, 15, 16, 17], repHour: 15, rangeText: '12-17시', isNow: nowHour >= 12 && nowHour <= 17 },
+      { key: 'evening', label: '저녁', hours: [18, 19, 20, 21], repHour: 19, rangeText: '18-21시', isNow: nowHour >= 18 && nowHour <= 21 },
+      { key: 'night', label: '밤', hours: [22, 23, 24, 25], repHour: 23, rangeText: '22-02시', isNow: nowHour >= 22 || nowHour <= 5 }
+    ];
+
+    var html = '';
+    var sIdx, hIdx;
+    for (sIdx = 0; sIdx < slots.length; sIdx++) {
+      var slot = slots[sIdx];
+      var sumTemp = 0;
+      var countTemp = 0;
+      var maxPop = 0;
+      var pickedCode = byHour[slot.repHour] ? byHour[slot.repHour].code : null;
+      var pickedRank = pickedCode !== null ? getWeatherSeverityRank(pickedCode) : -1;
+
+      for (hIdx = 0; hIdx < slot.hours.length; hIdx++) {
+        var rec = byHour[slot.hours[hIdx]];
+        if (!rec) continue;
+        if (typeof rec.temp === 'number' && !isNaN(rec.temp)) {
+          sumTemp += rec.temp;
+          countTemp += 1;
+        }
+        if (typeof rec.pop === 'number' && rec.pop > maxPop) {
+          maxPop = rec.pop;
+        }
+        var r = getWeatherSeverityRank(rec.code);
+        // Prioritize rain/snow/storm if present during that time window
+        if (pickedCode === null || (r >= 3 && r > pickedRank)) {
+          pickedCode = rec.code;
+          pickedRank = r;
+        }
+      }
+
+      var dispTemp = byHour[slot.repHour]
+        ? Math.round(byHour[slot.repHour].temp)
+        : (countTemp > 0 ? Math.round(sumTemp / countTemp) : '--');
+      var wInfo = mapWmoCode(pickedCode !== null ? pickedCode : 2);
+      var shortCond = getShortConditionLabel(pickedCode !== null ? pickedCode : 2);
+      var showRainProb = maxPop >= 20;
+      var subText = showRainProb ? ('강수 ' + Math.round(maxPop) + '%') : slot.rangeText;
+      var subCls = showRainProb ? 'daypart-sub is-rain' : 'daypart-sub';
+      var cardCls = slot.isNow ? 'daypart-card is-now' : 'daypart-card';
+      var labelHtml = slot.isNow ? (slot.label + ' · 지금') : slot.label;
+
+      html +=
+        '<div class="' + cardCls + '">' +
+        '<div class="daypart-top">' +
+        '<span class="daypart-label">' + labelHtml + '</span>' +
+        '<span class="' + subCls + '">' + subText + '</span>' +
+        '</div>' +
+        '<div class="daypart-bottom">' +
+        '<div class="daypart-icon-temp">' +
+        '<span class="daypart-icon">' + getWeatherIconSvg(wInfo.icon, 20) + '</span>' +
+        '<span class="daypart-temp">' + dispTemp + '°</span>' +
+        '</div>' +
+        '<span class="daypart-cond">' + shortCond + '</span>' +
+        '</div>' +
+        '</div>';
+    }
+
+    daypartRow.innerHTML = html;
+  }
+
+  function renderForecast(daily) {
+    if (!daily || !daily.time || !daily.time.length) return;
+    var count = Math.min(7, daily.time.length);
+    var weekMin = Infinity;
+    var weekMax = -Infinity;
+    var i;
+
+    for (i = 0; i < count; i++) {
+      if (daily.temperature_2m_min[i] < weekMin) weekMin = daily.temperature_2m_min[i];
+      if (daily.temperature_2m_max[i] > weekMax) weekMax = daily.temperature_2m_max[i];
+    }
+    var span = weekMax - weekMin;
+    if (span < 1) span = 1;
+
+    var html = '';
+    for (i = 0; i < count; i++) {
+      var dateParts = daily.time[i].split('-');
+      var dt = new Date(parseInt(dateParts[0], 10), parseInt(dateParts[1], 10) - 1, parseInt(dateParts[2], 10));
+      var dayLabel = i === 0 ? '오늘' : WEEKDAYS_SHORT[dt.getDay()] + '요일';
+      var dayCls = i === 0 ? 'fc-day is-today' : 'fc-day';
+      var wInfo = mapWmoCode(daily.weather_code[i]);
+      var tMin = Math.round(daily.temperature_2m_min[i]);
+      var tMax = Math.round(daily.temperature_2m_max[i]);
+
+      var leftPct = ((daily.temperature_2m_min[i] - weekMin) / span) * 100;
+      var widthPct = ((daily.temperature_2m_max[i] - daily.temperature_2m_min[i]) / span) * 100;
+      if (widthPct < 10) widthPct = 10;
+      if (leftPct + widthPct > 100) leftPct = 100 - widthPct;
+
+      html +=
+        '<div class="forecast-row">' +
+        '<span class="' + dayCls + '">' + dayLabel + '</span>' +
+        '<span class="fc-icon">' + getWeatherIconSvg(wInfo.icon, 22) + '</span>' +
+        '<span class="fc-min">' + tMin + '°</span>' +
+        '<div class="fc-bar-wrap">' +
+        '<div class="fc-bar-range" style="left:' + leftPct.toFixed(1) + '%; width:' + widthPct.toFixed(1) + '%;"></div>' +
+        '</div>' +
+        '<span class="fc-max">' + tMax + '°</span>' +
+        '</div>';
+    }
+    forecastList.innerHTML = html;
+  }
+
+  function fetchWeatherAndAirQuality() {
+    var forecastUrl =
+      'https://api.open-meteo.com/v1/forecast' +
+      '?latitude=' + LAT +
+      '&longitude=' + LON +
+      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min' +
+      '&timezone=Asia%2FSeoul' +
+      '&forecast_days=7';
+
+    var airUrl =
+      'https://air-quality-api.open-meteo.com/v1/air-quality' +
+      '?latitude=' + LAT +
+      '&longitude=' + LON +
+      '&current=pm10,pm2_5' +
+      '&timezone=Asia%2FSeoul';
+
+    var forecastReq = fetch(forecastUrl).then(function (res) {
+      if (!res.ok) throw new Error('Forecast HTTP ' + res.status);
+      return res.json();
+    });
+
+    var airReq = fetch(airUrl).then(function (res) {
+      if (!res.ok) throw new Error('Air HTTP ' + res.status);
+      return res.json();
+    });
+
+    Promise.all([forecastReq, airReq])
+      .then(function (results) {
+        var fData = results[0];
+        var aData = results[1];
+
+        if (fData && fData.current) {
+          var cur = fData.current;
+          var wInfo = mapWmoCode(cur.weather_code);
+          liveWeatherTheme = wInfo.theme;
+          if (previewIndex === -1) {
+            applyWeatherTheme(liveWeatherTheme);
+          }
+
+          weatherConditionText.textContent = wInfo.label;
+          weatherMainIcon.innerHTML = getWeatherIconSvg(wInfo.icon, 48);
+          var roundedTemp = Math.round(cur.temperature_2m);
+          weatherCurrentTemp.textContent = roundedTemp + '°';
+          if (sleepWeatherEl) {
+            sleepWeatherEl.textContent = '서울 서초구 · ' + roundedTemp + '° ' + wInfo.label;
+          }
+          weatherFeelsLike.textContent = Math.round(cur.apparent_temperature) + '°';
+          weatherHumidity.textContent = Math.round(cur.relative_humidity_2m) + '%';
+          // Open-Meteo default wind_speed_10m is km/h -> convert to m/s
+          var windMs = (cur.wind_speed_10m / 3.6).toFixed(1);
+          weatherWind.textContent = windMs + ' m/s';
+        }
+
+        if (fData && fData.hourly) {
+          renderDayparts(fData.hourly);
+        }
+
+        if (fData && fData.daily && fData.daily.temperature_2m_min && fData.daily.temperature_2m_max) {
+          var todayMin = Math.round(fData.daily.temperature_2m_min[0]);
+          var todayMax = Math.round(fData.daily.temperature_2m_max[0]);
+          weatherTodayRange.textContent = todayMin + '° / ' + todayMax + '°';
+          renderForecast(fData.daily);
+        }
+
+        if (aData && aData.current) {
+          var pm10 = Math.round(aData.current.pm10);
+          var pm25 = Math.round(aData.current.pm2_5);
+          var g10 = getKoreaAirGrade(pm10, 'pm10');
+          var g25 = getKoreaAirGrade(pm25, 'pm25');
+
+          pm10Value.textContent = pm10;
+          pm10Badge.textContent = g10.label;
+          pm10Badge.className = 'aq-badge ' + g10.cls;
+          pm10Bar.className = 'aq-bar-fill ' + g10.cls;
+          pm10Bar.style.width = g10.pct + '%';
+
+          pm25Value.textContent = pm25;
+          pm25Badge.textContent = g25.label;
+          pm25Badge.className = 'aq-badge ' + g25.cls;
+          pm25Bar.className = 'aq-bar-fill ' + g25.cls;
+          pm25Bar.style.width = g25.pct + '%';
+        }
+
+        var updatedAt = new Date();
+        weatherSyncStatus.textContent =
+          '업데이트 ' + pad2(updatedAt.getHours()) + ':' + pad2(updatedAt.getMinutes());
+      })
+      .catch(function (err) {
+        if (window.console && console.warn) {
+          console.warn('Weather API fetch failed:', err);
+        }
+        weatherSyncStatus.textContent = '날씨 재시도 대기 중';
+      });
+  }
+
+  /* ----------------------------------------------------------
+     4. Fullscreen Ringing Overlay Controller
+     ---------------------------------------------------------- */
+  var ringOverlay = $('ringOverlay');
+  var ringTitle = $('ringTitle');
+  var ringSubtitle = $('ringSubtitle');
+  var ringStopBtn = $('ringStopBtn');
+  var isRinging = false;
+
+  function triggerAlarmOverlay(title, subtitle) {
+    exitSleepMode();
+    isRinging = true;
+    ringTitle.textContent = title;
+    ringSubtitle.textContent = subtitle;
+    ringOverlay.className = 'ring-overlay visible';
+    ringOverlay.setAttribute('aria-hidden', 'false');
+    startAlarmSoundLoop();
+  }
+
+  function dismissAlarmOverlay() {
+    isRinging = false;
+    ringOverlay.className = 'ring-overlay';
+    ringOverlay.setAttribute('aria-hidden', 'true');
+    stopAlarmSoundLoop();
+  }
+
+  ringStopBtn.addEventListener('click', function () {
+    dismissAlarmOverlay();
+  });
+
+  /* ----------------------------------------------------------
+     5. Compact Timer & Daily Alarm Card
+     ---------------------------------------------------------- */
+  var tabTimerBtn = $('tabTimerBtn');
+  var tabAlarmBtn = $('tabAlarmBtn');
+  var timerPanel = $('timerPanel');
+  var alarmPanel = $('alarmPanel');
+
+  function switchTab(tabName) {
+    if (tabName === 'timer') {
+      tabTimerBtn.className = 'seg-btn active';
+      tabTimerBtn.setAttribute('aria-selected', 'true');
+      tabAlarmBtn.className = 'seg-btn';
+      tabAlarmBtn.setAttribute('aria-selected', 'false');
+      timerPanel.className = 'tab-panel active';
+      alarmPanel.className = 'tab-panel';
+    } else {
+      tabTimerBtn.className = 'seg-btn';
+      tabTimerBtn.setAttribute('aria-selected', 'false');
+      tabAlarmBtn.className = 'seg-btn active';
+      tabAlarmBtn.setAttribute('aria-selected', 'true');
+      timerPanel.className = 'tab-panel';
+      alarmPanel.className = 'tab-panel active';
+    }
+  }
+
+  tabTimerBtn.addEventListener('click', function () {
+    switchTab('timer');
+  });
+  tabAlarmBtn.addEventListener('click', function () {
+    switchTab('alarm');
+  });
+
+  /* --- Timer Logic --- */
+  var timerReadout = $('timerReadout');
+  var timerProgressFill = $('timerProgressFill');
+  var timerPresetsContainer = $('timerPresets');
+  var timerMinusBtn = $('timerMinusBtn');
+  var timerPlusBtn = $('timerPlusBtn');
+  var timerStartPauseBtn = $('timerStartPauseBtn');
+  var timerResetBtn = $('timerResetBtn');
+
+  var timerSelectedPreset = 240; // Default: 진라면 4분 (04:00)
+  var timerSelectedLabel = '진라면 4분';
+  var timerTotalSeconds = 240;
+  var timerRemainingSeconds = 240;
+  var timerRunning = false;
+  var timerEndTimestamp = 0;
+  var timerTickInterval = null;
+
+  function renderTimer() {
+    var mins = Math.floor(timerRemainingSeconds / 60);
+    var secs = timerRemainingSeconds % 60;
+    timerReadout.textContent = pad2(mins) + ':' + pad2(secs);
+    timerReadout.className = timerRunning ? 'timer-readout is-running' : 'timer-readout';
+
+    var pct = timerTotalSeconds > 0 ? (timerRemainingSeconds / timerTotalSeconds) * 100 : 0;
+    timerProgressFill.style.width = clamp(pct, 0, 100) + '%';
+
+    if (timerRunning) {
+      timerStartPauseBtn.textContent = '일시정지';
+      timerStartPauseBtn.className = 'ctrl-btn ctrl-primary is-paused-mode';
+      if (sleepTimerPill) {
+        sleepTimerPill.textContent = '타이머 ' + pad2(mins) + ':' + pad2(secs);
+        sleepTimerPill.className = 'sleep-timer-pill visible';
+      }
+    } else {
+      timerStartPauseBtn.textContent = '시작';
+      timerStartPauseBtn.className = 'ctrl-btn ctrl-primary';
+      if (sleepTimerPill) {
+        sleepTimerPill.className = 'sleep-timer-pill';
+      }
+    }
+  }
+
+  function highlightActivePreset(seconds) {
+    var buttons = timerPresetsContainer.getElementsByTagName('button');
+    var i;
+    for (i = 0; i < buttons.length; i++) {
+      var btnSec = parseInt(buttons[i].getAttribute('data-seconds'), 10);
+      if (btnSec === seconds) {
+        buttons[i].className = 'preset-btn active';
+      } else {
+        buttons[i].className = 'preset-btn';
+      }
+    }
+  }
+
+  function stopTimerInterval() {
+    if (timerTickInterval) {
+      window.clearInterval(timerTickInterval);
+      timerTickInterval = null;
+    }
+    timerRunning = false;
+  }
+
+  function startTimer() {
+    if (timerRemainingSeconds <= 0) {
+      timerRemainingSeconds = timerSelectedPreset;
+      timerTotalSeconds = timerSelectedPreset;
+    }
+    ensureAudioContext();
+    timerRunning = true;
+    timerEndTimestamp = Date.now() + timerRemainingSeconds * 1000;
+    renderTimer();
+
+    timerTickInterval = window.setInterval(function () {
+      var leftMs = timerEndTimestamp - Date.now();
+      var leftSec = Math.ceil(leftMs / 1000);
+      if (leftSec <= 0) {
+        timerRemainingSeconds = 0;
+        stopTimerInterval();
+        renderTimer();
+        triggerAlarmOverlay('타이머 종료!', timerSelectedLabel + ' 타이머가 완료되었습니다.');
+      } else if (leftSec !== timerRemainingSeconds) {
+        timerRemainingSeconds = leftSec;
+        renderTimer();
+      }
+    }, 200);
+  }
+
+  function pauseTimer() {
+    if (!timerRunning) return;
+    var leftMs = timerEndTimestamp - Date.now();
+    timerRemainingSeconds = Math.max(0, Math.ceil(leftMs / 1000));
+    stopTimerInterval();
+    renderTimer();
+  }
+
+  function selectTimerPreset(seconds, label) {
+    stopTimerInterval();
+    timerSelectedPreset = seconds;
+    timerSelectedLabel = label;
+    timerTotalSeconds = seconds;
+    timerRemainingSeconds = seconds;
+    highlightActivePreset(seconds);
+    renderTimer();
+  }
+
+  timerPresetsContainer.addEventListener('click', function (e) {
+    var target = e.target;
+    if (!target || target.tagName !== 'BUTTON') return;
+    var sec = parseInt(target.getAttribute('data-seconds'), 10);
+    if (!isNaN(sec)) {
+      selectTimerPreset(sec, target.textContent);
+    }
+  });
+
+  timerMinusBtn.addEventListener('click', function () {
+    var delta = -60;
+    if (timerRunning) {
+      var leftMs = timerEndTimestamp - Date.now() + delta * 1000;
+      if (leftMs < 10000) leftMs = 10000;
+      timerEndTimestamp = Date.now() + leftMs;
+      timerRemainingSeconds = Math.ceil(leftMs / 1000);
+      if (timerRemainingSeconds > timerTotalSeconds) {
+        timerTotalSeconds = timerRemainingSeconds;
+      }
+    } else {
+      timerRemainingSeconds = Math.max(60, timerRemainingSeconds + delta);
+      timerTotalSeconds = timerRemainingSeconds;
+      timerSelectedLabel = Math.floor(timerRemainingSeconds / 60) + '분';
+      highlightActivePreset(timerRemainingSeconds);
+    }
+    renderTimer();
+  });
+
+  timerPlusBtn.addEventListener('click', function () {
+    var delta = 60;
+    if (timerRunning) {
+      timerEndTimestamp += delta * 1000;
+      timerRemainingSeconds += delta;
+      timerTotalSeconds = Math.max(timerTotalSeconds, timerRemainingSeconds);
+    } else {
+      timerRemainingSeconds = Math.min(5940, timerRemainingSeconds + delta);
+      timerTotalSeconds = timerRemainingSeconds;
+      timerSelectedLabel = Math.floor(timerRemainingSeconds / 60) + '분';
+      highlightActivePreset(timerRemainingSeconds);
+    }
+    renderTimer();
+  });
+
+  timerStartPauseBtn.addEventListener('click', function () {
+    if (timerRunning) {
+      pauseTimer();
+    } else {
+      startTimer();
+    }
+  });
+
+  timerResetBtn.addEventListener('click', function () {
+    stopTimerInterval();
+    timerTotalSeconds = timerSelectedPreset;
+    timerRemainingSeconds = timerSelectedPreset;
+    highlightActivePreset(timerSelectedPreset);
+    renderTimer();
+  });
+
+  /* --- Daily Alarm Logic (localStorage persisted) --- */
+  var ALARM_STORAGE_KEY = 'kitchen_dashboard_daily_alarm_v1';
+  var alarmToggleInput = $('alarmToggleInput');
+  var alarmPreviewBtn = $('alarmPreviewBtn');
+  var alarmStatusText = $('alarmStatusText');
+  var alarmAmPmBtn = $('alarmAmPmBtn');
+  var alarmHourVal = $('alarmHourVal');
+  var alarmMinVal = $('alarmMinVal');
+  var alarmHourUp = $('alarmHourUp');
+  var alarmHourDown = $('alarmHourDown');
+  var alarmMinUp = $('alarmMinUp');
+  var alarmMinDown = $('alarmMinDown');
+
+  var alarmState = {
+    hour24: 7,
+    minute: 30,
+    enabled: false,
+    lastTriggeredStamp: ''
+  };
+
+  function loadAlarmState() {
+    try {
+      var raw = window.localStorage.getItem(ALARM_STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (typeof parsed.hour24 === 'number') alarmState.hour24 = clamp(parsed.hour24, 0, 23);
+        if (typeof parsed.minute === 'number') alarmState.minute = clamp(parsed.minute, 0, 59);
+        if (typeof parsed.enabled === 'boolean') alarmState.enabled = parsed.enabled;
+        if (typeof parsed.lastTriggeredStamp === 'string') {
+          alarmState.lastTriggeredStamp = parsed.lastTriggeredStamp;
+        }
+      }
+    } catch (e) {
+      // Ignore storage read errors in private mode
+    }
+  }
+
+  function saveAlarmState() {
+    try {
+      window.localStorage.setItem(ALARM_STORAGE_KEY, JSON.stringify(alarmState));
+    } catch (e) {
+      // Ignore storage write errors
+    }
+  }
+
+  function formatAlarmKorean(hour24, minute) {
+    var isPM = hour24 >= 12;
+    var h12 = hour24 % 12;
+    if (h12 === 0) h12 = 12;
+    return (isPM ? '오후 ' : '오전 ') + pad2(h12) + ':' + pad2(minute);
+  }
+
+  function renderAlarmUI() {
+    var isPM = alarmState.hour24 >= 12;
+    var h12 = alarmState.hour24 % 12;
+    if (h12 === 0) h12 = 12;
+
+    alarmAmPmBtn.textContent = isPM ? '오후' : '오전';
+    alarmHourVal.textContent = pad2(h12);
+    alarmMinVal.textContent = pad2(alarmState.minute);
+    alarmToggleInput.checked = alarmState.enabled;
+
+    if (alarmState.enabled) {
+      alarmStatusText.textContent = '매일 ' + formatAlarmKorean(alarmState.hour24, alarmState.minute) + '에 울림';
+      alarmStatusText.className = 'alarm-status-text is-on';
+    } else {
+      alarmStatusText.textContent = '알람 꺼짐';
+      alarmStatusText.className = 'alarm-status-text';
+    }
+  }
+
+  function checkDailyAlarm(now) {
+    if (!alarmState.enabled || isRinging) return;
+    if (now.getHours() === alarmState.hour24 && now.getMinutes() === alarmState.minute) {
+      var stamp =
+        now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) +
+        ' ' + pad2(alarmState.hour24) + ':' + pad2(alarmState.minute);
+      if (alarmState.lastTriggeredStamp !== stamp) {
+        alarmState.lastTriggeredStamp = stamp;
+        saveAlarmState();
+        triggerAlarmOverlay(
+          '매일 알람',
+          formatAlarmKorean(alarmState.hour24, alarmState.minute) + ' 알람 시간입니다.'
+        );
+      }
+    }
+  }
+
+  alarmToggleInput.addEventListener('change', function () {
+    alarmState.enabled = !!alarmToggleInput.checked;
+    if (alarmState.enabled) {
+      ensureAudioContext();
+    }
+    saveAlarmState();
+    renderAlarmUI();
+  });
+
+  alarmPreviewBtn.addEventListener('click', function () {
+    ensureAudioContext();
+    setSoundButtonEnabled();
+    triggerAlarmOverlay(
+      '알람 미리듣기',
+      '실제 타이머·알람이 종료되면 이 알람음이 반복 재생됩니다.'
+    );
+  });
+
+  alarmAmPmBtn.addEventListener('click', function () {
+    alarmState.hour24 = (alarmState.hour24 + 12) % 24;
+    alarmState.lastTriggeredStamp = '';
+    saveAlarmState();
+    renderAlarmUI();
+  });
+
+  alarmHourUp.addEventListener('click', function () {
+    alarmState.hour24 = (alarmState.hour24 + 1) % 24;
+    alarmState.lastTriggeredStamp = '';
+    saveAlarmState();
+    renderAlarmUI();
+  });
+
+  alarmHourDown.addEventListener('click', function () {
+    alarmState.hour24 = (alarmState.hour24 + 23) % 24;
+    alarmState.lastTriggeredStamp = '';
+    saveAlarmState();
+    renderAlarmUI();
+  });
+
+  alarmMinUp.addEventListener('click', function () {
+    alarmState.minute = (alarmState.minute + 1) % 60;
+    alarmState.lastTriggeredStamp = '';
+    saveAlarmState();
+    renderAlarmUI();
+  });
+
+  alarmMinDown.addEventListener('click', function () {
+    alarmState.minute = (alarmState.minute + 59) % 60;
+    alarmState.lastTriggeredStamp = '';
+    saveAlarmState();
+    renderAlarmUI();
+  });
+
+  var quickAlarmButtons = alarmPanel.getElementsByClassName('alarm-quick-btn');
+  var qi;
+  for (qi = 0; qi < quickAlarmButtons.length; qi++) {
+    quickAlarmButtons[qi].addEventListener('click', function () {
+      var h = parseInt(this.getAttribute('data-hour'), 10);
+      var m = parseInt(this.getAttribute('data-min'), 10);
+      if (!isNaN(h) && !isNaN(m)) {
+        alarmState.hour24 = h;
+        alarmState.minute = m;
+        alarmState.enabled = true;
+        alarmState.lastTriggeredStamp = '';
+        saveAlarmState();
+        renderAlarmUI();
+      }
+    });
+  }
+
+  /* ----------------------------------------------------------
+     6. Digital Photo Frame (IndexedDB Permanent Storage + Auto Compress + photos/ Fallback)
+     ---------------------------------------------------------- */
+  var SLIDE_INTERVAL_MS = 10000;
+  var PHOTO_DB_NAME = 'kitchen_dashboard_photos_v1';
+  var PHOTO_STORE_NAME = 'photos';
+  var PHOTO_MAX_EDGE = 1200; // Retina-crisp & memory-friendly for iPad Air 2
+
+  var photoStage = $('photoStage');
+  var photoLayerA = $('photoLayerA');
+  var photoLayerB = $('photoLayerB');
+  var photoPlaceholder = $('photoPlaceholder');
+  var photoCaption = $('photoCaption');
+  var photoCounterBadge = $('photoCounterBadge');
+  var photoTopActions = $('photoTopActions');
+  var photoManageBtn = $('photoManageBtn');
+  var photoAddBtn = $('photoAddBtn');
+  var photoFileInput = $('photoFileInput');
+  var photoMgrFileInput = $('photoMgrFileInput');
+
+  var photoMgrSheet = $('photoMgrSheet');
+  var photoMgrSub = $('photoMgrSub');
+  var photoMgrGrid = $('photoMgrGrid');
+  var photoMgrCloseBtn = $('photoMgrCloseBtn');
+  var photoMgrAddBtn = $('photoMgrAddBtn');
+  var photoMgrClearBtn = $('photoMgrClearBtn');
+
+  var defaultPhotoItems = [];
+  var savedPhotoItems = []; // Stored permanently in IndexedDB
+  var photoItems = [];      // Active slideshow items (savedPhotoItems if any, else defaultPhotoItems)
+  var currentPhotoIndex = 0;
+  var activeLayerIsA = true;
+  var slideTimer = null;
+
+  function cleanCaptionFromPath(path) {
+    var parts = path.split('/');
+    var filename = parts[parts.length - 1] || '';
+    try {
+      filename = decodeURIComponent(filename);
+    } catch (e) {
+      // Keep original filename
+    }
+    var dotIdx = filename.lastIndexOf('.');
+    var base = dotIdx > 0 ? filename.substring(0, dotIdx) : filename;
+    return base.replace(/[_-]+/g, ' ');
+  }
+
+  /* --- IndexedDB Helper --- */
+  function openPhotoDB() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) {
+        reject(new Error('IndexedDB unsupported'));
+        return;
+      }
+      try {
+        var req = window.indexedDB.open(PHOTO_DB_NAME, 1);
+        req.onupgradeneeded = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains(PHOTO_STORE_NAME)) {
+            db.createObjectStore(PHOTO_STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = function (e) {
+          resolve(e.target.result);
+        };
+        req.onerror = function (e) {
+          reject(e.target.error || new Error('IndexedDB open failed'));
+        };
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function idbGetAllPhotos() {
+    return openPhotoDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(PHOTO_STORE_NAME, 'readonly');
+        var store = tx.objectStore(PHOTO_STORE_NAME);
+        var items = [];
+        var cursorReq = store.openCursor();
+        cursorReq.onsuccess = function (e) {
+          var cursor = e.target.result;
+          if (cursor) {
+            items.push(cursor.value);
+            cursor.continue();
+          } else {
+            items.sort(function (a, b) {
+              return (a.createdAt || 0) - (b.createdAt || 0);
+            });
+            resolve(items);
+          }
+        };
+        cursorReq.onerror = function (e) {
+          reject(e.target.error);
+        };
+      });
+    });
+  }
+
+  function idbSavePhoto(record) {
+    return openPhotoDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(PHOTO_STORE_NAME, 'readwrite');
+        var store = tx.objectStore(PHOTO_STORE_NAME);
+        var req = store.put(record);
+        req.onsuccess = function () {
+          resolve(record);
+        };
+        req.onerror = function (e) {
+          reject(e.target.error);
+        };
+      });
+    });
+  }
+
+  function idbDeletePhoto(id) {
+    return openPhotoDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(PHOTO_STORE_NAME, 'readwrite');
+        var store = tx.objectStore(PHOTO_STORE_NAME);
+        var req = store.delete(id);
+        req.onsuccess = function () {
+          resolve();
+        };
+        req.onerror = function (e) {
+          reject(e.target.error);
+        };
+      });
+    });
+  }
+
+  function idbClearAllPhotos() {
+    return openPhotoDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(PHOTO_STORE_NAME, 'readwrite');
+        var store = tx.objectStore(PHOTO_STORE_NAME);
+        var req = store.clear();
+        req.onsuccess = function () {
+          resolve();
+        };
+        req.onerror = function (e) {
+          reject(e.target.error);
+        };
+      });
+    });
+  }
+
+  /* --- Automatic Light Image Compression (Canvas -> JPEG DataURL) --- */
+  function compressImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () {
+        reject(new Error('File read error'));
+      };
+      reader.onload = function (ev) {
+        var rawDataUrl = ev.target.result;
+        // Keep SVGs directly without rasterizing
+        if (file.type === 'image/svg+xml') {
+          resolve(rawDataUrl);
+          return;
+        }
+        var img = new Image();
+        img.onerror = function () {
+          // Fallback to original dataUrl if decode fails
+          resolve(rawDataUrl);
+        };
+        img.onload = function () {
+          try {
+            var w = img.naturalWidth || img.width || 0;
+            var h = img.naturalHeight || img.height || 0;
+            if (!w || !h) {
+              resolve(rawDataUrl);
+              return;
+            }
+            var scale = 1;
+            if (w > PHOTO_MAX_EDGE || h > PHOTO_MAX_EDGE) {
+              scale = PHOTO_MAX_EDGE / Math.max(w, h);
+            }
+            var targetW = Math.max(1, Math.round(w * scale));
+            var targetH = Math.max(1, Math.round(h * scale));
+
+            var canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+
+            var compressed = canvas.toDataURL('image/jpeg', 0.82);
+            resolve(compressed);
+          } catch (err) {
+            resolve(rawDataUrl);
+          }
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function syncActivePhotoList(jumpToIndex, immediate) {
+    if (savedPhotoItems.length > 0) {
+      photoItems = savedPhotoItems;
+    } else {
+      photoItems = defaultPhotoItems;
+    }
+    var targetIdx = typeof jumpToIndex === 'number' ? jumpToIndex : 0;
+    showPhotoAt(targetIdx, !!immediate);
+    resetSlideshowTimer();
+    renderPhotoManager();
+  }
+
+  function showPhotoAt(index, immediate) {
+    if (!photoItems.length) {
+      photoPlaceholder.className = 'photo-placeholder visible';
+      photoLayerA.className = 'photo-layer';
+      photoLayerB.className = 'photo-layer';
+      photoCounterBadge.textContent = '0 / 0';
+      photoCaption.textContent = '';
+      return;
+    }
+
+    photoPlaceholder.className = 'photo-placeholder';
+    currentPhotoIndex = ((index % photoItems.length) + photoItems.length) % photoItems.length;
+    var item = photoItems[currentPhotoIndex];
+
+    var nextLayer = activeLayerIsA ? photoLayerB : photoLayerA;
+    var prevLayer = activeLayerIsA ? photoLayerA : photoLayerB;
+
+    if (immediate) {
+      photoLayerA.src = item.url;
+      photoLayerA.className = 'photo-layer active';
+      photoLayerB.className = 'photo-layer';
+      activeLayerIsA = true;
+    } else {
+      nextLayer.onload = function () {
+        nextLayer.className = 'photo-layer active';
+        prevLayer.className = 'photo-layer';
+        activeLayerIsA = !activeLayerIsA;
+      };
+      nextLayer.src = item.url;
+      if (nextLayer.complete) {
+        nextLayer.className = 'photo-layer active';
+        prevLayer.className = 'photo-layer';
+        activeLayerIsA = !activeLayerIsA;
+      }
+    }
+
+    photoCounterBadge.textContent = (currentPhotoIndex + 1) + ' / ' + photoItems.length;
+    photoCaption.textContent = item.caption || '';
+  }
+
+  function resetSlideshowTimer() {
+    if (slideTimer) {
+      window.clearInterval(slideTimer);
+      slideTimer = null;
+    }
+    if (photoItems.length > 1 && !isSleepMode) {
+      slideTimer = window.setInterval(function () {
+        showPhotoAt(currentPhotoIndex + 1, false);
+      }, SLIDE_INTERVAL_MS);
+    }
+  }
+
+  /* --- Photo Manager Sheet UI --- */
+  function renderPhotoManager() {
+    if (!photoMgrGrid) return;
+    if (savedPhotoItems.length === 0) {
+      photoMgrSub.textContent = '현재 기본 샘플 사진 사용 중 · 사진을 추가하면 기기에 영구 저장됩니다';
+      photoMgrClearBtn.disabled = true;
+      photoMgrGrid.innerHTML =
+        '<div class="photo-mgr-empty">' +
+        '아직 저장된 내 사진이 없습니다.<br>' +
+        '아래 <strong>+ 사진 추가</strong> 버튼으로 아이패드 사진첩에서 사진을 고르면<br>' +
+        '자동으로 가볍게 압축되어 새로고침 후에도 계속 유지됩니다.' +
+        '</div>';
+      return;
+    }
+
+    photoMgrSub.textContent = '아이패드에 영구 저장된 내 사진 ' + savedPhotoItems.length + '장 (자동 경량 압축)';
+    photoMgrClearBtn.disabled = false;
+
+    var html = '';
+    var i;
+    for (i = 0; i < savedPhotoItems.length; i++) {
+      var item = savedPhotoItems[i];
+      html +=
+        '<div class="photo-thumb-item">' +
+        '<img class="photo-thumb-img" src="' + item.url + '" alt="저장된 사진">' +
+        '<button type="button" class="photo-thumb-del" data-photo-id="' + item.id + '" aria-label="사진 삭제">✕</button>' +
+        '</div>';
+    }
+    photoMgrGrid.innerHTML = html;
+  }
+
+  function openPhotoManager() {
+    renderPhotoManager();
+    photoMgrSheet.className = 'photo-mgr-sheet visible';
+    photoMgrSheet.setAttribute('aria-hidden', 'false');
+  }
+
+  function closePhotoManager() {
+    photoMgrSheet.className = 'photo-mgr-sheet';
+    photoMgrSheet.setAttribute('aria-hidden', 'true');
+  }
+
+  function loadDefaultFolderPhotos() {
+    var host = window.location.hostname || '';
+    var isLocalServer =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      /^192\.168\./.test(host) ||
+      /^10\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+
+    var fetchManifest = function () {
+      return fetch('photos/manifest.json').then(function (res) {
+        if (!res.ok) throw new Error('No manifest');
+        return res.json();
+      });
+    };
+
+    var sourceReq = isLocalServer
+      ? fetch('/api/photos')
+          .then(function (res) {
+            if (!res.ok) throw new Error('No /api/photos');
+            return res.json();
+          })
+          .catch(fetchManifest)
+      : fetchManifest();
+
+    return sourceReq
+      .then(function (data) {
+        var list = data && data.photos ? data.photos : [];
+        var normalized = [];
+        var i;
+        for (i = 0; i < list.length; i++) {
+          var entry = list[i];
+          if (typeof entry === 'string') {
+            normalized.push({ url: entry, caption: cleanCaptionFromPath(entry) });
+          } else if (entry && entry.url) {
+            normalized.push({
+              url: entry.url,
+              caption: entry.caption || cleanCaptionFromPath(entry.url)
+            });
+          }
+        }
+        return normalized;
+      })
+      .catch(function () {
+        return [];
+      });
+  }
+
+  function loadPhotosList() {
+    var defaultReq = loadDefaultFolderPhotos();
+    var savedReq = idbGetAllPhotos().catch(function () {
+      return [];
+    });
+
+    Promise.all([defaultReq, savedReq]).then(function (results) {
+      defaultPhotoItems = results[0] || [];
+      var rawSaved = results[1] || [];
+      savedPhotoItems = [];
+      var i;
+      for (i = 0; i < rawSaved.length; i++) {
+        savedPhotoItems.push({
+          id: rawSaved[i].id,
+          url: rawSaved[i].dataUrl,
+          caption: rawSaved[i].caption || ''
+        });
+      }
+      syncActivePhotoList(0, true);
+    });
+  }
+
+  photoStage.addEventListener('click', function () {
+    if (photoItems.length > 1) {
+      showPhotoAt(currentPhotoIndex + 1, false);
+      resetSlideshowTimer();
+    }
+  });
+
+  if (photoTopActions) {
+    photoTopActions.addEventListener('click', function (e) {
+      e.stopPropagation();
+    });
+  }
+
+  if (photoManageBtn) {
+    photoManageBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openPhotoManager();
+    });
+  }
+
+  if (photoMgrCloseBtn) {
+    photoMgrCloseBtn.addEventListener('click', closePhotoManager);
+  }
+
+  if (photoMgrSheet) {
+    photoMgrSheet.addEventListener('click', function (e) {
+      if (e.target === photoMgrSheet) {
+        closePhotoManager();
+      }
+    });
+  }
+
+  if (photoMgrClearBtn) {
+    photoMgrClearBtn.addEventListener('click', function () {
+      idbClearAllPhotos()
+        .catch(function () {})
+        .then(function () {
+          savedPhotoItems = [];
+          syncActivePhotoList(0, true);
+          showVoiceToast('저장된 사진을 모두 삭제하고 기본 사진으로 복원했습니다.', false);
+        });
+    });
+  }
+
+  if (photoMgrGrid) {
+    photoMgrGrid.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || target.tagName !== 'BUTTON') return;
+      var photoId = target.getAttribute('data-photo-id');
+      if (!photoId) return;
+      idbDeletePhoto(photoId)
+        .catch(function () {})
+        .then(function () {
+          var nextList = [];
+          var i;
+          for (i = 0; i < savedPhotoItems.length; i++) {
+            if (String(savedPhotoItems[i].id) !== String(photoId)) {
+              nextList.push(savedPhotoItems[i]);
+            }
+          }
+          savedPhotoItems = nextList;
+          syncActivePhotoList(0, true);
+          showVoiceToast('사진을 삭제했습니다.', false);
+        });
+    });
+  }
+
+  function handleSelectedPhotoFiles(files) {
+    if (!files || !files.length) return;
+
+    var imageFiles = [];
+    var i;
+    for (i = 0; i < files.length; i++) {
+      if (files[i].type && files[i].type.indexOf('image/') === 0) {
+        imageFiles.push(files[i]);
+      }
+    }
+    if (!imageFiles.length) return;
+
+    var startIndex = savedPhotoItems.length;
+    showVoiceToast('사진 ' + imageFiles.length + '장 압축 및 저장 중...', false);
+
+    // Process sequentially to avoid memory spikes on iPad Air 2
+    var chain = Promise.resolve();
+    var addedCount = 0;
+
+    for (i = 0; i < imageFiles.length; i++) {
+      (function (file, seq) {
+        chain = chain.then(function () {
+          return compressImageFile(file).then(function (dataUrl) {
+            var nowTs = Date.now() + seq;
+            var record = {
+              id: 'p_' + nowTs + '_' + Math.floor(Math.random() * 10000),
+              caption: cleanCaptionFromPath(file.name),
+              dataUrl: dataUrl,
+              createdAt: nowTs
+            };
+            return idbSavePhoto(record)
+              .catch(function () {
+                return record;
+              })
+              .then(function () {
+                savedPhotoItems.push({
+                  id: record.id,
+                  url: record.dataUrl,
+                  caption: record.caption
+                });
+                addedCount += 1;
+              });
+          });
+        });
+      })(imageFiles[i], i);
+    }
+
+    chain.then(function () {
+      if (addedCount > 0) {
+        syncActivePhotoList(startIndex, startIndex === 0);
+        showVoiceToast('사진 ' + addedCount + '장이 기기에 영구 저장되었습니다.', false);
+      }
+    });
+  }
+
+  if (photoFileInput) {
+    photoFileInput.addEventListener('change', function (e) {
+      handleSelectedPhotoFiles(e.target.files);
+      photoFileInput.value = '';
+    });
+  }
+
+  if (photoMgrFileInput) {
+    photoMgrFileInput.addEventListener('change', function (e) {
+      handleSelectedPhotoFiles(e.target.files);
+      photoMgrFileInput.value = '';
+    });
+  }
+
+  // Drag & Drop support on Photo Frame (handy on MacBook)
+  photoStage.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    if (photoStage.className.indexOf('is-dragover') === -1) {
+      photoStage.className += ' is-dragover';
+    }
+  });
+
+  photoStage.addEventListener('dragleave', function () {
+    photoStage.className = photoStage.className.replace(/\s*is-dragover/g, '');
+  });
+
+  photoStage.addEventListener('drop', function (e) {
+    e.preventDefault();
+    photoStage.className = photoStage.className.replace(/\s*is-dragover/g, '');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      handleSelectedPhotoFiles(e.dataTransfer.files);
+    }
+  });
+
+  /* ----------------------------------------------------------
+     7. Dark Sleep / Night Standby & 15-Minute Auto Idle Sleep
+     ---------------------------------------------------------- */
+  var IDLE_SLEEP_MS = 15 * 60 * 1000; // 15 minutes
+  var NIGHT_START_HOUR = 22; // 22:00
+  var NIGHT_END_HOUR = 7;    // 07:00
+
+  var sleepModeBtn = $('sleepModeBtn');
+  var sleepOverlay = $('sleepOverlay');
+  var sleepDateEl = $('sleepDate');
+  var sleepAmPmEl = $('sleepAmPm');
+  var sleepHMEl = $('sleepHM');
+  var sleepWeatherEl = $('sleepWeather');
+  var sleepTimerPill = $('sleepTimerPill');
+  var sleepHintEl = $('sleepHint');
+
+  var isSleepMode = false;
+  var sleepEnteredByNight = false;
+  var lastInteractionTs = Date.now();
+  var idleCheckTimer = null;
+
+  function isNightTime(now) {
+    var h = now.getHours();
+    return h >= NIGHT_START_HOUR || h < NIGHT_END_HOUR;
+  }
+
+  function enterSleepMode(reasonText, fromNight) {
+    if (isRinging) return;
+    isSleepMode = true;
+    sleepEnteredByNight = !!fromNight;
+    sleepOverlay.className = 'sleep-overlay visible';
+    sleepOverlay.setAttribute('aria-hidden', 'false');
+    if (sleepHintEl) {
+      sleepHintEl.textContent = reasonText || '화면을 터치하면 대시보드로 돌아갑니다 · 15분 무입력 자동 절전';
+    }
+    // Pause background animations & photo slideshow while sleeping to reduce heat/CPU
+    if (weatherCard.className.indexOf('is-sleeping') === -1) {
+      weatherCard.className += ' is-sleeping';
+    }
+    if (slideTimer) {
+      window.clearInterval(slideTimer);
+      slideTimer = null;
+    }
+  }
+
+  function exitSleepMode() {
+    if (!isSleepMode) return;
+    isSleepMode = false;
+    sleepEnteredByNight = false;
+    lastInteractionTs = Date.now();
+    sleepOverlay.className = 'sleep-overlay';
+    sleepOverlay.setAttribute('aria-hidden', 'true');
+    weatherCard.className = weatherCard.className.replace(/\s*is-sleeping/g, '');
+    resetSlideshowTimer();
+  }
+
+  function checkNightAutoSleep(now) {
+    if (isRinging) return;
+    if (isNightTime(now)) {
+      // During night hours (22:00~07:00), enter dark standby if idle for 15 min (and no active timer)
+      if (!isSleepMode && !timerRunning && (Date.now() - lastInteractionTs >= IDLE_SLEEP_MS)) {
+        enterSleepMode('야간 절전 모드 (22:00~07:00) · 화면을 터치하면 깨어납니다', true);
+      }
+    } else if (isSleepMode && sleepEnteredByNight) {
+      // Automatically wake up at 07:00 AM if entered by night auto-sleep
+      exitSleepMode();
+    }
+  }
+
+  function startIdleSleepWatcher() {
+    if (idleCheckTimer) {
+      window.clearInterval(idleCheckTimer);
+    }
+    idleCheckTimer = window.setInterval(function () {
+      if (isSleepMode || isRinging || timerRunning) return;
+      if (Date.now() - lastInteractionTs >= IDLE_SLEEP_MS) {
+        var now = new Date();
+        if (isNightTime(now)) {
+          enterSleepMode('야간 절전 모드 (22:00~07:00) · 화면을 터치하면 깨어납니다', true);
+        } else {
+          enterSleepMode('15분 무입력 절전 모드 · 화면을 터치하면 대시보드로 돌아갑니다', false);
+        }
+      }
+    }, 10000);
+  }
+
+  function recordUserActivity() {
+    if (!isSleepMode) {
+      lastInteractionTs = Date.now();
+    }
+  }
+
+  if (sleepModeBtn) {
+    sleepModeBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      enterSleepMode('절전 모드 · 화면을 터치하면 대시보드로 돌아갑니다', false);
+    });
+  }
+
+  if (sleepOverlay) {
+    sleepOverlay.addEventListener('click', function (e) {
+      e.stopPropagation();
+      exitSleepMode();
+    });
+  }
+
+  document.addEventListener('touchstart', recordUserActivity, false);
+  document.addEventListener('mousedown', recordUserActivity, false);
+
+  /* ----------------------------------------------------------
+     8. Korean Voice Command Engine (iPadOS 15 Web Speech + Fallback)
+     ---------------------------------------------------------- */
+  var voiceCmdBtn = $('voiceCmdBtn');
+  var voiceBtnLabel = $('voiceBtnLabel');
+  var voiceSheet = $('voiceSheet');
+  var voiceOrb = $('voiceOrb');
+  var voiceSheetTitle = $('voiceSheetTitle');
+  var voiceTranscript = $('voiceTranscript');
+  var voiceCloseBtn = $('voiceCloseBtn');
+  var voiceFallbackForm = $('voiceFallbackForm');
+  var voiceTextInput = $('voiceTextInput');
+  var voiceChips = $('voiceChips');
+  var voiceNote = $('voiceNote');
+  var voiceToast = $('voiceToast');
+
+  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var activeRecognition = null;
+  var isVoiceListening = false;
+  var toastTimer = null;
+
+  function showVoiceToast(message, isError) {
+    if (!voiceToast) return;
+    if (toastTimer) {
+      window.clearTimeout(toastTimer);
+    }
+    voiceToast.textContent = message;
+    voiceToast.className = isError ? 'voice-toast visible is-error' : 'voice-toast visible';
+    toastTimer = window.setTimeout(function () {
+      voiceToast.className = 'voice-toast';
+    }, 3200);
+  }
+
+  function normalizeKoreanNumbers(raw) {
+    // Convert common spoken Korean numbers before units (시, 분, 초) into digits
+    var s = ' ' + raw + ' ';
+    var pairs = [
+      ['삼십', '30'], ['이십오', '25'], ['이십', '20'], ['십오', '15'],
+      ['십이', '12'], ['십일', '11'], ['열두', '12'], ['열한', '11'],
+      ['열', '10'], ['십', '10'], ['아홉', '9'], ['여덟', '8'],
+      ['일곱', '7'], ['여섯', '6'], ['다섯', '5'], ['네', '4'],
+      ['세', '3'], ['두', '2'], ['한', '1'],
+      ['구', '9'], ['팔', '8'], ['칠', '7'], ['육', '6'],
+      ['오', '5'], ['사', '4'], ['삼', '3'], ['이', '2'], ['일', '1']
+    ];
+    var i;
+    for (i = 0; i < pairs.length; i++) {
+      var re = new RegExp(pairs[i][0] + '(?=\\s*(시간|시|분|초))', 'g');
+      s = s.replace(re, pairs[i][1]);
+    }
+    return s.trim();
+  }
+
+  function parseAndExecuteVoiceCommand(rawText) {
+    var original = (rawText || '').trim();
+    if (!original) return false;
+    var text = normalizeKoreanNumbers(original);
+
+    // 1) Dismiss ringing alarm/timer immediately
+    if (isRinging && /(꺼|정지|멈춰|그만|스톱|stop)/i.test(text)) {
+      dismissAlarmOverlay();
+      showVoiceToast('알람을 정지했습니다.', false);
+      return true;
+    }
+
+    // 2) Sleep / Standby mode
+    if (/(절전|어둡게|화면\s*꺼|야간\s*모드|잠자기)/.test(text)) {
+      closeVoiceSheet();
+      enterSleepMode('음성 명령 절전 모드 · 화면을 터치하면 깨어납니다', false);
+      return true;
+    }
+
+    // 3) Next photo / Refresh
+    if (/(다음\s*사진|사진\s*넘겨|사진\s*바꿔)/.test(text)) {
+      if (photoItems.length > 1) {
+        showPhotoAt(currentPhotoIndex + 1, false);
+        resetSlideshowTimer();
+        showVoiceToast('다음 사진으로 넘겼습니다.', false);
+        return true;
+      }
+      showVoiceToast('넘길 사진이 없습니다.', true);
+      return false;
+    }
+
+    if (/(새로\s*고침|리로드)/.test(text)) {
+      showVoiceToast('대시보드를 새로고침합니다...', false);
+      window.setTimeout(function () {
+        window.location.replace(window.location.origin + window.location.pathname + '?r=' + Date.now());
+      }, 450);
+      return true;
+    }
+
+    // 4) Clock-time Daily Alarm: e.g., "아침 7시 30분 알람 켜줘", "오후 6시 반 알람"
+    var clockMatch = text.match(/(오전|오후|아침|점심|저녁|밤|새벽)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분|\s*(반))?/);
+    if (clockMatch && !/시간/.test(text)) {
+      var period = clockMatch[1] || '';
+      var hr = parseInt(clockMatch[2], 10);
+      var mn = clockMatch[3] ? parseInt(clockMatch[3], 10) : (clockMatch[4] ? 30 : 0);
+      if (hr >= 0 && hr <= 23 && mn >= 0 && mn <= 59) {
+        if ((period === '오후' || period === '저녁' || period === '밤') && hr < 12) {
+          hr += 12;
+        } else if (period === '점심' && hr < 11) {
+          hr += 12;
+        } else if ((period === '오전' || period === '아침' || period === '새벽') && hr === 12) {
+          hr = 0;
+        }
+        var turnOffAlarm = /(꺼|해제|취소|끄)/.test(text);
+        alarmState.hour24 = clamp(hr, 0, 23);
+        alarmState.minute = clamp(mn, 0, 59);
+        alarmState.enabled = !turnOffAlarm;
+        alarmState.lastTriggeredStamp = '';
+        saveAlarmState();
+        renderAlarmUI();
+        switchTab('alarm');
+        ensureAudioContext();
+        setSoundButtonEnabled();
+        showVoiceToast(
+          '매일 ' + formatAlarmKorean(alarmState.hour24, alarmState.minute) +
+          (alarmState.enabled ? ' 알람을 켰습니다.' : ' 알람을 껐습니다.'),
+          false
+        );
+        return true;
+      }
+    }
+
+    // 5) Timer add / subtract minutes: e.g., "1분 추가", "2분 빼줘"
+    var addSubMatch = text.match(/(\d{1,2})\s*분\s*(추가|더|늘려|빼|줄여)/);
+    if (addSubMatch) {
+      var deltaMin = parseInt(addSubMatch[1], 10);
+      var isSub = /(빼|줄여)/.test(addSubMatch[2]);
+      var deltaSec = (isSub ? -1 : 1) * deltaMin * 60;
+      switchTab('timer');
+      if (timerRunning) {
+        var leftMs = timerEndTimestamp - Date.now() + deltaSec * 1000;
+        if (leftMs < 10000) leftMs = 10000;
+        timerEndTimestamp = Date.now() + leftMs;
+        timerRemainingSeconds = Math.ceil(leftMs / 1000);
+        timerTotalSeconds = Math.max(timerTotalSeconds, timerRemainingSeconds);
+      } else {
+        timerRemainingSeconds = clamp(timerRemainingSeconds + deltaSec, 10, 5940);
+        timerTotalSeconds = timerRemainingSeconds;
+        highlightActivePreset(timerRemainingSeconds);
+      }
+      renderTimer();
+      showVoiceToast('타이머 ' + deltaMin + '분 ' + (isSub ? '줄였습니다.' : '추가했습니다.'), false);
+      return true;
+    }
+
+    // 6) Noodle preset shortcuts: 짜파게티(5분), 진라면/라면(4분)
+    if (/(짜파게티|짜바게티|짜빠게티)/.test(text)) {
+      switchTab('timer');
+      selectTimerPreset(300, '짜파게티 5분');
+      setSoundButtonEnabled();
+      startTimer();
+      showVoiceToast('짜파게티 5분 타이머를 시작했습니다.', false);
+      return true;
+    }
+
+    if (/(진라면|라면)/.test(text)) {
+      switchTab('timer');
+      selectTimerPreset(240, '진라면 4분');
+      setSoundButtonEnabled();
+      startTimer();
+      showVoiceToast('진라면 4분 타이머를 시작했습니다.', false);
+      return true;
+    }
+
+    // 7) Duration-based Timer (also handles "5분 알람 켜줘" naturally!)
+    var durHourM = text.match(/(\d{1,2})\s*시간/);
+    var durMinM = text.match(/(\d{1,3})\s*분/);
+    var durSecM = text.match(/(\d{1,2})\s*초/);
+    if (durHourM || durMinM || durSecM) {
+      var hVal = durHourM ? parseInt(durHourM[1], 10) : 0;
+      var mVal = durMinM ? parseInt(durMinM[1], 10) : 0;
+      var sVal = durSecM ? parseInt(durSecM[1], 10) : 0;
+      var totalSec = hVal * 3600 + mVal * 60 + sVal;
+      if (totalSec > 0 && totalSec <= 10800) {
+        var labelParts = [];
+        if (hVal > 0) labelParts.push(hVal + '시간');
+        if (mVal > 0) labelParts.push(mVal + '분');
+        if (sVal > 0) labelParts.push(sVal + '초');
+        var durLabel = labelParts.join(' ');
+        switchTab('timer');
+        selectTimerPreset(totalSec, durLabel);
+        setSoundButtonEnabled();
+        startTimer();
+        showVoiceToast(durLabel + ' 타이머를 시작했습니다.', false);
+        return true;
+      }
+    }
+
+    // 8) Timer pause / resume / reset
+    if (/(일시\s*정지|타이머\s*멈춰|잠깐|멈춰)/.test(text)) {
+      pauseTimer();
+      switchTab('timer');
+      showVoiceToast('타이머를 일시정지했습니다.', false);
+      return true;
+    }
+
+    if (/(초기화|리셋|reset)/i.test(text)) {
+      stopTimerInterval();
+      timerTotalSeconds = timerSelectedPreset;
+      timerRemainingSeconds = timerSelectedPreset;
+      highlightActivePreset(timerSelectedPreset);
+      renderTimer();
+      switchTab('timer');
+      showVoiceToast('타이머를 초기화했습니다.', false);
+      return true;
+    }
+
+    if (/(타이머\s*시작|계속|다시\s*시작)/.test(text)) {
+      switchTab('timer');
+      setSoundButtonEnabled();
+      startTimer();
+      showVoiceToast('타이머를 시작했습니다.', false);
+      return true;
+    }
+
+    // 9) Turn daily alarm on/off without time
+    if (/알람/.test(text) && /(꺼|끄|해제|취소)/.test(text)) {
+      alarmState.enabled = false;
+      saveAlarmState();
+      renderAlarmUI();
+      switchTab('alarm');
+      showVoiceToast('매일 알람을 껐습니다.', false);
+      return true;
+    }
+
+    if (/알람/.test(text) && /(켜|키|활성)/.test(text)) {
+      alarmState.enabled = true;
+      alarmState.lastTriggeredStamp = '';
+      saveAlarmState();
+      renderAlarmUI();
+      switchTab('alarm');
+      setSoundButtonEnabled();
+      showVoiceToast('매일 ' + formatAlarmKorean(alarmState.hour24, alarmState.minute) + ' 알람을 켰습니다.', false);
+      return true;
+    }
+
+    showVoiceToast('인식되지 않은 명령입니다: "' + original + '"', true);
+    return false;
+  }
+
+  function stopSpeechRecognition() {
+    isVoiceListening = false;
+    voiceCmdBtn.className = 'voice-btn';
+    voiceBtnLabel.textContent = '음성';
+    voiceOrb.className = 'voice-orb';
+    if (activeRecognition) {
+      try {
+        activeRecognition.onresult = null;
+        activeRecognition.onerror = null;
+        activeRecognition.onend = null;
+        activeRecognition.stop();
+      } catch (e) {
+        // Ignore stop errors
+      }
+      activeRecognition = null;
+    }
+  }
+
+  function openVoiceSheet(mode) {
+    voiceSheet.className = 'voice-sheet visible';
+    voiceSheet.setAttribute('aria-hidden', 'false');
+    if (mode === 'listening') {
+      voiceSheetTitle.textContent = '듣고 있어요... 말씀해 주세요';
+      voiceOrb.className = 'voice-orb is-listening';
+      voiceTranscript.className = 'voice-transcript is-placeholder';
+      voiceTranscript.textContent = '예: "5분 알람 켜줘", "라면 타이머", "아침 7시 30분 알람"';
+      voiceNote.textContent = '말씀이 끝나면 자동으로 실행됩니다. 직접 입력하거나 아래 예시를 눌러도 됩니다.';
+    } else {
+      voiceSheetTitle.textContent = '빠른 음성 · 텍스트 명령';
+      voiceOrb.className = 'voice-orb';
+      voiceTranscript.className = 'voice-transcript is-placeholder';
+      voiceTranscript.textContent = '예: "5분 알람 켜줘", "라면 타이머", "아침 7시 30분 알람"';
+      if (!window.isSecureContext) {
+        voiceNote.textContent = '현재 HTTP 접속 중이라 사파리 마이크가 제한됩니다. 입력창을 눌러 아이패드 키보드 마이크(받아쓰기)로 말하거나 HTTPS(무료 배포)로 접속하면 바로 음성 인식이 됩니다.';
+      } else {
+        voiceNote.textContent = '현재 브라우저에서 직접 음성 인식을 지원하지 않아 키보드 받아쓰기·입력 모드로 열렸습니다.';
+      }
+      window.setTimeout(function () {
+        if (voiceTextInput) voiceTextInput.focus();
+      }, 80);
+    }
+  }
+
+  function closeVoiceSheet() {
+    stopSpeechRecognition();
+    voiceSheet.className = 'voice-sheet';
+    voiceSheet.setAttribute('aria-hidden', 'true');
+  }
+
+  function startDirectVoiceListening() {
+    stopSpeechRecognition();
+    ensureAudioContext();
+
+    if (!SpeechRec || !window.isSecureContext) {
+      openVoiceSheet('fallback');
+      return;
+    }
+
+    try {
+      var rec = new SpeechRec();
+      rec.lang = 'ko-KR';
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.continuous = false;
+      activeRecognition = rec;
+      isVoiceListening = true;
+      voiceCmdBtn.className = 'voice-btn is-listening';
+      voiceBtnLabel.textContent = '듣는 중';
+      openVoiceSheet('listening');
+
+      var handledFinal = false;
+
+      rec.onresult = function (event) {
+        var transcript = '';
+        var isFinal = false;
+        var i;
+        for (i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            isFinal = true;
+          }
+        }
+        transcript = transcript.trim();
+        if (transcript) {
+          voiceTranscript.className = 'voice-transcript';
+          voiceTranscript.textContent = '"' + transcript + '"';
+          voiceTextInput.value = transcript;
+        }
+        if (isFinal && transcript && !handledFinal) {
+          handledFinal = true;
+          stopSpeechRecognition();
+          var ok = parseAndExecuteVoiceCommand(transcript);
+          if (ok) {
+            playUnlockChime();
+            window.setTimeout(closeVoiceSheet, 420);
+          } else {
+            voiceSheetTitle.textContent = '다시 말씀하거나 수정 후 실행해 주세요';
+          }
+        }
+      };
+
+      rec.onerror = function (ev) {
+        var errCode = ev && ev.error ? ev.error : 'error';
+        stopSpeechRecognition();
+        if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+          voiceSheetTitle.textContent = '마이크 권한이 필요합니다';
+          voiceNote.textContent = '사파리 주소창 설정에서 마이크를 허용하거나, 아래 입력창의 키보드 마이크(받아쓰기)를 사용해 주세요.';
+        } else if (errCode === 'no-speech') {
+          voiceSheetTitle.textContent = '음성이 들리지 않았습니다';
+          voiceNote.textContent = '상단 음성 버튼을 다시 누르거나 아래 예시 버튼·입력창을 이용해 주세요.';
+        } else {
+          openVoiceSheet('fallback');
+        }
+      };
+
+      rec.onend = function () {
+        if (isVoiceListening) {
+          stopSpeechRecognition();
+          if (!handledFinal) {
+            voiceSheetTitle.textContent = '음성 입력 종료';
+          }
+        }
+      };
+
+      rec.start();
+    } catch (e) {
+      openVoiceSheet('fallback');
+    }
+  }
+
+  if (voiceCmdBtn) {
+    voiceCmdBtn.addEventListener('click', function () {
+      if (isVoiceListening) {
+        closeVoiceSheet();
+      } else {
+        startDirectVoiceListening();
+      }
+    });
+  }
+
+  if (voiceCloseBtn) {
+    voiceCloseBtn.addEventListener('click', function () {
+      closeVoiceSheet();
+    });
+  }
+
+  if (voiceSheet) {
+    voiceSheet.addEventListener('click', function (e) {
+      if (e.target === voiceSheet) {
+        closeVoiceSheet();
+      }
+    });
+  }
+
+  if (voiceFallbackForm) {
+    voiceFallbackForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var cmd = voiceTextInput.value.trim();
+      if (!cmd) return;
+      ensureAudioContext();
+      var ok = parseAndExecuteVoiceCommand(cmd);
+      if (ok) {
+        playUnlockChime();
+        voiceTextInput.value = '';
+        closeVoiceSheet();
+      }
+    });
+  }
+
+  if (voiceChips) {
+    voiceChips.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || target.tagName !== 'BUTTON') return;
+      var cmd = target.getAttribute('data-cmd');
+      if (cmd) {
+        ensureAudioContext();
+        var ok = parseAndExecuteVoiceCommand(cmd);
+        if (ok) {
+          playUnlockChime();
+          voiceTextInput.value = '';
+          closeVoiceSheet();
+        }
+      }
+    });
+  }
+
+  /* ----------------------------------------------------------
+     Initialize Dashboard
+     ---------------------------------------------------------- */
+  loadAlarmState();
+  renderAlarmUI();
+  renderTimer();
+  updateClock();
+  window.setInterval(updateClock, 250);
+  startIdleSleepWatcher();
+
+  fetchWeatherAndAirQuality();
+  window.setInterval(fetchWeatherAndAirQuality, WEATHER_REFRESH_MS);
+
+  loadPhotosList();
+})();

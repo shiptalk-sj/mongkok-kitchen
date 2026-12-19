@@ -1,0 +1,10 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Local self-signed HTTPS certs
+.certs/

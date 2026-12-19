@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 680" width="900" height="680">
+  <defs>
+    <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#34568B"/>
+      <stop offset="42%" stop-color="#D98276"/>
+      <stop offset="76%" stop-color="#F7BA83"/>
+      <stop offset="100%" stop-color="#FDE3B4"/>
+    </linearGradient>
+    <radialGradient id="sun3" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFBE8"/>
+      <stop offset="60%" stop-color="#FFE09E"/>
+      <stop offset="100%" stop-color="#F7BA83" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="680" fill="url(#sky3)"/>
+  <!-- Sunset Glow -->
+  <circle cx="450" cy="365" r="190" fill="url(#sun3)" opacity="0.85"/>
+  <circle cx="450" cy="365" r="68" fill="#FFF7DF" opacity="0.95"/>
+  <!-- Soft Clouds -->
+  <g fill="#FFE8CE" opacity="0.34">
+    <rect x="110" y="138" width="210" height="22" rx="11"/>
+    <rect x="165" y="122" width="110" height="22" rx="11"/>
+    <rect x="580" y="182" width="225" height="24" rx="12"/>
+    <rect x="635" y="166" width="115" height="22" rx="11"/>
+  </g>
+  <!-- Distant Mountain Layers -->
+  <path d="M0,450 Q160,360 320,420 T680,385 T900,430 L900,680 L0,680 Z" fill="#8C5F73" opacity="0.65"/>
+  <path d="M0,505 Q210,415 410,485 T820,445 L900,468 L900,680 L0,680 Z" fill="#5D4663" opacity="0.82"/>
+  <path d="M0,565 Q260,500 520,560 T900,530 L900,680 L0,680 Z" fill="#2E2942"/>
+  <!-- Subtle River Reflection -->
+  <path d="M355,680 Q445,610 460,562 Q470,610 555,680 Z" fill="#F9C58D" opacity="0.32"/>
+</svg>

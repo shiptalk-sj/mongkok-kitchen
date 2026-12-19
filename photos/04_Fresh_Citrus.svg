@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 680" width="900" height="680">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="55%" stop-color="#FEF4DF"/>
+      <stop offset="100%" stop-color="#FBE7C2"/>
+    </linearGradient>
+    <radialGradient id="orange1" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FFB938"/>
+      <stop offset="70%" stop-color="#FF8C1A"/>
+      <stop offset="100%" stop-color="#E56800"/>
+    </radialGradient>
+    <radialGradient id="lemon1" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FFF078"/>
+      <stop offset="75%" stop-color="#F7C927"/>
+      <stop offset="100%" stop-color="#DAA50F"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="680" fill="url(#bg4)"/>
+  <!-- Linen Tablecloth Accent -->
+  <rect x="65" y="70" width="770" height="540" rx="34" fill="#FFFFFF" opacity="0.58"/>
+  <!-- Ceramic Serving Bowl Shadow -->
+  <ellipse cx="450" cy="490" rx="235" ry="52" fill="#B69870" opacity="0.22"/>
+  <!-- Whole Orange -->
+  <circle cx="330" cy="340" r="102" fill="url(#orange1)"/>
+  <ellipse cx="294" cy="296" rx="24" ry="12" transform="rotate(-28 294 296)" fill="#FFE3A3" opacity="0.45"/>
+  <!-- Leaf on Orange -->
+  <path d="M332,238 C365,182 430,184 446,224 C408,256 362,256 332,238 Z" fill="#46965E"/>
+  <path d="M332,238 C368,225 406,220 442,224" stroke="#2F6E42" stroke-width="3" fill="none"/>
+  <!-- Sliced Citrus Half -->
+  <circle cx="520" cy="396" r="108" fill="#FF9500"/>
+  <circle cx="520" cy="396" r="95" fill="#FFF7E6"/>
+  <circle cx="520" cy="396" r="84" fill="#FFA822"/>
+  <g stroke="#FFF7E6" stroke-width="6">
+    <line x1="520" y1="308" x2="520" y2="484"/>
+    <line x1="432" y1="396" x2="608" y2="396"/>
+    <line x1="458" y1="334" x2="582" y2="458"/>
+    <line x1="582" y1="334" x2="458" y2="458"/>
+  </g>
+  <circle cx="520" cy="396" r="12" fill="#FFF7E6"/>
+  <!-- Fresh Lemon -->
+  <ellipse cx="622" cy="272" rx="74" ry="56" transform="rotate(-18 622 272)" fill="url(#lemon1)"/>
+  <ellipse cx="598" cy="252" rx="18" ry="8" transform="rotate(-25 598 252)" fill="#FFFBE0" opacity="0.55"/>
+  <!-- Small Leaves -->
+  <path d="M235,442 C188,412 162,442 184,484 C222,492 246,472 235,442 Z" fill="#52A36A"/>
+</svg>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
+  <meta name="format-detection" content="telephone=no">
+  <title>Mongkok Kitchen</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="viewport-stage">
+    <div class="dashboard" id="dashboard">
+      <!-- Top Minimal Header -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <span class="brand-dot"></span>
+          <span class="brand-title">Mongkok Kitchen</span>
+          <span class="brand-sep">·</span>
+          <span class="brand-location">서울 서초구</span>
+        </div>
+        <div class="top-bar-right">
+          <span class="sync-status" id="weatherSyncStatus">날씨 불러오는 중...</span>
+          <button type="button" class="voice-btn" id="voiceCmdBtn" aria-label="음성 명령" title="음성으로 타이머·알람 제어">
+            <span class="voice-btn-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </span>
+            <span id="voiceBtnLabel">음성</span>
+          </button>
+          <button type="button" class="sleep-btn" id="sleepModeBtn" aria-label="절전 시계 모드 켜기" title="절전 모드 (15분 무입력 시 자동 전환)">
+            <span class="sleep-btn-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </span>
+            <span>절전</span>
+          </button>
+          <button type="button" class="refresh-btn" id="refreshBtn" aria-label="대시보드 새로고침" title="새로고침">
+            <span class="refresh-btn-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </span>
+            <span>새로고침</span>
+          </button>
+          <button type="button" class="sound-btn" id="soundToggleBtn" aria-label="알람 소리 켜기 및 테스트">
+            <span class="sound-btn-icon" id="soundBtnIcon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </span>
+            <span class="sound-btn-label" id="soundBtnLabel">알람 소리 켜기 / 테스트</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main 2-Column Content (55% : 45%) -->
+      <main class="main-columns">
+        <!-- LEFT COLUMN (55%) -->
+        <section class="col-left">
+          <!-- Left Top: Date & Time Card -->
+          <div class="card clock-card">
+            <div class="clock-date-pane">
+              <div class="date-year" id="dateYear">2026년</div>
+              <div class="date-main-row">
+                <span class="date-month-day" id="dateMonthDay">12월 19일</span>
+              </div>
+              <div class="date-badge-row">
+                <span class="weekday-badge" id="weekdayBadge">토요일</span>
+              </div>
+            </div>
+            <div class="clock-divider" aria-hidden="true"></div>
+            <div class="clock-time-pane">
+              <div class="time-ampm-row">
+                <span class="time-ampm" id="timeAmPm">오후</span>
+              </div>
+              <div class="time-digits-row">
+                <span class="time-hm" id="timeHM">05:35</span>
+                <span class="time-sec" id="timeSec">00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Left Bottom: Animated Weather + Air Quality + 7-Day Forecast Card -->
+          <div class="card weather-card weather-theme-sunny" id="weatherCard">
+            <!-- Pure CSS Weather Animation Layer -->
+            <div class="weather-fx-layer" id="weatherFxLayer" aria-hidden="true">
+              <!-- Sunny FX -->
+              <div class="fx-group fx-sunny">
+                <div class="sun-glow"></div>
+                <div class="sun-rays"></div>
+                <div class="sun-core"></div>
+              </div>
+              <!-- Cloudy FX -->
+              <div class="fx-group fx-cloudy">
+                <div class="cloud cloud-1"></div>
+                <div class="cloud cloud-2"></div>
+                <div class="cloud cloud-3"></div>
+              </div>
+              <!-- Rainy FX -->
+              <div class="fx-group fx-rainy">
+                <span class="raindrop r1"></span>
+                <span class="raindrop r2"></span>
+                <span class="raindrop r3"></span>
+                <span class="raindrop r4"></span>
+                <span class="raindrop r5"></span>
+                <span class="raindrop r6"></span>
+                <span class="raindrop r7"></span>
+                <span class="raindrop r8"></span>
+                <span class="raindrop r9"></span>
+                <span class="raindrop r10"></span>
+                <span class="raindrop r11"></span>
+                <span class="raindrop r12"></span>
+              </div>
+              <!-- Snowy FX -->
+              <div class="fx-group fx-snowy">
+                <span class="snowflake s1"></span>
+                <span class="snowflake s2"></span>
+                <span class="snowflake s3"></span>
+                <span class="snowflake s4"></span>
+                <span class="snowflake s5"></span>
+                <span class="snowflake s6"></span>
+                <span class="snowflake s7"></span>
+                <span class="snowflake s8"></span>
+                <span class="snowflake s9"></span>
+                <span class="snowflake s10"></span>
+                <span class="snowflake s11"></span>
+                <span class="snowflake s12"></span>
+              </div>
+            </div>
+
+            <!-- Weather Foreground Content -->
+            <div class="weather-content">
+              <!-- 1. Current Weather Hero -->
+              <div class="weather-hero">
+                <div class="weather-hero-top">
+                  <div class="weather-loc-group">
+                    <span class="weather-loc-pin" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+                      </svg>
+                    </span>
+                    <span class="weather-loc-name">서울 서초구</span>
+                    <span class="weather-condition-pill" id="weatherConditionText">불러오는 중</span>
+                  </div>
+                  <button type="button" class="fx-preview-btn" id="fxPreviewBtn">효과 미리보기</button>
+                </div>
+
+                <div class="weather-hero-main">
+                  <div class="weather-temp-cluster">
+                    <div class="weather-main-icon" id="weatherMainIcon"></div>
+                    <div class="weather-current-temp" id="weatherCurrentTemp">--°</div>
+                  </div>
+                  <div class="weather-meta-grid">
+                    <div class="weather-meta-item">
+                      <span class="meta-label">체감</span>
+                      <span class="meta-value" id="weatherFeelsLike">--°</span>
+                    </div>
+                    <div class="weather-meta-item">
+                      <span class="meta-label">습도</span>
+                      <span class="meta-value" id="weatherHumidity">--%</span>
+                    </div>
+                    <div class="weather-meta-item">
+                      <span class="meta-label">바람</span>
+                      <span class="meta-value" id="weatherWind">-- m/s</span>
+                    </div>
+                    <div class="weather-meta-item">
+                      <span class="meta-label">최저/최고</span>
+                      <span class="meta-value" id="weatherTodayRange">--° / --°</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Today Time-of-Day Breakdown (오전 / 오후 / 저녁 / 밤) -->
+              <div class="daypart-row" id="daypartRow" aria-label="오늘 시간대별 날씨">
+                <!-- Populated dynamically by JS -->
+              </div>
+
+              <!-- 3. Air Quality Section -->
+              <div class="air-quality-panel">
+                <div class="aq-card aq-card-left">
+                  <div class="aq-header">
+                    <span class="aq-title">미세먼지 <span class="aq-sub">PM10</span></span>
+                    <span class="aq-badge aq-good" id="pm10Badge">--</span>
+                  </div>
+                  <div class="aq-value-row">
+                    <span class="aq-value" id="pm10Value">--</span>
+                    <span class="aq-unit">µg/m³</span>
+                  </div>
+                  <div class="aq-bar-track">
+                    <div class="aq-bar-fill aq-good" id="pm10Bar" style="width: 10%;"></div>
+                  </div>
+                </div>
+
+                <div class="aq-card aq-card-right">
+                  <div class="aq-header">
+                    <span class="aq-title">초미세먼지 <span class="aq-sub">PM2.5</span></span>
+                    <span class="aq-badge aq-good" id="pm25Badge">--</span>
+                  </div>
+                  <div class="aq-value-row">
+                    <span class="aq-value" id="pm25Value">--</span>
+                    <span class="aq-unit">µg/m³</span>
+                  </div>
+                  <div class="aq-bar-track">
+                    <div class="aq-bar-fill aq-good" id="pm25Bar" style="width: 10%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. 7-Day Weekly Forecast -->
+              <div class="forecast-panel">
+                <div class="forecast-header">
+                  <span class="forecast-title">7일 주간 예보</span>
+                  <span class="forecast-legend">최저 · 기온 분포 · 최고</span>
+                </div>
+                <div class="forecast-list" id="forecastList">
+                  <!-- Populated dynamically by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN (45%) -->
+        <section class="col-right">
+          <!-- Right Top: Compact Timer & Alarm Card -->
+          <div class="card timer-alarm-card">
+            <!-- Apple Segmented Control -->
+            <div class="segmented-control" role="tablist">
+              <button type="button" class="seg-btn active" id="tabTimerBtn" role="tab" aria-selected="true">타이머</button>
+              <button type="button" class="seg-btn" id="tabAlarmBtn" role="tab" aria-selected="false">알람</button>
+            </div>
+
+            <!-- Timer Tab Panel -->
+            <div class="tab-panel active" id="timerPanel">
+              <div class="timer-display-box">
+                <div class="timer-readout" id="timerReadout">04:00</div>
+                <div class="timer-progress-track">
+                  <div class="timer-progress-fill" id="timerProgressFill" style="width: 100%;"></div>
+                </div>
+              </div>
+
+              <div class="timer-presets" id="timerPresets">
+                <button type="button" class="preset-btn active" data-seconds="240">진라면 4분</button>
+                <button type="button" class="preset-btn" data-seconds="300">짜파게티 5분</button>
+                <button type="button" class="preset-btn" data-seconds="600">10분</button>
+              </div>
+
+              <div class="timer-controls">
+                <div class="timer-adjust-group">
+                  <button type="button" class="ctrl-btn ctrl-adjust" id="timerMinusBtn">-1분</button>
+                  <button type="button" class="ctrl-btn ctrl-adjust" id="timerPlusBtn">+1분</button>
+                </div>
+                <div class="timer-action-group">
+                  <button type="button" class="ctrl-btn ctrl-primary" id="timerStartPauseBtn">시작</button>
+                  <button type="button" class="ctrl-btn ctrl-secondary" id="timerResetBtn">초기화</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alarm Tab Panel -->
+            <div class="tab-panel" id="alarmPanel">
+              <div class="alarm-header-row">
+                <div class="alarm-title-group">
+                  <div class="alarm-label">매일 알람</div>
+                  <div class="alarm-status-text" id="alarmStatusText">알람 꺼짐</div>
+                </div>
+                <div class="alarm-header-actions">
+                  <button type="button" class="alarm-preview-btn" id="alarmPreviewBtn">
+                    <span class="alarm-preview-icon" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                      </svg>
+                    </span>
+                    <span>미리듣기</span>
+                  </button>
+                  <label class="ios-switch" aria-label="매일 알람 켜기/끄기">
+                    <input type="checkbox" id="alarmToggleInput">
+                    <span class="ios-slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="alarm-picker-box">
+                <button type="button" class="alarm-ampm-btn" id="alarmAmPmBtn">오전</button>
+
+                <div class="alarm-stepper">
+                  <button type="button" class="stepper-btn" id="alarmHourUp" aria-label="시간 증가">+</button>
+                  <div class="stepper-value" id="alarmHourVal">07</div>
+                  <button type="button" class="stepper-btn" id="alarmHourDown" aria-label="시간 감소">-</button>
+                </div>
+
+                <div class="alarm-colon">:</div>
+
+                <div class="alarm-stepper">
+                  <button type="button" class="stepper-btn" id="alarmMinUp" aria-label="분 증가">+</button>
+                  <div class="stepper-value" id="alarmMinVal">30</div>
+                  <button type="button" class="stepper-btn" id="alarmMinDown" aria-label="분 감소">-</button>
+                </div>
+              </div>
+
+              <div class="alarm-quick-row">
+                <button type="button" class="alarm-quick-btn" data-hour="7" data-min="0">아침 07:00</button>
+                <button type="button" class="alarm-quick-btn" data-hour="12" data-min="0">점심 12:00</button>
+                <button type="button" class="alarm-quick-btn" data-hour="18" data-min="30">저녁 18:30</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Bottom: Digital Photo Frame Card -->
+          <div class="card photo-card" id="photoCard">
+            <div class="photo-stage" id="photoStage" title="터치하면 다음 사진으로 넘어갑니다">
+              <img class="photo-layer active" id="photoLayerA" alt="디지털 사진액자">
+              <img class="photo-layer" id="photoLayerB" alt="디지털 사진액자">
+
+              <!-- Placeholder when no photos exist -->
+              <div class="photo-placeholder" id="photoPlaceholder">
+                <div class="placeholder-icon" aria-hidden="true">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                </div>
+                <div class="placeholder-title">photos/ 폴더에 사진을 넣어주세요</div>
+                <div class="placeholder-sub">또는 우측 상단 '+ 사진 추가' 버튼으로 바로 선택할 수 있습니다</div>
+              </div>
+
+              <!-- Subtle top/bottom gradient overlays for legible badges -->
+              <div class="photo-caption-bar">
+                <span class="photo-caption" id="photoCaption"></span>
+              </div>
+
+              <div class="photo-top-actions" id="photoTopActions">
+                <button type="button" class="photo-manage-btn" id="photoManageBtn" title="저장된 사진 관리">관리</button>
+                <div class="photo-add-btn" id="photoAddBtn" role="button" aria-label="사진 추가">
+                  <span>+ 사진 추가</span>
+                  <input type="file" id="photoFileInput" class="photo-file-overlay" accept="image/*,image/jpeg,image/png,image/heic,image/webp" multiple>
+                </div>
+              </div>
+
+              <div class="photo-counter-badge" id="photoCounterBadge">0 / 0</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Voice Command / Dictation Glass Sheet -->
+  <div class="voice-sheet" id="voiceSheet" role="dialog" aria-hidden="true">
+    <div class="voice-sheet-card">
+      <div class="voice-sheet-top">
+        <div class="voice-status-group">
+          <span class="voice-orb" id="voiceOrb" aria-hidden="true"></span>
+          <span class="voice-sheet-title" id="voiceSheetTitle">음성 명령 대기 중</span>
+        </div>
+        <button type="button" class="voice-close-btn" id="voiceCloseBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="voice-transcript is-placeholder" id="voiceTranscript">예: "진라면 타이머", "짜파게티 켜줘", "아침 7시 30분 알람"</div>
+      <form class="voice-fallback-form" id="voiceFallbackForm">
+        <input type="text" class="voice-input" id="voiceTextInput" placeholder="명령 입력 또는 아이패드 키보드 마이크(받아쓰기) 사용" autocomplete="off">
+        <button type="submit" class="voice-submit-btn">실행</button>
+      </form>
+      <div class="voice-chips" id="voiceChips">
+        <button type="button" class="voice-chip" data-cmd="진라면 타이머">진라면 4분</button>
+        <button type="button" class="voice-chip" data-cmd="짜파게티 타이머">짜파게티 5분</button>
+        <button type="button" class="voice-chip" data-cmd="아침 7시 30분 알람 켜줘">아침 7:30 알람</button>
+        <button type="button" class="voice-chip" data-cmd="타이머 일시정지">일시정지</button>
+        <button type="button" class="voice-chip" data-cmd="다음 사진">다음 사진</button>
+      </div>
+      <div class="voice-note" id="voiceNote"></div>
+    </div>
+  </div>
+
+  <!-- Photo Manager Frosted Glass Modal (IndexedDB Saved Photos) -->
+  <div class="photo-mgr-sheet" id="photoMgrSheet" role="dialog" aria-hidden="true">
+    <div class="photo-mgr-card">
+      <div class="photo-mgr-header">
+        <div>
+          <div class="photo-mgr-title">사진액자 관리</div>
+          <div class="photo-mgr-sub" id="photoMgrSub">아이패드에 영구 저장된 사진 목록</div>
+        </div>
+        <button type="button" class="voice-close-btn" id="photoMgrCloseBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="photo-mgr-grid" id="photoMgrGrid"></div>
+      <div class="photo-mgr-footer">
+        <div class="photo-mgr-add-btn" id="photoMgrAddBtn" role="button" aria-label="사진 추가">
+          <span>+ 사진 추가 (자동 압축 저장)</span>
+          <input type="file" id="photoMgrFileInput" class="photo-file-overlay" accept="image/*,image/jpeg,image/png,image/heic,image/webp" multiple>
+        </div>
+        <button type="button" class="photo-mgr-clear-btn" id="photoMgrClearBtn">전체 삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback Banner -->
+  <div class="voice-toast" id="voiceToast" aria-live="polite"></div>
+
+  <!-- Dark Sleep / Night Dimming Overlay (15-min idle & 22:00-07:00 auto / manual) -->
+  <div class="sleep-overlay" id="sleepOverlay" role="button" tabindex="0" aria-label="절전 모드 해제 - 터치하면 대시보드로 돌아갑니다" aria-hidden="true">
+    <div class="sleep-content">
+      <div class="sleep-date" id="sleepDate">2026년 12월 19일 토요일</div>
+      <div class="sleep-time-row">
+        <span class="sleep-ampm" id="sleepAmPm">오후</span>
+        <span class="sleep-hm" id="sleepHM">06:00</span>
+      </div>
+      <div class="sleep-weather" id="sleepWeather">서울 서초구</div>
+      <div class="sleep-timer-pill" id="sleepTimerPill"></div>
+    </div>
+    <div class="sleep-hint" id="sleepHint">화면을 터치하면 대시보드로 돌아갑니다 · 15분 무입력 자동 절전</div>
+  </div>
+
+  <!-- Fullscreen Alarm / Timer Ringing Overlay -->
+  <div class="ring-overlay" id="ringOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="ring-modal">
+      <div class="ring-bell-wrap" aria-hidden="true">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </div>
+      <div class="ring-title" id="ringTitle">타이머 종료!</div>
+      <div class="ring-subtitle" id="ringSubtitle">라면 5분 타이머가 완료되었습니다</div>
+      <button type="button" class="ring-stop-btn" id="ringStopBtn">알람 끄기 (정지)</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
