@@ -350,6 +350,11 @@
       clockFsNyHMEl.textContent = pad2(nyHour12) + ':' + pad2(nyMin);
       clockFsNyDateEl.textContent = nyMonth + '월 ' + nyDay + '일 (' + nyWeekdayKo + ')';
     }
+    if (sleepNyPillEl) {
+      sleepNyPillEl.textContent =
+        '뉴욕 ' + (nyIsPM ? '오후 ' : '오전 ') + pad2(nyHour12) + ':' + pad2(nyMin) +
+        ' · ' + nyMonth + '월 ' + nyDay + '일 (' + nyWeekdayKo + ')';
+    }
   }
 
   function updateClock() {
@@ -396,7 +401,8 @@
     updateNewYorkClock(now);
 
     if (sleepDateEl) {
-      sleepDateEl.textContent = year + '년 ' + month + '월 ' + day + '일 ' + WEEKDAYS_FULL[dayIdx];
+      sleepDateEl.textContent = year + '년 ' + month + '월 ' + day + '일';
+      if (sleepWeekdayEl) sleepWeekdayEl.textContent = WEEKDAYS_FULL[dayIdx];
       sleepAmPmEl.textContent = isPM ? '오후' : '오전';
       sleepHMEl.textContent = pad2(hours12) + ':' + pad2(minutes);
     }
@@ -663,6 +669,7 @@
     ];
 
     var html = '';
+    var sleepDpHtml = '';
     var sIdx, hIdx;
     for (sIdx = 0; sIdx < slots.length; sIdx++) {
       var slot = slots[sIdx];
@@ -715,9 +722,19 @@
         '<span class="daypart-cond">' + shortCond + '</span>' +
         '</div>' +
         '</div>';
+
+      sleepDpHtml +=
+        '<div class="sleep-dp-item' + (slot.isNow ? ' is-now' : '') + '">' +
+        '<div class="sleep-dp-label">' + slot.label + '</div>' +
+        '<div class="sleep-dp-icon">' + getWeatherIconSvg(wInfo.icon, 24, slot.isNightSlot) + '</div>' +
+        '<div class="sleep-dp-temp">' + dispTemp + '°</div>' +
+        '</div>';
     }
 
     daypartRow.innerHTML = html;
+    if (sleepDaypartsEl) {
+      sleepDaypartsEl.innerHTML = sleepDpHtml;
+    }
   }
 
   function renderForecast(daily) {
@@ -814,8 +831,14 @@
           weatherMainIcon.innerHTML = getWeatherIconSvg(wInfo.icon, 46, liveIsNight);
           var roundedTemp = Math.round(cur.temperature_2m);
           weatherCurrentTemp.textContent = roundedTemp + '°';
+          if (sleepWeatherIconEl) {
+            sleepWeatherIconEl.innerHTML = getWeatherIconSvg(wInfo.icon, 50, liveIsNight);
+          }
+          if (sleepWeatherTempEl) {
+            sleepWeatherTempEl.textContent = roundedTemp + '°';
+          }
           if (sleepWeatherEl) {
-            sleepWeatherEl.textContent = '서울 서초구 · ' + roundedTemp + '° ' + wInfo.label;
+            sleepWeatherEl.textContent = '서울 서초구 · ' + (liveIsNight ? '밤 ' : '') + wInfo.label;
           }
           weatherFeelsLike.textContent = Math.round(cur.apparent_temperature) + '°';
           weatherHumidity.textContent = Math.round(cur.relative_humidity_2m) + '%';
@@ -832,6 +855,9 @@
           var todayMin = Math.round(fData.daily.temperature_2m_min[0]);
           var todayMax = Math.round(fData.daily.temperature_2m_max[0]);
           weatherTodayRange.textContent = todayMin + '° / ' + todayMax + '°';
+          if (sleepRangeEl) {
+            sleepRangeEl.textContent = todayMin + '° / ' + todayMax + '°';
+          }
           renderForecast(fData.daily);
         }
 
@@ -852,6 +878,9 @@
           pm25Badge.className = 'aq-badge ' + g25.cls;
           pm25Bar.className = 'aq-bar-fill ' + g25.cls;
           pm25Bar.style.width = g25.pct + '%';
+
+          if (sleepPm10El) sleepPm10El.textContent = pm10 + ' (' + g10.label + ')';
+          if (sleepPm25El) sleepPm25El.textContent = pm25 + ' (' + g25.label + ')';
         }
 
         var updatedAt = new Date();
@@ -1996,9 +2025,17 @@
   var sleepModeBtn = $('sleepModeBtn');
   var sleepOverlay = $('sleepOverlay');
   var sleepDateEl = $('sleepDate');
+  var sleepWeekdayEl = $('sleepWeekday');
   var sleepAmPmEl = $('sleepAmPm');
   var sleepHMEl = $('sleepHM');
+  var sleepNyPillEl = $('sleepNyPill');
+  var sleepWeatherIconEl = $('sleepWeatherIcon');
+  var sleepWeatherTempEl = $('sleepWeatherTemp');
   var sleepWeatherEl = $('sleepWeather');
+  var sleepDaypartsEl = $('sleepDayparts');
+  var sleepPm10El = $('sleepPm10');
+  var sleepPm25El = $('sleepPm25');
+  var sleepRangeEl = $('sleepRange');
   var sleepTimerPill = $('sleepTimerPill');
   var sleepHintEl = $('sleepHint');
 

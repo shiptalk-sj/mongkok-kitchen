@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-20">
+  <link rel="stylesheet" href="styles.css?v=20261219-21">
 </head>
 <body>
   <div class="viewport-stage">
@@ -554,16 +554,53 @@
   <!-- Toast Feedback Banner -->
   <div class="voice-toast" id="voiceToast" aria-live="polite"></div>
 
-  <!-- Dark Sleep / Night Dimming Overlay (15-min idle & 22:00-07:00 auto / manual) -->
+  <!-- Dark Sleep / Night Standby Overlay (Full Date + Giant Clock + NY + Weather Summary) -->
   <div class="sleep-overlay" id="sleepOverlay" role="button" tabindex="0" aria-label="절전 모드 해제 - 터치하면 대시보드로 돌아갑니다" aria-hidden="true">
     <div class="sleep-content">
-      <div class="sleep-date" id="sleepDate">2026년 12월 19일 토요일</div>
+      <div class="sleep-date-row">
+        <span class="sleep-date" id="sleepDate">2026년 12월 19일</span>
+        <span class="sleep-weekday" id="sleepWeekday">토요일</span>
+      </div>
+
       <div class="sleep-time-row">
         <span class="sleep-ampm" id="sleepAmPm">오후</span>
-        <span class="sleep-hm" id="sleepHM">06:00</span>
+        <span class="sleep-hm" id="sleepHM">11:45</span>
       </div>
-      <div class="sleep-weather" id="sleepWeather">서울 서초구</div>
-      <div class="sleep-timer-pill" id="sleepTimerPill"></div>
+
+      <div class="sleep-sub-row">
+        <span class="sleep-ny-pill" id="sleepNyPill">뉴욕 오전 09:45 · 12월 19일 (토)</span>
+        <span class="sleep-timer-pill" id="sleepTimerPill"></span>
+      </div>
+
+      <!-- Full Weather Summary Card inside Sleep Mode -->
+      <div class="sleep-weather-card">
+        <div class="sleep-weather-hero">
+          <div class="sleep-weather-icon" id="sleepWeatherIcon"></div>
+          <div class="sleep-weather-temp-group">
+            <div class="sleep-weather-temp" id="sleepWeatherTemp">--°</div>
+            <div class="sleep-weather-cond" id="sleepWeather">서울 서초구</div>
+          </div>
+        </div>
+        <div class="sleep-weather-divider" aria-hidden="true"></div>
+        <div class="sleep-dayparts" id="sleepDayparts">
+          <!-- Populated dynamically by JS -->
+        </div>
+        <div class="sleep-weather-divider" aria-hidden="true"></div>
+        <div class="sleep-aq-group">
+          <div class="sleep-aq-row">
+            <span class="sleep-aq-label">미세먼지</span>
+            <span class="sleep-aq-val" id="sleepPm10">--</span>
+          </div>
+          <div class="sleep-aq-row">
+            <span class="sleep-aq-label">초미세</span>
+            <span class="sleep-aq-val" id="sleepPm25">--</span>
+          </div>
+          <div class="sleep-aq-row">
+            <span class="sleep-aq-label">최저/최고</span>
+            <span class="sleep-aq-val" id="sleepRange">--° / --°</span>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="sleep-hint" id="sleepHint">화면을 터치하면 대시보드로 돌아갑니다 · 15분 무입력 자동 절전</div>
   </div>
@@ -583,6 +620,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-20"></script>
+  <script src="app.js?v=20261219-21"></script>
 </body>
 </html>

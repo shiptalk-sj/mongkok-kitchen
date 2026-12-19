@@ -2290,8 +2290,9 @@ button:active {
   bottom: 0;
   left: 0;
   z-index: 9000;
-  background-color: #000000;
-  color: rgba(255, 255, 255, 0.42);
+  background: -webkit-linear-gradient(155deg, #000000 0%, #050811 60%, #070B16 100%);
+  background: linear-gradient(155deg, #000000 0%, #050811 60%, #070B16 100%);
+  color: rgba(255, 255, 255, 0.45);
   display: none;
   -webkit-flex-direction: column;
   flex-direction: column;
@@ -2300,7 +2301,7 @@ button:active {
   -webkit-justify-content: center;
   justify-content: center;
   cursor: pointer;
-  padding: 24px;
+  padding: 28px 36px 52px 36px;
 }
 
 .sleep-overlay.visible {
@@ -2309,15 +2310,42 @@ button:active {
 }
 
 .sleep-content {
+  width: 100%;
+  max-width: 920px;
   text-align: center;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.sleep-date-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  margin-bottom: 14px;
 }
 
 .sleep-date {
-  font-size: 20px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.34);
-  letter-spacing: -0.3px;
-  margin-bottom: 14px;
+  font-size: 30px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.56);
+  letter-spacing: -0.6px;
+  margin-right: 12px;
+}
+
+.sleep-weekday {
+  padding: 5px 15px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(140, 200, 255, 0.78);
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .sleep-time-row {
@@ -2334,35 +2362,50 @@ button:active {
 }
 
 .sleep-ampm {
-  font-size: 26px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.28);
-  margin-right: 12px;
+  font-size: 32px;
+  font-weight: 700;
+  color: rgba(100, 210, 255, 0.52);
+  margin-right: 14px;
 }
 
 .sleep-hm {
-  font-size: 118px;
+  font-size: 148px;
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -4px;
-  color: rgba(255, 255, 255, 0.48);
+  line-height: 0.96;
+  letter-spacing: -5px;
+  color: rgba(255, 255, 255, 0.68);
 }
 
-.sleep-weather {
-  font-size: 18px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.28);
-  margin-bottom: 16px;
+.sleep-sub-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  margin-bottom: 34px;
+}
+
+.sleep-ny-pill {
+  padding: 7px 18px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.44);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .sleep-timer-pill {
   display: none;
-  padding: 8px 18px;
+  padding: 7px 18px;
+  margin-left: 12px;
   border-radius: 999px;
   background-color: rgba(255, 149, 0, 0.16);
-  border: 1px solid rgba(255, 149, 0, 0.35);
-  color: rgba(255, 169, 48, 0.85);
-  font-size: 18px;
+  border: 1px solid rgba(255, 149, 0, 0.38);
+  color: rgba(255, 179, 64, 0.88);
+  font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -2371,15 +2414,163 @@ button:active {
   display: inline-block;
 }
 
+.sleep-weather-card {
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 20px 26px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.sleep-weather-hero {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  min-width: 215px;
+}
+
+.sleep-weather-icon {
+  width: 54px;
+  height: 54px;
+  margin-right: 14px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  opacity: 0.85;
+}
+
+.sleep-weather-temp {
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -2px;
+  color: rgba(255, 255, 255, 0.74);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 5px;
+}
+
+.sleep-weather-cond {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.42);
+  white-space: nowrap;
+}
+
+.sleep-weather-divider {
+  width: 1px;
+  height: 76px;
+  background-color: rgba(255, 255, 255, 0.1);
+  margin: 0 22px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.sleep-dayparts {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.sleep-dp-item {
+  -webkit-flex: 1;
+  flex: 1;
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 14px;
+  margin-right: 6px;
+}
+
+.sleep-dp-item:last-child {
+  margin-right: 0;
+}
+
+.sleep-dp-item.is-now {
+  background-color: rgba(100, 210, 255, 0.1);
+}
+
+.sleep-dp-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.42);
+  margin-bottom: 5px;
+}
+
+.sleep-dp-item.is-now .sleep-dp-label {
+  color: rgba(100, 210, 255, 0.85);
+}
+
+.sleep-dp-icon {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  margin-bottom: 5px;
+  opacity: 0.8;
+}
+
+.sleep-dp-temp {
+  font-size: 19px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+
+.sleep-aq-group {
+  width: 175px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.sleep-aq-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.sleep-aq-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.sleep-aq-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.66);
+  font-variant-numeric: tabular-nums;
+}
+
 .sleep-hint {
   position: absolute;
-  bottom: 28px;
+  bottom: 22px;
   left: 24px;
   right: 24px;
   text-align: center;
   font-size: 13px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.24);
 }
 
 /* ==========================================================
