@@ -2188,7 +2188,14 @@
       scheduleCsvWrap.className = 'schedule-csv-wrap';
       scheduleCsvWrap.innerHTML = '';
       scheduleIframe.className = 'schedule-iframe visible';
-      scheduleIframe.src = forceBust ? appendCacheBuster(url) : url;
+      if (forceBust) {
+        scheduleIframe.src = 'about:blank';
+        window.setTimeout(function () {
+          scheduleIframe.src = url;
+        }, 40);
+      } else {
+        scheduleIframe.src = url;
+      }
     }
   }
 
