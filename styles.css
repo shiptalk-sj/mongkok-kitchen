@@ -308,13 +308,13 @@ button:active {
 }
 
 /* ==========================================================
-   1) Left Top: Date & Time Card
+   1) Left Top: Date & Time Card (Seoul + New York)
    ========================================================== */
 .clock-card {
   height: 148px;
   min-height: 148px;
   margin-bottom: 14px;
-  padding: 18px 24px;
+  padding: 16px 18px;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: row;
@@ -324,7 +324,9 @@ button:active {
 }
 
 .clock-date-pane {
-  width: 40%;
+  width: 128px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
@@ -334,7 +336,7 @@ button:active {
 }
 
 .date-year {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: #8E8E93;
   letter-spacing: -0.2px;
@@ -342,10 +344,10 @@ button:active {
 }
 
 .date-month-day {
-  font-size: 31px;
+  font-size: 25px;
   font-weight: 700;
   color: #1D1D1F;
-  letter-spacing: -1px;
+  letter-spacing: -0.8px;
   line-height: 1.15;
   white-space: nowrap;
 }
@@ -356,9 +358,9 @@ button:active {
 
 .weekday-badge {
   display: inline-block;
-  padding: 4px 12px;
+  padding: 4px 11px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   background-color: #EEF5FF;
   color: #007AFF;
@@ -383,7 +385,7 @@ button:active {
   width: 1px;
   height: 92px;
   background-color: #E5E5EA;
-  margin: 0 22px;
+  margin: 0 14px;
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
 }
@@ -391,25 +393,37 @@ button:active {
 .clock-time-pane {
   -webkit-flex: 1;
   flex: 1;
+  min-width: 0;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
   flex-direction: column;
   -webkit-justify-content: center;
   justify-content: center;
-  -webkit-align-items: flex-end;
-  align-items: flex-end;
+  -webkit-align-items: flex-start;
+  align-items: flex-start;
 }
 
 .time-ampm-row {
-  margin-bottom: 2px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 3px;
+}
+
+.time-city-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8E8E93;
+  margin-right: 6px;
 }
 
 .time-ampm {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #007AFF;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
 }
 
 .time-digits-row {
@@ -423,20 +437,79 @@ button:active {
 }
 
 .time-hm {
-  font-size: 64px;
+  font-size: 52px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -2.5px;
+  letter-spacing: -2px;
   color: #1D1D1F;
 }
 
 .time-sec {
-  font-size: 26px;
+  font-size: 21px;
   font-weight: 600;
   color: #8E8E93;
-  margin-left: 6px;
-  width: 34px;
+  margin-left: 5px;
+  width: 28px;
   text-align: left;
+}
+
+/* New York World Clock Sub-Card */
+.ny-clock-box {
+  width: 126px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  margin-left: 12px;
+  padding: 12px 13px;
+  border-radius: 18px;
+  background-color: #F4F6FB;
+  border: 1px solid rgba(0, 122, 255, 0.12);
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+
+.ny-top-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.ny-city {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5856D6;
+}
+
+.ny-ampm {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6E6E73;
+}
+
+.ny-hm {
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  color: #1D1D1F;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+  margin-bottom: 5px;
+}
+
+.ny-date {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #8E8E93;
+  white-space: nowrap;
 }
 
 /* ==========================================================

@@ -200,6 +200,84 @@
   var timeAmPmEl = $('timeAmPm');
   var timeHMEl = $('timeHM');
   var timeSecEl = $('timeSec');
+  var nyAmPmEl = $('nyAmPm');
+  var nyHMEl = $('nyHM');
+  var nyDateEl = $('nyDate');
+
+  var EN_WEEKDAY_KO = {
+    Sun: '일',
+    Mon: '월',
+    Tue: '화',
+    Wed: '수',
+    Thu: '목',
+    Fri: '금',
+    Sat: '토'
+  };
+
+  var nyFormatter = null;
+  try {
+    if (window.Intl && Intl.DateTimeFormat) {
+      nyFormatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        month: 'numeric',
+        day: 'numeric',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+    }
+  } catch (e) {
+    nyFormatter = null;
+  }
+
+  function updateNewYorkClock(now) {
+    if (!nyHMEl) return;
+    var nyMonth = 0;
+    var nyDay = 0;
+    var nyWeekdayKo = '';
+    var nyHour24 = 0;
+    var nyMin = 0;
+    var parsedOk = false;
+
+    if (nyFormatter && nyFormatter.formatToParts) {
+      try {
+        var parts = nyFormatter.formatToParts(now);
+        var i;
+        for (i = 0; i < parts.length; i++) {
+          var p = parts[i];
+          if (p.type === 'month') nyMonth = parseInt(p.value, 10);
+          else if (p.type === 'day') nyDay = parseInt(p.value, 10);
+          else if (p.type === 'weekday') nyWeekdayKo = EN_WEEKDAY_KO[p.value] || p.value;
+          else if (p.type === 'hour') nyHour24 = parseInt(p.value, 10);
+          else if (p.type === 'minute') nyMin = parseInt(p.value, 10);
+        }
+        if (nyHour24 === 24) nyHour24 = 0;
+        parsedOk = !isNaN(nyHour24) && !isNaN(nyMin) && nyMonth > 0;
+      } catch (e) {
+        parsedOk = false;
+      }
+    }
+
+    if (!parsedOk) {
+      // Fallback: UTC-5 (EST)
+      var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      var nyFallback = new Date(utcMs - 5 * 3600000);
+      nyMonth = nyFallback.getMonth() + 1;
+      nyDay = nyFallback.getDate();
+      nyWeekdayKo = WEEKDAYS_SHORT[nyFallback.getDay()];
+      nyHour24 = nyFallback.getHours();
+      nyMin = nyFallback.getMinutes();
+    }
+
+    var nyIsPM = nyHour24 >= 12;
+    var nyHour12 = nyHour24 % 12;
+    if (nyHour12 === 0) nyHour12 = 12;
+
+    if (nyAmPmEl) nyAmPmEl.textContent = nyIsPM ? '오후' : '오전';
+    nyHMEl.textContent = pad2(nyHour12) + ':' + pad2(nyMin);
+    if (nyDateEl) nyDateEl.textContent = nyMonth + '월 ' + nyDay + '일 (' + nyWeekdayKo + ')';
+  }
 
   function updateClock() {
     var now = new Date();
@@ -232,6 +310,8 @@
     timeAmPmEl.textContent = isPM ? '오후' : '오전';
     timeHMEl.textContent = pad2(hours12) + ':' + pad2(minutes);
     timeSecEl.textContent = pad2(seconds);
+
+    updateNewYorkClock(now);
 
     if (sleepDateEl) {
       sleepDateEl.textContent = year + '년 ' + month + '월 ' + day + '일 ' + WEEKDAYS_FULL[dayIdx];
