@@ -459,7 +459,7 @@ button:active {
   height: 148px;
   min-height: 148px;
   margin-bottom: 14px;
-  padding: 16px 18px;
+  padding: 14px 16px;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: row;
@@ -469,7 +469,7 @@ button:active {
 }
 
 .clock-date-pane {
-  width: 128px;
+  width: 114px;
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
   display: -webkit-flex;
@@ -529,9 +529,9 @@ button:active {
 
 .clock-divider {
   width: 1px;
-  height: 92px;
+  height: 94px;
   background-color: #E5E5EA;
-  margin: 0 14px;
+  margin: 0 12px;
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
 }
@@ -583,29 +583,30 @@ button:active {
 }
 
 .time-hm {
-  font-size: 52px;
+  font-size: 62px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -2px;
+  letter-spacing: -2.5px;
   color: #1D1D1F;
+  white-space: nowrap;
 }
 
 .time-sec {
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 600;
   color: #8E8E93;
   margin-left: 5px;
-  width: 28px;
+  width: 32px;
   text-align: left;
 }
 
 /* New York World Clock Sub-Card */
 .ny-clock-box {
-  width: 126px;
+  width: 118px;
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
-  margin-left: 12px;
-  padding: 12px 13px;
+  margin-left: 10px;
+  padding: 11px 11px;
   border-radius: 18px;
   background-color: #F4F6FB;
   border: 1px solid rgba(0, 122, 255, 0.12);
