@@ -1687,10 +1687,10 @@ button:active {
    3) Right Top: Compact Timer & Alarm Card
    ========================================================== */
 .timer-alarm-card {
-  height: 318px;
-  min-height: 318px;
-  margin-bottom: 14px;
-  padding: 16px 18px 18px 18px;
+  height: 266px;
+  min-height: 266px;
+  margin-bottom: 12px;
+  padding: 12px 16px 12px 16px;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
@@ -1719,11 +1719,11 @@ button:active {
   display: -webkit-flex;
   display: flex;
   background-color: #F2F2F7;
-  border-radius: 12px;
+  border-radius: 11px;
   padding: 3px;
-  height: 34px;
-  min-height: 34px;
-  margin-bottom: 10px;
+  height: 32px;
+  min-height: 32px;
+  margin-bottom: 8px;
 }
 
 .seg-btn {
@@ -1764,9 +1764,9 @@ button:active {
   display: flex;
   -webkit-align-items: center;
   align-items: center;
-  height: 28px;
-  min-height: 28px;
-  margin-bottom: 4px;
+  height: 26px;
+  min-height: 26px;
+  margin-bottom: 2px;
 }
 
 .timer-slot-chip {
@@ -1841,19 +1841,19 @@ button:active {
 /* Timer UI */
 .timer-display-box {
   text-align: center;
-  padding: 0 0 4px 0;
+  padding: 0 0 2px 0;
 }
 
 .timer-readout {
-  font-size: 54px;
+  font-size: 48px;
   font-weight: 700;
-  line-height: 1.02;
+  line-height: 1.0;
   letter-spacing: -2px;
   color: #1D1D1F;
   font-variant-numeric: tabular-nums;
   -webkit-font-feature-settings: "tnum";
   font-feature-settings: "tnum";
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .timer-readout.is-running {
@@ -1862,7 +1862,7 @@ button:active {
 
 .timer-progress-track {
   width: 100%;
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
   background-color: #F2F2F7;
   overflow: hidden;
@@ -1879,15 +1879,15 @@ button:active {
 .timer-presets {
   display: -webkit-flex;
   display: flex;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .preset-btn {
   -webkit-flex: 1;
   flex: 1;
-  height: 40px;
+  height: 34px;
   padding: 0 4px;
-  border-radius: 12px;
+  border-radius: 10px;
   background-color: #F2F2F7;
   color: #3A3A3C;
   font-size: 12.5px;
@@ -1932,9 +1932,9 @@ button:active {
 }
 
 .ctrl-btn {
-  height: 46px;
-  border-radius: 14px;
-  font-size: 14.5px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 14px;
   font-weight: 700;
   display: -webkit-flex;
   display: flex;
@@ -2098,21 +2098,21 @@ button:active {
   -webkit-justify-content: center;
   justify-content: center;
   background-color: #F7F7FA;
-  border-radius: 18px;
-  padding: 12px 16px;
+  border-radius: 16px;
+  padding: 8px 14px;
 }
 
 .alarm-ampm-btn {
-  width: 68px;
-  height: 50px;
-  border-radius: 14px;
+  width: 64px;
+  height: 44px;
+  border-radius: 12px;
   background-color: #FFFFFF;
   color: #007AFF;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
   border: 1px solid rgba(0, 122, 255, 0.22);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-  margin-right: 18px;
+  margin-right: 16px;
 }
 
 .alarm-stepper {
@@ -2122,36 +2122,36 @@ button:active {
   flex-direction: column;
   -webkit-align-items: center;
   align-items: center;
-  width: 72px;
+  width: 68px;
 }
 
 .stepper-btn {
-  width: 58px;
-  height: 28px;
-  border-radius: 10px;
+  width: 56px;
+  height: 24px;
+  border-radius: 8px;
   background-color: #FFFFFF;
   color: #007AFF;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 26px;
+  line-height: 22px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
 .stepper-value {
-  font-size: 38px;
+  font-size: 32px;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.1;
   color: #1D1D1F;
-  margin: 4px 0;
+  margin: 2px 0;
   font-variant-numeric: tabular-nums;
 }
 
 .alarm-colon {
-  font-size: 34px;
+  font-size: 30px;
   font-weight: 700;
   color: #8E8E93;
   margin: 0 8px;
-  padding-bottom: 4px;
+  padding-bottom: 2px;
 }
 
 .alarm-quick-row {
@@ -2162,8 +2162,8 @@ button:active {
 .alarm-quick-btn {
   -webkit-flex: 1;
   flex: 1;
-  height: 36px;
-  border-radius: 11px;
+  height: 32px;
+  border-radius: 10px;
   background-color: #F2F2F7;
   color: #3A3A3C;
   font-size: 12.5px;
