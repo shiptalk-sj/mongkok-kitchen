@@ -145,6 +145,53 @@
     playRadarPulse(0.11, 0.14, 2093.0, 0.34);
   }
 
+  function playTimerBeepPulse(startOffset, duration, freq, peakGain) {
+    var ctx = ensureAudioContext();
+    if (!ctx) return;
+    var now = ctx.currentTime + startOffset;
+    var f = freq || 2637.0; // Bright E7 digital kitchen timer beep
+    var vol = peakGain || 0.48;
+
+    var env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(vol, now + 0.006);
+    env.gain.setValueAtTime(vol * 0.92, now + Math.max(0.015, duration - 0.015));
+    env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    var osc1 = ctx.createOscillator();
+    osc1.type = 'square';
+    osc1.frequency.setValueAtTime(f, now);
+
+    var osc2 = ctx.createOscillator();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(f * 0.5, now);
+    var subGain = ctx.createGain();
+    subGain.gain.setValueAtTime(0.55, now);
+
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(4200, now);
+
+    osc1.connect(lp);
+    osc2.connect(subGain);
+    subGain.connect(lp);
+    lp.connect(env);
+    env.connect(ctx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration + 0.02);
+    osc2.stop(now + duration + 0.02);
+  }
+
+  function playTimerPattern() {
+    // Crisp 4-beep kitchen digital timer ("삐-삐-삐-삐!")
+    playTimerBeepPulse(0.00, 0.085, 2637.0, 0.46);
+    playTimerBeepPulse(0.115, 0.085, 2637.0, 0.46);
+    playTimerBeepPulse(0.23, 0.085, 2637.0, 0.46);
+    playTimerBeepPulse(0.345, 0.125, 2637.0, 0.52);
+  }
+
   function playAlarmPattern() {
     // Classic iPhone/iPad "Radar" (레이더) urgent repeating alarm cadence
     playRadarPulse(0.00, 0.095, 2093.0, 0.56);
@@ -155,12 +202,19 @@
     playRadarPulse(0.705, 0.15, 2093.0, 0.62);
   }
 
-  function startAlarmSoundLoop() {
+  function startAlarmSoundLoop(soundKind) {
     stopAlarmSoundLoop();
-    playAlarmPattern();
-    alarmSoundInterval = window.setInterval(function () {
+    if (soundKind === 'timer') {
+      playTimerPattern();
+      alarmSoundInterval = window.setInterval(function () {
+        playTimerPattern();
+      }, 920);
+    } else {
       playAlarmPattern();
-    }, 1080);
+      alarmSoundInterval = window.setInterval(function () {
+        playAlarmPattern();
+      }, 1080);
+    }
   }
 
   function stopAlarmSoundLoop() {
@@ -777,14 +831,14 @@
   var ringStopBtn = $('ringStopBtn');
   var isRinging = false;
 
-  function triggerAlarmOverlay(title, subtitle) {
+  function triggerAlarmOverlay(title, subtitle, soundKind) {
     exitSleepMode();
     isRinging = true;
     ringTitle.textContent = title;
     ringSubtitle.textContent = subtitle;
     ringOverlay.className = 'ring-overlay visible';
     ringOverlay.setAttribute('aria-hidden', 'false');
-    startAlarmSoundLoop();
+    startAlarmSoundLoop(soundKind || 'alarm');
   }
 
   function dismissAlarmOverlay() {
@@ -922,7 +976,7 @@
         timerRemainingSeconds = 0;
         stopTimerInterval();
         renderTimer();
-        triggerAlarmOverlay('타이머 종료!', timerSelectedLabel + ' 타이머가 완료되었습니다.');
+        triggerAlarmOverlay('타이머 종료!', timerSelectedLabel + ' 타이머가 완료되었습니다.', 'timer');
       } else if (leftSec !== timerRemainingSeconds) {
         timerRemainingSeconds = leftSec;
         renderTimer();
@@ -1096,7 +1150,8 @@
         saveAlarmState();
         triggerAlarmOverlay(
           '매일 알람',
-          formatAlarmKorean(alarmState.hour24, alarmState.minute) + ' 알람 시간입니다.'
+          formatAlarmKorean(alarmState.hour24, alarmState.minute) + ' 알람 시간입니다.',
+          'alarm'
         );
       }
     }
@@ -1116,7 +1171,8 @@
     setSoundButtonEnabled();
     triggerAlarmOverlay(
       '알람 미리듣기',
-      '실제 타이머·알람이 종료되면 이 알람음이 반복 재생됩니다.'
+      '매일 알람(아이폰 레이더음)이 울릴 때 이 소리가 반복됩니다.',
+      'alarm'
     );
   });
 
