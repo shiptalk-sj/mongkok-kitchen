@@ -2125,7 +2125,9 @@
       gdriveFileM = trimmed.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([a-zA-Z0-9_-]+)/i);
     }
     if (gdriveFileM && gdriveFileM[1]) {
-      return 'https://drive.google.com/file/d/' + gdriveFileM[1] + '/preview';
+      var rkMatch = trimmed.match(/[?&]resourcekey=([^&#]+)/i);
+      var rkQuery = rkMatch && rkMatch[1] ? '?resourcekey=' + rkMatch[1] : '';
+      return 'https://drive.google.com/file/d/' + gdriveFileM[1] + '/preview' + rkQuery;
     }
     // Encode raw single quotes so iframe src stays valid
     trimmed = trimmed.replace(/'/g, '%27');
