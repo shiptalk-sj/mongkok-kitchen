@@ -2240,6 +2240,7 @@ button:active {
   -webkit-flex: 1;
   flex: 1;
   min-height: 0;
+  position: relative;
   background-color: #FFFFFF;
 }
 
@@ -2343,25 +2344,28 @@ button:active {
   position: absolute;
   top: 12px;
   right: 12px;
-  z-index: 3;
+  z-index: 10;
   display: -webkit-flex;
   display: flex;
   -webkit-align-items: center;
   align-items: center;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
 }
 
 .photo-manage-btn {
-  height: 30px;
-  padding: 0 11px;
-  margin-right: 6px;
-  border-radius: 15px;
-  background-color: rgba(28, 28, 30, 0.45);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
+  height: 36px;
+  min-width: 56px;
+  padding: 0 14px;
+  margin-right: 8px;
+  border-radius: 18px;
+  background-color: rgba(20, 22, 28, 0.64);
   color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  touch-action: manipulation;
+  cursor: pointer;
 }
 
 .photo-add-btn {
@@ -2373,16 +2377,15 @@ button:active {
   align-items: center;
   -webkit-justify-content: center;
   justify-content: center;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 15px;
-  background-color: rgba(28, 28, 30, 0.48);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background-color: rgba(20, 22, 28, 0.66);
   color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  touch-action: manipulation;
   cursor: pointer;
 }
 

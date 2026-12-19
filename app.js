@@ -1894,7 +1894,10 @@
     }
     showPhotoAt(0, !!immediate);
     resetSlideshowTimer();
-    renderPhotoManager();
+    photoMgrDirty = true;
+    if (photoMgrSheet && photoMgrSheet.className.indexOf('visible') !== -1) {
+      renderPhotoManager(true);
+    }
   }
 
   function showPhotoAt(index, immediate) {
@@ -1989,8 +1992,12 @@
   }
 
   /* --- Photo Manager Sheet UI --- */
-  function renderPhotoManager() {
+  var photoMgrDirty = true;
+
+  function renderPhotoManager(forceRender) {
     if (!photoMgrGrid) return;
+    if (!forceRender && !photoMgrDirty) return;
+    photoMgrDirty = false;
     if (savedPhotoItems.length === 0) {
       photoMgrSub.textContent = '현재 기본 샘플 사진 사용 중 · 사진을 추가하면 기기에 영구 저장됩니다';
       photoMgrClearBtn.disabled = true;
@@ -2020,9 +2027,11 @@
   }
 
   function openPhotoManager() {
-    renderPhotoManager();
     photoMgrSheet.className = 'photo-mgr-sheet visible';
     photoMgrSheet.setAttribute('aria-hidden', 'false');
+    if (photoMgrDirty) {
+      renderPhotoManager(true);
+    }
   }
 
   function closePhotoManager() {
