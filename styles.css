@@ -46,8 +46,13 @@ button:active {
   transform: scale(0.97);
 }
 
-/* Centered Stage for 1024x768 (scales down safely on smaller height, centered on larger) */
+/* Centered Stage for 1024x768 (fixed full-bleed eliminates 20px bottom gap on iPadOS black-translucent PWA) */
 .viewport-stage {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   display: -webkit-flex;
@@ -3331,8 +3336,10 @@ button:active {
    Whole-Dashboard Automatic Night Mode (Apple iPadOS Dark Mode)
    Synced with Open-Meteo is_day=0 & Weather Preview
    ========================================================== */
+html.is-night-mode,
 body.is-night-mode,
 body.is-night-mode .viewport-stage {
+  background-color: #0D1320;
   background: -webkit-linear-gradient(135deg, #0A0E17 0%, #101522 52%, #0D1320 100%);
   background: linear-gradient(135deg, #0A0E17 0%, #101522 52%, #0D1320 100%);
   color: #F5F5F7;

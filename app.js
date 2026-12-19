@@ -420,13 +420,20 @@
     var nightCls = isNightFlag ? ' is-night' : '';
     var sleepSuffix = isSleepMode ? ' is-sleeping' : '';
     weatherCard.className = 'card weather-card weather-theme-' + themeKey + nightCls + sleepSuffix;
+    var rootEl = document.documentElement;
     if (document.body) {
       if (isNightFlag) {
         if (document.body.className.indexOf('is-night-mode') === -1) {
           document.body.className = (document.body.className ? document.body.className + ' ' : '') + 'is-night-mode';
         }
+        if (rootEl && rootEl.className.indexOf('is-night-mode') === -1) {
+          rootEl.className = (rootEl.className ? rootEl.className + ' ' : '') + 'is-night-mode';
+        }
       } else {
         document.body.className = document.body.className.replace(/\s*is-night-mode/g, '').trim();
+        if (rootEl) {
+          rootEl.className = rootEl.className.replace(/\s*is-night-mode/g, '').trim();
+        }
       }
     }
   }
