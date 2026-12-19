@@ -1066,6 +1066,15 @@
   var photoMgrAddBtn = $('photoMgrAddBtn');
   var photoMgrClearBtn = $('photoMgrClearBtn');
 
+  var photoLightbox = $('photoLightbox');
+  var lightboxImg = $('lightboxImg');
+  var lightboxCaption = $('lightboxCaption');
+  var lightboxCounter = $('lightboxCounter');
+  var lightboxCloseBtn = $('lightboxCloseBtn');
+  var lightboxPrevBtn = $('lightboxPrevBtn');
+  var lightboxNextBtn = $('lightboxNextBtn');
+  var isLightboxOpen = false;
+
   var defaultPhotoItems = [];
   var savedPhotoItems = []; // Stored permanently in IndexedDB
   var photoItems = [];      // Active slideshow items (savedPhotoItems if any, else defaultPhotoItems)
@@ -1291,6 +1300,33 @@
 
     photoCounterBadge.textContent = (currentPhotoIndex + 1) + ' / ' + photoItems.length;
     photoCaption.textContent = item.caption || '';
+
+    if (isLightboxOpen && lightboxImg) {
+      lightboxImg.src = item.url;
+      lightboxCaption.textContent = item.caption || '';
+      lightboxCounter.textContent = (currentPhotoIndex + 1) + ' / ' + photoItems.length;
+    }
+  }
+
+  function openPhotoLightbox() {
+    if (!photoItems.length || !photoLightbox) return;
+    isLightboxOpen = true;
+    var item = photoItems[currentPhotoIndex];
+    lightboxImg.src = item.url;
+    lightboxCaption.textContent = item.caption || '';
+    lightboxCounter.textContent = (currentPhotoIndex + 1) + ' / ' + photoItems.length;
+    var showNav = photoItems.length > 1 ? 'block' : 'none';
+    if (lightboxPrevBtn) lightboxPrevBtn.style.display = showNav;
+    if (lightboxNextBtn) lightboxNextBtn.style.display = showNav;
+    photoLightbox.className = 'photo-lightbox visible';
+    photoLightbox.setAttribute('aria-hidden', 'false');
+  }
+
+  function closePhotoLightbox() {
+    if (!isLightboxOpen || !photoLightbox) return;
+    isLightboxOpen = false;
+    photoLightbox.className = 'photo-lightbox';
+    photoLightbox.setAttribute('aria-hidden', 'true');
   }
 
   function resetSlideshowTimer() {
@@ -1418,11 +1454,45 @@
   }
 
   photoStage.addEventListener('click', function () {
-    if (photoItems.length > 1) {
-      showPhotoAt(currentPhotoIndex + 1, false);
-      resetSlideshowTimer();
+    if (photoItems.length > 0) {
+      openPhotoLightbox();
     }
   });
+
+  if (lightboxCloseBtn) {
+    lightboxCloseBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closePhotoLightbox();
+    });
+  }
+
+  if (lightboxPrevBtn) {
+    lightboxPrevBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (photoItems.length > 1) {
+        showPhotoAt(currentPhotoIndex - 1, false);
+        resetSlideshowTimer();
+      }
+    });
+  }
+
+  if (lightboxNextBtn) {
+    lightboxNextBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (photoItems.length > 1) {
+        showPhotoAt(currentPhotoIndex + 1, false);
+        resetSlideshowTimer();
+      }
+    });
+  }
+
+  if (photoLightbox) {
+    photoLightbox.addEventListener('click', function (e) {
+      if (e.target === photoLightbox || e.target === $('lightboxBody')) {
+        closePhotoLightbox();
+      }
+    });
+  }
 
   if (photoTopActions) {
     photoTopActions.addEventListener('click', function (e) {

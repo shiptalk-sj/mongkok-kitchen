@@ -321,7 +321,7 @@
 
           <!-- Right Bottom: Digital Photo Frame Card -->
           <div class="card photo-card" id="photoCard">
-            <div class="photo-stage" id="photoStage" title="터치하면 다음 사진으로 넘어갑니다">
+            <div class="photo-stage" id="photoStage" title="터치하면 전체 화면으로 봅니다">
               <img class="photo-layer active" id="photoLayerA" alt="디지털 사진액자">
               <img class="photo-layer" id="photoLayerB" alt="디지털 사진액자">
 
@@ -382,6 +382,22 @@
         <button type="button" class="voice-chip" data-cmd="다음 사진">다음 사진</button>
       </div>
       <div class="voice-note" id="voiceNote"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Photo Lightbox Viewer -->
+  <div class="photo-lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lightbox-top-bar">
+      <div class="lightbox-meta">
+        <span class="lightbox-caption" id="lightboxCaption"></span>
+        <span class="lightbox-counter" id="lightboxCounter">1 / 4</span>
+      </div>
+      <button type="button" class="lightbox-close-btn" id="lightboxCloseBtn" aria-label="전체 화면 닫기">✕ 닫기</button>
+    </div>
+    <div class="lightbox-body" id="lightboxBody">
+      <button type="button" class="lightbox-nav-btn lightbox-prev" id="lightboxPrevBtn" aria-label="이전 사진">‹</button>
+      <img class="lightbox-img" id="lightboxImg" alt="전체 화면 사진">
+      <button type="button" class="lightbox-nav-btn lightbox-next" id="lightboxNextBtn" aria-label="다음 사진">›</button>
     </div>
   </div>
 
