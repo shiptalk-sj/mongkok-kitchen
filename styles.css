@@ -1999,7 +1999,7 @@ button:active {
 }
 
 /* ==========================================================
-   4) Right Bottom: Digital Photo Frame Card
+   4) Right Bottom: Digital Photo Frame + Kitchen Music Card
    ========================================================== */
 .photo-card {
   -webkit-flex: 1;
@@ -2008,13 +2008,177 @@ button:active {
   background-color: #FFFFFF;
 }
 
+.media-mode-switch {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 8;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  height: 30px;
+  padding: 2px;
+  border-radius: 15px;
+  background-color: rgba(20, 20, 24, 0.54);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.media-mode-btn {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+  -webkit-transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.media-mode-btn.active {
+  background-color: rgba(255, 255, 255, 0.94);
+  color: #1D1D1F;
+}
+
 .photo-stage {
-  position: relative;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
   border-radius: 24px;
   cursor: pointer;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-transition: opacity 0.25s ease;
+  transition: opacity 0.25s ease;
+}
+
+.photo-stage.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.music-stage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  background-color: #12151E;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.music-stage.active {
+  z-index: 5;
+}
+
+.music-top-bar {
+  height: 50px;
+  min-height: 50px;
+  padding: 10px 12px 6px 12px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  background-color: #161A26;
+}
+
+.music-top-spacer {
+  width: 118px;
+}
+
+.music-top-actions {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.music-ctrl-btn {
+  height: 28px;
+  padding: 0 10px;
+  margin-left: 6px;
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.music-ctrl-btn.is-accent {
+  background-color: #FF2D55;
+  color: #FFFFFF;
+}
+
+.music-player-wrap {
+  -webkit-flex: 1;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background-color: #000000;
+}
+
+.music-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.music-presets-bar {
+  height: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  background-color: #161A26;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.music-preset-chip {
+  -webkit-flex: 1;
+  flex: 1;
+  height: 30px;
+  padding: 0 4px;
+  margin-right: 6px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(235, 235, 245, 0.78);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-preset-chip:last-child {
+  margin-right: 0;
+}
+
+.music-preset-chip.active {
+  background-color: rgba(255, 45, 85, 0.25);
+  color: #FF6482;
+  border: 1px solid rgba(255, 45, 85, 0.5);
 }
 
 .photo-layer {

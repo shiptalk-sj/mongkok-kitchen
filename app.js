@@ -2542,10 +2542,248 @@
   }
 
   /* ----------------------------------------------------------
+     10. Kitchen Music Mode (YouTube / YouTube Music Player in Photo Card)
+     ---------------------------------------------------------- */
+  var MUSIC_STORAGE_KEY = 'kitchen_dashboard_music_v1';
+  var mediaModeSwitch = $('mediaModeSwitch');
+  var mediaModePhotoBtn = $('mediaModePhotoBtn');
+  var mediaModeMusicBtn = $('mediaModeMusicBtn');
+  var musicStage = $('musicStage');
+  var musicIframe = $('musicIframe');
+  var musicStopBtn = $('musicStopBtn');
+  var musicLinkBtn = $('musicLinkBtn');
+  var musicPresetsBar = $('musicPresetsBar');
+  var musicCustomChip = $('musicCustomChip');
+  var musicModalSheet = $('musicModalSheet');
+  var musicModalCloseBtn = $('musicModalCloseBtn');
+  var musicConfigForm = $('musicConfigForm');
+  var musicUrlInput = $('musicUrlInput');
+  var musicClearBtn = $('musicClearBtn');
+
+  var currentMediaMode = 'photo'; // 'photo' | 'music'
+  var musicLoadedOnce = false;
+  var musicConfig = {
+    customUrl: '',
+    activePresetId: 'Dx5qFachd3A',
+    activeType: 'video' // 'video' | 'custom'
+  };
+
+  function loadMusicConfig() {
+    try {
+      var raw = window.localStorage.getItem(MUSIC_STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.customUrl === 'string') {
+          musicConfig.customUrl = parsed.customUrl.trim();
+        }
+        if (parsed && typeof parsed.activePresetId === 'string' && parsed.activePresetId) {
+          musicConfig.activePresetId = parsed.activePresetId;
+        }
+        if (parsed && (parsed.activeType === 'video' || parsed.activeType === 'custom')) {
+          musicConfig.activeType = parsed.activeType;
+        }
+      }
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  function saveMusicConfig() {
+    try {
+      window.localStorage.setItem(MUSIC_STORAGE_KEY, JSON.stringify(musicConfig));
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  function buildYouTubeEmbedUrl(rawInput) {
+    var trimmed = (rawInput || '').trim();
+    if (!trimmed) return '';
+    // Extract src if iframe snippet was pasted
+    var srcM = trimmed.match(/src\s*=\s*"([^"]+)"/i);
+    if (srcM && srcM[1]) trimmed = srcM[1].replace(/&amp;/g, '&');
+
+    var listM = trimmed.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+    var vidM = trimmed.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+    if (!vidM) vidM = trimmed.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+    if (!vidM) vidM = trimmed.match(/youtube\.com\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
+
+    var params = 'rel=0&modestbranding=1&playsinline=1';
+    if (vidM && vidM[1] && listM && listM[1]) {
+      return 'https://www.youtube.com/embed/' + vidM[1] + '?list=' + listM[1] + '&' + params;
+    }
+    if (listM && listM[1]) {
+      return 'https://www.youtube.com/embed/videoseries?list=' + listM[1] + '&' + params;
+    }
+    if (vidM && vidM[1]) {
+      return 'https://www.youtube.com/embed/' + vidM[1] + '?' + params;
+    }
+    return '';
+  }
+
+  function highlightActiveMusicChip() {
+    if (!musicPresetsBar) return;
+    var chips = musicPresetsBar.getElementsByTagName('button');
+    var i;
+    for (i = 0; i < chips.length; i++) {
+      var t = chips[i].getAttribute('data-music-type');
+      var id = chips[i].getAttribute('data-music-id') || '';
+      var isActive = (musicConfig.activeType === 'custom' && t === 'custom') ||
+                     (musicConfig.activeType === 'video' && t === 'video' && id === musicConfig.activePresetId);
+      chips[i].className = isActive ? 'music-preset-chip active' : 'music-preset-chip';
+    }
+  }
+
+  function loadCurrentMusicIntoIframe() {
+    if (!musicIframe) return;
+    var embedUrl = '';
+    if (musicConfig.activeType === 'custom' && musicConfig.customUrl) {
+      embedUrl = buildYouTubeEmbedUrl(musicConfig.customUrl);
+    }
+    if (!embedUrl) {
+      musicConfig.activeType = 'video';
+      var vid = musicConfig.activePresetId || 'Dx5qFachd3A';
+      embedUrl = 'https://www.youtube.com/embed/' + vid + '?rel=0&modestbranding=1&playsinline=1';
+    }
+    musicLoadedOnce = true;
+    highlightActiveMusicChip();
+    musicIframe.src = embedUrl;
+  }
+
+  function setMediaMode(mode) {
+    currentMediaMode = mode === 'music' ? 'music' : 'photo';
+    if (mediaModePhotoBtn && mediaModeMusicBtn) {
+      mediaModePhotoBtn.className = currentMediaMode === 'photo' ? 'media-mode-btn active' : 'media-mode-btn';
+      mediaModePhotoBtn.setAttribute('aria-selected', currentMediaMode === 'photo' ? 'true' : 'false');
+      mediaModeMusicBtn.className = currentMediaMode === 'music' ? 'media-mode-btn active' : 'media-mode-btn';
+      mediaModeMusicBtn.setAttribute('aria-selected', currentMediaMode === 'music' ? 'true' : 'false');
+    }
+    if (photoStage && musicStage) {
+      if (currentMediaMode === 'music') {
+        photoStage.className = 'photo-stage';
+        musicStage.className = 'music-stage active';
+        musicStage.setAttribute('aria-hidden', 'false');
+        if (!musicLoadedOnce) {
+          loadCurrentMusicIntoIframe();
+        }
+      } else {
+        photoStage.className = 'photo-stage active';
+        musicStage.className = 'music-stage';
+        musicStage.setAttribute('aria-hidden', 'true');
+      }
+    }
+  }
+
+  if (mediaModeSwitch) {
+    mediaModeSwitch.addEventListener('click', function (e) {
+      e.stopPropagation();
+    });
+  }
+  if (mediaModePhotoBtn) {
+    mediaModePhotoBtn.addEventListener('click', function () {
+      setMediaMode('photo');
+    });
+  }
+  if (mediaModeMusicBtn) {
+    mediaModeMusicBtn.addEventListener('click', function () {
+      setMediaMode('music');
+    });
+  }
+
+  if (musicStopBtn) {
+    musicStopBtn.addEventListener('click', function () {
+      if (musicIframe) {
+        musicIframe.src = 'about:blank';
+        musicLoadedOnce = false;
+      }
+      showVoiceToast('음악 재생을 정지했습니다.', false);
+    });
+  }
+
+  function openMusicModal() {
+    if (!musicModalSheet) return;
+    if (musicUrlInput) musicUrlInput.value = musicConfig.customUrl || '';
+    musicModalSheet.className = 'schedule-modal-sheet visible';
+    musicModalSheet.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeMusicModal() {
+    if (!musicModalSheet) return;
+    musicModalSheet.className = 'schedule-modal-sheet';
+    musicModalSheet.setAttribute('aria-hidden', 'true');
+  }
+
+  if (musicLinkBtn) {
+    musicLinkBtn.addEventListener('click', openMusicModal);
+  }
+  if (musicModalCloseBtn) {
+    musicModalCloseBtn.addEventListener('click', closeMusicModal);
+  }
+  if (musicModalSheet) {
+    musicModalSheet.addEventListener('click', function (e) {
+      if (e.target === musicModalSheet) closeMusicModal();
+    });
+  }
+
+  if (musicPresetsBar) {
+    musicPresetsBar.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || target.tagName !== 'BUTTON') return;
+      var t = target.getAttribute('data-music-type');
+      if (t === 'custom') {
+        if (!musicConfig.customUrl) {
+          openMusicModal();
+          return;
+        }
+        musicConfig.activeType = 'custom';
+      } else {
+        musicConfig.activeType = 'video';
+        musicConfig.activePresetId = target.getAttribute('data-music-id') || 'Dx5qFachd3A';
+      }
+      saveMusicConfig();
+      loadCurrentMusicIntoIframe();
+    });
+  }
+
+  if (musicConfigForm) {
+    musicConfigForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var raw = (musicUrlInput.value || '').trim();
+      var embed = buildYouTubeEmbedUrl(raw);
+      if (!embed) {
+        showVoiceToast('올바른 YouTube / YouTube Music 링크를 붙여넣어 주세요.', true);
+        return;
+      }
+      musicConfig.customUrl = raw;
+      musicConfig.activeType = 'custom';
+      saveMusicConfig();
+      closeMusicModal();
+      setMediaMode('music');
+      loadCurrentMusicIntoIframe();
+      showVoiceToast('내 유튜브 플레이리스트가 저장되었습니다!', false);
+    });
+  }
+
+  if (musicClearBtn) {
+    musicClearBtn.addEventListener('click', function () {
+      musicConfig.customUrl = '';
+      musicConfig.activeType = 'video';
+      musicConfig.activePresetId = 'Dx5qFachd3A';
+      saveMusicConfig();
+      if (musicUrlInput) musicUrlInput.value = '';
+      highlightActiveMusicChip();
+      closeMusicModal();
+      showVoiceToast('기본 주방 음악 프리셋으로 초기화했습니다.', false);
+    });
+  }
+
+  /* ----------------------------------------------------------
      Initialize Dashboard
      ---------------------------------------------------------- */
   applyWeatherTheme(liveWeatherTheme, liveIsNight);
   loadAlarmState();
+  loadMusicConfig();
+  highlightActiveMusicChip();
   loadScheduleConfig();
   renderScheduleView(false);
   window.setInterval(function () {

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-14">
+  <link rel="stylesheet" href="styles.css?v=20261219-15">
 </head>
 <body>
   <div class="viewport-stage">
@@ -350,9 +350,16 @@
             </div>
           </div>
 
-          <!-- Right Bottom: Digital Photo Frame Card -->
+          <!-- Right Bottom: Digital Photo Frame + Kitchen Music Card -->
           <div class="card photo-card" id="photoCard">
-            <div class="photo-stage" id="photoStage" title="터치하면 전체 화면으로 봅니다">
+            <!-- Top-Left Frosted Mode Switcher: 사진 | 음악 -->
+            <div class="media-mode-switch" id="mediaModeSwitch" role="tablist" aria-label="사진액자 / 음악 전환">
+              <button type="button" class="media-mode-btn active" id="mediaModePhotoBtn" role="tab" aria-selected="true">사진</button>
+              <button type="button" class="media-mode-btn" id="mediaModeMusicBtn" role="tab" aria-selected="false">♪ 음악</button>
+            </div>
+
+            <!-- Photo Mode Stage -->
+            <div class="photo-stage active" id="photoStage" title="터치하면 전체 화면으로 봅니다">
               <img class="photo-layer active" id="photoLayerA" alt="디지털 사진액자">
               <img class="photo-layer" id="photoLayerB" alt="디지털 사진액자">
 
@@ -383,6 +390,33 @@
               </div>
 
               <div class="photo-counter-badge" id="photoCounterBadge">0 / 0</div>
+            </div>
+
+            <!-- Music Mode Stage (YouTube / YouTube Music Player) -->
+            <div class="music-stage" id="musicStage" aria-hidden="true">
+              <div class="music-top-bar">
+                <div class="music-top-spacer"></div>
+                <div class="music-top-actions">
+                  <button type="button" class="music-ctrl-btn" id="musicStopBtn" title="재생 정지">■ 정지</button>
+                  <button type="button" class="music-ctrl-btn is-accent" id="musicLinkBtn">내 링크</button>
+                </div>
+              </div>
+              <div class="music-player-wrap">
+                <iframe
+                  class="music-iframe"
+                  id="musicIframe"
+                  title="주방 음악 플레이어"
+                  frameborder="0"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowfullscreen>
+                </iframe>
+              </div>
+              <div class="music-presets-bar" id="musicPresetsBar">
+                <button type="button" class="music-preset-chip active" data-music-id="Dx5qFachd3A" data-music-type="video">카페 재즈</button>
+                <button type="button" class="music-preset-chip" data-music-id="jfKfPfyJRdk" data-music-type="video">로파이 BGM</button>
+                <button type="button" class="music-preset-chip" data-music-id="4xDzrJKXOOY" data-music-type="video">밤 신스웨이브</button>
+                <button type="button" class="music-preset-chip" id="musicCustomChip" data-music-type="custom">내 플레이리스트</button>
+              </div>
             </div>
           </div>
         </section>
@@ -519,6 +553,29 @@
     </div>
   </div>
 
+  <!-- YouTube / YouTube Music Link Setup Modal -->
+  <div class="schedule-modal-sheet" id="musicModalSheet" role="dialog" aria-hidden="true">
+    <div class="schedule-modal-card">
+      <div class="photo-mgr-header">
+        <div>
+          <div class="photo-mgr-title">내 유튜브 · 유튜브 뮤직 링크</div>
+          <div class="photo-mgr-sub">YouTube 또는 YouTube Music 플레이리스트·곡 주소를 붙여넣으세요</div>
+        </div>
+        <button type="button" class="voice-close-btn" id="musicModalCloseBtn" aria-label="닫기">✕</button>
+      </div>
+      <form id="musicConfigForm">
+        <div class="schedule-field-group">
+          <label class="schedule-field-label" for="musicUrlInput">YouTube / YouTube Music URL</label>
+          <input type="text" class="schedule-text-input" id="musicUrlInput" placeholder="예: https://music.youtube.com/playlist?list=... 또는 https://youtu.be/...">
+        </div>
+        <div class="schedule-modal-footer">
+          <button type="submit" class="schedule-save-btn">저장 및 재생</button>
+          <button type="button" class="schedule-unlink-btn" id="musicClearBtn">초기화</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Feedback Banner -->
   <div class="voice-toast" id="voiceToast" aria-live="polite"></div>
 
@@ -551,6 +608,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-14"></script>
+  <script src="app.js?v=20261219-15"></script>
 </body>
 </html>
