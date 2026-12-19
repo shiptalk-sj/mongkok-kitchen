@@ -1155,11 +1155,19 @@
     startAlarmSoundLoop(soundKind || 'alarm');
   }
 
+  var pendingTimerAlerts = [];
+
   function dismissAlarmOverlay() {
     isRinging = false;
     ringOverlay.className = 'ring-overlay';
     ringOverlay.setAttribute('aria-hidden', 'true');
     stopAlarmSoundLoop();
+    if (pendingTimerAlerts.length > 0) {
+      var nextAlert = pendingTimerAlerts.shift();
+      window.setTimeout(function () {
+        triggerAlarmOverlay(nextAlert.title, nextAlert.subtitle, 'timer');
+      }, 220);
+    }
   }
 
   ringStopBtn.addEventListener('click', function () {
@@ -1199,7 +1207,9 @@
     switchTab('alarm');
   });
 
-  /* --- Timer Logic --- */
+  /* --- Multi-Timer Logic (up to 3 simultaneous timers) --- */
+  var MAX_TIMERS = 3;
+  var timerSlotsBar = $('timerSlotsBar');
   var timerReadout = $('timerReadout');
   var timerProgressFill = $('timerProgressFill');
   var timerPresetsContainer = $('timerPresets');
@@ -1212,37 +1222,141 @@
   var topAlarmPill = $('topAlarmPill');
   var topAlarmPillText = $('topAlarmPillText');
 
-  var timerSelectedPreset = 240; // Default: 진라면 4분 (04:00)
-  var timerSelectedLabel = '진라면 4분';
-  var timerTotalSeconds = 240;
-  var timerRemainingSeconds = 240;
-  var timerRunning = false;
-  var timerEndTimestamp = 0;
+  var timers = [
+    {
+      num: 1,
+      selectedPreset: 240, // Default: 진라면 4분 (04:00)
+      selectedLabel: '진라면 4분',
+      totalSeconds: 240,
+      remainingSeconds: 240,
+      running: false,
+      endTimestamp: 0
+    }
+  ];
+  var activeTimerIndex = 0;
+  var timerRunning = false; // true whenever ANY timer is running (checked by Sleep Mode)
   var timerTickInterval = null;
 
-  function renderTimer() {
-    var mins = Math.floor(timerRemainingSeconds / 60);
-    var secs = timerRemainingSeconds % 60;
-    timerReadout.textContent = pad2(mins) + ':' + pad2(secs);
-    timerReadout.className = timerRunning ? 'timer-readout is-running' : 'timer-readout';
+  function getActiveTimer() {
+    if (activeTimerIndex < 0 || activeTimerIndex >= timers.length) {
+      activeTimerIndex = 0;
+    }
+    return timers[activeTimerIndex];
+  }
 
-    var pct = timerTotalSeconds > 0 ? (timerRemainingSeconds / timerTotalSeconds) * 100 : 0;
+  function hasAnyRunningTimer() {
+    var i;
+    for (i = 0; i < timers.length; i++) {
+      if (timers[i].running) return true;
+    }
+    return false;
+  }
+
+  function getSoonestRunningTimerIndex() {
+    var bestIdx = -1;
+    var bestSec = 999999;
+    var i;
+    for (i = 0; i < timers.length; i++) {
+      if (timers[i].running && timers[i].remainingSeconds < bestSec) {
+        bestSec = timers[i].remainingSeconds;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+
+  function getRunningCount() {
+    var cnt = 0;
+    var i;
+    for (i = 0; i < timers.length; i++) {
+      if (timers[i].running) cnt += 1;
+    }
+    return cnt;
+  }
+
+  function getNextTimerNumber() {
+    var used = {};
+    var i;
+    for (i = 0; i < timers.length; i++) {
+      used[timers[i].num] = true;
+    }
+    for (i = 1; i <= MAX_TIMERS; i++) {
+      if (!used[i]) return i;
+    }
+    return timers.length + 1;
+  }
+
+  function formatMMSS(totalSec) {
+    var m = Math.floor(totalSec / 60);
+    var s = totalSec % 60;
+    return pad2(m) + ':' + pad2(s);
+  }
+
+  function renderTimerSlots() {
+    if (!timerSlotsBar) return;
+    var html = '';
+    var i, t, cls, label;
+    for (i = 0; i < timers.length; i++) {
+      t = timers[i];
+      cls = 'timer-slot-chip';
+      if (i === activeTimerIndex) cls += ' is-active';
+      if (t.running) cls += ' is-running';
+
+      label = timers.length === 1 && !t.running
+        ? '타이머 ' + t.num
+        : t.num + ' · ' + formatMMSS(t.remainingSeconds);
+
+      html +=
+        '<button type="button" class="' + cls + '" data-timer-idx="' + i + '">' +
+        (t.running ? '<span class="timer-slot-dot" aria-hidden="true"></span>' : '') +
+        '<span>' + label + '</span>' +
+        (timers.length > 1
+          ? '<span class="timer-slot-del" data-del-idx="' + i + '" role="button" aria-label="타이머 ' + t.num + ' 삭제">✕</span>'
+          : '') +
+        '</button>';
+    }
+    if (timers.length < MAX_TIMERS) {
+      html += '<button type="button" class="timer-slot-add" id="addTimerSlotBtn">+ 추가</button>';
+    }
+    timerSlotsBar.innerHTML = html;
+  }
+
+  function renderTimer() {
+    var t = getActiveTimer();
+    timerRunning = hasAnyRunningTimer();
+
+    timerReadout.textContent = formatMMSS(t.remainingSeconds);
+    timerReadout.className = t.running ? 'timer-readout is-running' : 'timer-readout';
+
+    var pct = t.totalSeconds > 0 ? (t.remainingSeconds / t.totalSeconds) * 100 : 0;
     timerProgressFill.style.width = clamp(pct, 0, 100) + '%';
 
-    if (timerRunning) {
+    if (t.running) {
       timerStartPauseBtn.textContent = '일시정지';
       timerStartPauseBtn.className = 'ctrl-btn ctrl-primary is-paused-mode';
-      if (topTimerPill && topTimerPillText) {
-        topTimerPillText.textContent = '타이머 ' + pad2(mins) + ':' + pad2(secs);
-        topTimerPill.className = 'status-pill status-pill-timer visible';
-      }
-      if (sleepTimerPill) {
-        sleepTimerPill.textContent = '타이머 ' + pad2(mins) + ':' + pad2(secs);
-        sleepTimerPill.className = 'sleep-timer-pill visible';
-      }
     } else {
       timerStartPauseBtn.textContent = '시작';
       timerStartPauseBtn.className = 'ctrl-btn ctrl-primary';
+    }
+
+    highlightActivePreset(t.remainingSeconds);
+    renderTimerSlots();
+
+    var soonestIdx = getSoonestRunningTimerIndex();
+    var runningCnt = getRunningCount();
+    if (soonestIdx !== -1) {
+      var st = timers[soonestIdx];
+      var extra = runningCnt > 1 ? ' (+' + (runningCnt - 1) + ')' : '';
+      var pillStr = '타이머 ' + formatMMSS(st.remainingSeconds) + extra;
+      if (topTimerPill && topTimerPillText) {
+        topTimerPillText.textContent = pillStr;
+        topTimerPill.className = 'status-pill status-pill-timer visible';
+      }
+      if (sleepTimerPill) {
+        sleepTimerPill.textContent = pillStr;
+        sleepTimerPill.className = 'sleep-timer-pill visible';
+      }
+    } else {
       if (topTimerPill) {
         topTimerPill.className = 'status-pill status-pill-timer';
       }
@@ -1266,82 +1380,181 @@
     }
   }
 
-  function stopTimerInterval() {
-    if (timerTickInterval) {
-      window.clearInterval(timerTickInterval);
-      timerTickInterval = null;
-    }
-    timerRunning = false;
-  }
-
-  function startTimer() {
-    if (timerRemainingSeconds <= 0) {
-      timerRemainingSeconds = timerSelectedPreset;
-      timerTotalSeconds = timerSelectedPreset;
-    }
-    ensureAudioContext();
-    timerRunning = true;
-    timerEndTimestamp = Date.now() + timerRemainingSeconds * 1000;
-    renderTimer();
-
+  function ensureMasterTimerTick() {
+    if (timerTickInterval) return;
     timerTickInterval = window.setInterval(function () {
-      var leftMs = timerEndTimestamp - Date.now();
-      var leftSec = Math.ceil(leftMs / 1000);
-      if (leftSec <= 0) {
-        timerRemainingSeconds = 0;
-        stopTimerInterval();
+      var now = Date.now();
+      var anyRunning = false;
+      var needsRender = false;
+      var finishedList = [];
+      var i, t, leftMs, leftSec;
+
+      for (i = 0; i < timers.length; i++) {
+        t = timers[i];
+        if (!t.running) continue;
+        leftMs = t.endTimestamp - now;
+        leftSec = Math.ceil(leftMs / 1000);
+        if (leftSec <= 0) {
+          t.remainingSeconds = 0;
+          t.running = false;
+          t.endTimestamp = 0;
+          needsRender = true;
+          finishedList.push({
+            title: (timers.length > 1 ? '타이머 ' + t.num + ' 종료!' : '타이머 종료!'),
+            subtitle: '타이머 ' + t.num + ' (' + t.selectedLabel + ') 완료되었습니다.'
+          });
+        } else {
+          anyRunning = true;
+          if (leftSec !== t.remainingSeconds) {
+            t.remainingSeconds = leftSec;
+            needsRender = true;
+          }
+        }
+      }
+
+      if (!anyRunning && timerTickInterval) {
+        window.clearInterval(timerTickInterval);
+        timerTickInterval = null;
+      }
+
+      if (needsRender) {
         renderTimer();
-        triggerAlarmOverlay('타이머 종료!', timerSelectedLabel + ' 타이머가 완료되었습니다.', 'timer');
-      } else if (leftSec !== timerRemainingSeconds) {
-        timerRemainingSeconds = leftSec;
-        renderTimer();
+      }
+
+      for (i = 0; i < finishedList.length; i++) {
+        if (!isRinging) {
+          triggerAlarmOverlay(finishedList[i].title, finishedList[i].subtitle, 'timer');
+        } else {
+          pendingTimerAlerts.push(finishedList[i]);
+        }
       }
     }, 200);
   }
 
+  function stopMasterTickIfIdle() {
+    if (!hasAnyRunningTimer() && timerTickInterval) {
+      window.clearInterval(timerTickInterval);
+      timerTickInterval = null;
+    }
+    timerRunning = hasAnyRunningTimer();
+  }
+
+  function startTimer() {
+    var t = getActiveTimer();
+    if (t.remainingSeconds <= 0) {
+      t.remainingSeconds = t.selectedPreset;
+      t.totalSeconds = t.selectedPreset;
+    }
+    ensureAudioContext();
+    t.running = true;
+    t.endTimestamp = Date.now() + t.remainingSeconds * 1000;
+    ensureMasterTimerTick();
+    renderTimer();
+  }
+
   function pauseTimer() {
-    if (!timerRunning) return;
-    var leftMs = timerEndTimestamp - Date.now();
-    timerRemainingSeconds = Math.max(0, Math.ceil(leftMs / 1000));
-    stopTimerInterval();
+    var t = getActiveTimer();
+    if (!t.running) return;
+    var leftMs = t.endTimestamp - Date.now();
+    t.remainingSeconds = Math.max(0, Math.ceil(leftMs / 1000));
+    t.running = false;
+    t.endTimestamp = 0;
+    stopMasterTickIfIdle();
     renderTimer();
   }
 
   function selectTimerPreset(seconds, label) {
-    stopTimerInterval();
-    timerSelectedPreset = seconds;
-    timerSelectedLabel = label;
-    timerTotalSeconds = seconds;
-    timerRemainingSeconds = seconds;
-    highlightActivePreset(seconds);
+    var t = getActiveTimer();
+    t.running = false;
+    t.endTimestamp = 0;
+    t.selectedPreset = seconds;
+    t.selectedLabel = label;
+    t.totalSeconds = seconds;
+    t.remainingSeconds = seconds;
+    stopMasterTickIfIdle();
     renderTimer();
+  }
+
+  function addNewTimerSlot() {
+    if (timers.length >= MAX_TIMERS) return;
+    var nextNum = getNextTimerNumber();
+    timers.push({
+      num: nextNum,
+      selectedPreset: 600, // New timer starts at 10:00 (handy for 국/찜!)
+      selectedLabel: '10분',
+      totalSeconds: 600,
+      remainingSeconds: 600,
+      running: false,
+      endTimestamp: 0
+    });
+    activeTimerIndex = timers.length - 1;
+    renderTimer();
+  }
+
+  function removeTimerSlot(idx) {
+    if (timers.length <= 1) return;
+    if (idx < 0 || idx >= timers.length) return;
+    timers.splice(idx, 1);
+    if (activeTimerIndex >= timers.length) {
+      activeTimerIndex = timers.length - 1;
+    } else if (activeTimerIndex > idx) {
+      activeTimerIndex -= 1;
+    }
+    stopMasterTickIfIdle();
+    renderTimer();
+  }
+
+  if (timerSlotsBar) {
+    timerSlotsBar.addEventListener('click', function (e) {
+      var target = e.target;
+      while (target && target !== timerSlotsBar) {
+        if (target.id === 'addTimerSlotBtn') {
+          e.stopPropagation();
+          addNewTimerSlot();
+          return;
+        }
+        var delAttr = target.getAttribute && target.getAttribute('data-del-idx');
+        if (delAttr !== null && delAttr !== '') {
+          e.stopPropagation();
+          removeTimerSlot(parseInt(delAttr, 10));
+          return;
+        }
+        var idxAttr = target.getAttribute && target.getAttribute('data-timer-idx');
+        if (idxAttr !== null && idxAttr !== '') {
+          e.stopPropagation();
+          activeTimerIndex = parseInt(idxAttr, 10);
+          renderTimer();
+          return;
+        }
+        target = target.parentNode;
+      }
+    });
   }
 
   timerPresetsContainer.addEventListener('click', function (e) {
     var target = e.target;
     if (!target || target.tagName !== 'BUTTON') return;
+    var t = getActiveTimer();
     var isAddTen = target.getAttribute('data-add-ten') === 'true';
     if (isAddTen) {
       var step = 600;
-      if (timerRunning) {
+      if (t.running) {
         var addedMs = step * 1000;
         var maxLeftMs = 5940 * 1000;
-        var nextLeftMs = Math.min(maxLeftMs, (timerEndTimestamp - Date.now()) + addedMs);
-        timerEndTimestamp = Date.now() + nextLeftMs;
-        timerRemainingSeconds = Math.ceil(nextLeftMs / 1000);
-        timerTotalSeconds = Math.max(timerTotalSeconds, timerRemainingSeconds);
-        timerSelectedLabel = Math.floor(timerTotalSeconds / 60) + '분';
-        highlightActivePreset(timerRemainingSeconds);
+        var nextLeftMs = Math.min(maxLeftMs, (t.endTimestamp - Date.now()) + addedMs);
+        t.endTimestamp = Date.now() + nextLeftMs;
+        t.remainingSeconds = Math.ceil(nextLeftMs / 1000);
+        t.totalSeconds = Math.max(t.totalSeconds, t.remainingSeconds);
+        t.selectedLabel = Math.floor(t.totalSeconds / 60) + '분';
         renderTimer();
       } else {
         // First tap from a ramen preset (3/4/5 min) starts cleanly at 10:00; each subsequent tap adds +10:00
-        var isRamenPreset = (timerRemainingSeconds === 180 || timerRemainingSeconds === 240 || timerRemainingSeconds === 300);
-        var nextSec = isRamenPreset ? step : Math.min(5940, timerRemainingSeconds + step);
-        timerSelectedPreset = nextSec;
-        timerTotalSeconds = nextSec;
-        timerRemainingSeconds = nextSec;
-        timerSelectedLabel = Math.floor(nextSec / 60) + '분';
-        highlightActivePreset(nextSec);
+        var isRamenPreset = (t.remainingSeconds === 180 || t.remainingSeconds === 240 || t.remainingSeconds === 300);
+        var nextSec = isRamenPreset ? step : Math.min(5940, t.remainingSeconds + step);
+        t.selectedPreset = nextSec;
+        t.totalSeconds = nextSec;
+        t.remainingSeconds = nextSec;
+        t.selectedLabel = Math.floor(nextSec / 60) + '분';
         renderTimer();
       }
       return;
@@ -1353,41 +1566,46 @@
   });
 
   timerMinusBtn.addEventListener('click', function () {
+    var t = getActiveTimer();
     var delta = -60;
-    if (timerRunning) {
-      var leftMs = timerEndTimestamp - Date.now() + delta * 1000;
+    if (t.running) {
+      var leftMs = t.endTimestamp - Date.now() + delta * 1000;
       if (leftMs < 10000) leftMs = 10000;
-      timerEndTimestamp = Date.now() + leftMs;
-      timerRemainingSeconds = Math.ceil(leftMs / 1000);
-      if (timerRemainingSeconds > timerTotalSeconds) {
-        timerTotalSeconds = timerRemainingSeconds;
+      t.endTimestamp = Date.now() + leftMs;
+      t.remainingSeconds = Math.ceil(leftMs / 1000);
+      if (t.remainingSeconds > t.totalSeconds) {
+        t.totalSeconds = t.remainingSeconds;
       }
     } else {
-      timerRemainingSeconds = Math.max(60, timerRemainingSeconds + delta);
-      timerTotalSeconds = timerRemainingSeconds;
-      timerSelectedLabel = Math.floor(timerRemainingSeconds / 60) + '분';
-      highlightActivePreset(timerRemainingSeconds);
+      t.remainingSeconds = Math.max(60, t.remainingSeconds + delta);
+      t.totalSeconds = t.remainingSeconds;
+      t.selectedPreset = t.remainingSeconds;
+      t.selectedLabel = Math.floor(t.remainingSeconds / 60) + '분';
     }
     renderTimer();
   });
 
   timerPlusBtn.addEventListener('click', function () {
+    var t = getActiveTimer();
     var delta = 60;
-    if (timerRunning) {
-      timerEndTimestamp += delta * 1000;
-      timerRemainingSeconds += delta;
-      timerTotalSeconds = Math.max(timerTotalSeconds, timerRemainingSeconds);
+    if (t.running) {
+      var maxLeftMs = 5940 * 1000;
+      var nextLeftMs = Math.min(maxLeftMs, (t.endTimestamp - Date.now()) + delta * 1000);
+      t.endTimestamp = Date.now() + nextLeftMs;
+      t.remainingSeconds = Math.ceil(nextLeftMs / 1000);
+      t.totalSeconds = Math.max(t.totalSeconds, t.remainingSeconds);
     } else {
-      timerRemainingSeconds = Math.min(5940, timerRemainingSeconds + delta);
-      timerTotalSeconds = timerRemainingSeconds;
-      timerSelectedLabel = Math.floor(timerRemainingSeconds / 60) + '분';
-      highlightActivePreset(timerRemainingSeconds);
+      t.remainingSeconds = Math.min(5940, t.remainingSeconds + delta);
+      t.totalSeconds = t.remainingSeconds;
+      t.selectedPreset = t.remainingSeconds;
+      t.selectedLabel = Math.floor(t.remainingSeconds / 60) + '분';
     }
     renderTimer();
   });
 
   timerStartPauseBtn.addEventListener('click', function () {
-    if (timerRunning) {
+    var t = getActiveTimer();
+    if (t.running) {
       pauseTimer();
     } else {
       startTimer();
@@ -1395,10 +1613,12 @@
   });
 
   timerResetBtn.addEventListener('click', function () {
-    stopTimerInterval();
-    timerTotalSeconds = timerSelectedPreset;
-    timerRemainingSeconds = timerSelectedPreset;
-    highlightActivePreset(timerSelectedPreset);
+    var t = getActiveTimer();
+    t.running = false;
+    t.endTimestamp = 0;
+    t.totalSeconds = t.selectedPreset;
+    t.remainingSeconds = t.selectedPreset;
+    stopMasterTickIfIdle();
     renderTimer();
   });
 
@@ -2423,6 +2643,11 @@
   }
   if (topTimerPill) {
     topTimerPill.addEventListener('click', function () {
+      var soonestIdx = getSoonestRunningTimerIndex();
+      if (soonestIdx !== -1) {
+        activeTimerIndex = soonestIdx;
+        renderTimer();
+      }
       goToPage(0);
       switchTab('timer');
     });

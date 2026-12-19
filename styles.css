@@ -1721,9 +1721,9 @@ button:active {
   background-color: #F2F2F7;
   border-radius: 12px;
   padding: 3px;
-  height: 36px;
-  min-height: 36px;
-  margin-bottom: 14px;
+  height: 34px;
+  min-height: 34px;
+  margin-bottom: 10px;
 }
 
 .seg-btn {
@@ -1758,22 +1758,102 @@ button:active {
   display: flex;
 }
 
+/* Multi-Timer Slot Bar (max 3 simultaneous timers) */
+.timer-slots-bar {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  height: 28px;
+  min-height: 28px;
+  margin-bottom: 4px;
+}
+
+.timer-slot-chip {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 13px;
+  background-color: #F2F2F7;
+  color: #6E6E73;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-right: 6px;
+  white-space: nowrap;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+  border: 1.5px solid transparent;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
+.timer-slot-chip.is-running {
+  background-color: #FFF4E5;
+  color: #D96B00;
+}
+
+.timer-slot-chip.is-active {
+  background-color: #FFFFFF;
+  color: #1D1D1F;
+  border-color: #FF9500;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.timer-slot-chip.is-active.is-running {
+  background-color: #FFF4E5;
+  color: #D96B00;
+  border-color: #FF9500;
+}
+
+.timer-slot-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #FF9500;
+  margin-right: 5px;
+  display: inline-block;
+  -webkit-animation: pulseDot 1.6s ease-in-out infinite;
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
+
+.timer-slot-del {
+  margin-left: 5px;
+  font-size: 11px;
+  line-height: 1;
+  color: #8E8E93;
+  padding: 2px 3px;
+  border-radius: 8px;
+}
+
+.timer-slot-add {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background-color: rgba(0, 122, 255, 0.1);
+  color: #007AFF;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* Timer UI */
 .timer-display-box {
   text-align: center;
-  padding: 2px 0 6px 0;
+  padding: 0 0 4px 0;
 }
 
 .timer-readout {
-  font-size: 62px;
+  font-size: 54px;
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.02;
   letter-spacing: -2px;
   color: #1D1D1F;
   font-variant-numeric: tabular-nums;
   -webkit-font-feature-settings: "tnum";
   font-feature-settings: "tnum";
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .timer-readout.is-running {
@@ -3676,15 +3756,50 @@ button:active {
   justify-content: center;
 }
 
+.timer-alarm-card.is-expanded .timer-slots-bar {
+  height: 44px;
+  min-height: 44px;
+  margin-bottom: 14px;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+
+.timer-alarm-card.is-expanded .timer-slot-chip {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-size: 15.5px;
+  margin-right: 10px;
+}
+
+.timer-alarm-card.is-expanded .timer-slot-dot {
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+}
+
+.timer-alarm-card.is-expanded .timer-slot-del {
+  margin-left: 8px;
+  font-size: 14px;
+  padding: 2px 5px;
+}
+
+.timer-alarm-card.is-expanded .timer-slot-add {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-size: 15px;
+}
+
 .timer-alarm-card.is-expanded .timer-display-box {
-  padding: 12px 0 34px 0;
+  padding: 6px 0 28px 0;
 }
 
 .timer-alarm-card.is-expanded .timer-readout {
-  font-size: 186px;
+  font-size: 172px;
   line-height: 1.0;
   letter-spacing: -6px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .timer-alarm-card.is-expanded .timer-progress-track {
@@ -4712,6 +4827,37 @@ body.is-night-mode .schedule-card.is-expanded {
 
 body.is-night-mode .timer-alarm-card.is-expanded {
   background-color: #0E1320;
+}
+
+body.is-night-mode .timer-slot-chip {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(235, 235, 245, 0.72);
+}
+
+body.is-night-mode .timer-slot-chip.is-running {
+  background-color: rgba(255, 159, 10, 0.2);
+  color: #FFB340;
+}
+
+body.is-night-mode .timer-slot-chip.is-active {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border-color: #FF9F0A;
+}
+
+body.is-night-mode .timer-slot-chip.is-active.is-running {
+  background-color: rgba(255, 159, 10, 0.28);
+  color: #FFD180;
+  border-color: #FF9F0A;
+}
+
+body.is-night-mode .timer-slot-del {
+  color: rgba(235, 235, 245, 0.65);
+}
+
+body.is-night-mode .timer-slot-add {
+  background-color: rgba(10, 132, 255, 0.22);
+  color: #64D2FF;
 }
 
 body.is-night-mode .timer-fs-close-btn {
