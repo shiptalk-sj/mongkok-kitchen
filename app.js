@@ -2072,6 +2072,7 @@
     var img = document.createElement('img');
     img.className = 'photo-thumb-img';
     img.alt = '저장된 사진';
+    img.setAttribute('loading', 'lazy');
     img.setAttribute('decoding', 'async');
     img.src = item.thumbUrl || item.url;
     var checkBadge = document.createElement('span');
@@ -2098,18 +2099,17 @@
 
   function renderPhotoManagerRange(startIdx, endIdx, token) {
     if (token !== photoMgrRenderToken || !photoMgrGrid) return;
-    var CHUNK = 4;
+    var CHUNK = 6;
     var sliceEnd = Math.min(endIdx, startIdx + CHUNK);
+    var total = savedPhotoItems.length;
     var frag = document.createDocumentFragment();
-    var i;
+    var i, item;
     for (i = startIdx; i < sliceEnd; i++) {
-      if (savedPhotoItems[i]) {
-        frag.appendChild(buildThumbNode(savedPhotoItems[i]));
+      // Show newest-added photos first at the top of the manager grid
+      item = savedPhotoItems[total - 1 - i];
+      if (item) {
+        frag.appendChild(buildThumbNode(item));
       }
-    }
-    var oldMore = $('photoMgrMoreBtn');
-    if (oldMore && oldMore.parentNode) {
-      oldMore.parentNode.removeChild(oldMore);
     }
     photoMgrGrid.appendChild(frag);
 
@@ -2117,14 +2117,6 @@
       window.setTimeout(function () {
         renderPhotoManagerRange(sliceEnd, endIdx, token);
       }, 16);
-    } else if (endIdx < savedPhotoItems.length) {
-      var remaining = savedPhotoItems.length - endIdx;
-      var moreBtn = document.createElement('button');
-      moreBtn.type = 'button';
-      moreBtn.id = 'photoMgrMoreBtn';
-      moreBtn.className = 'photo-mgr-more-btn';
-      moreBtn.textContent = '+ 사진 더 보기 (남은 ' + remaining + '장)';
-      photoMgrGrid.appendChild(moreBtn);
     }
   }
 
@@ -2147,11 +2139,9 @@
       return;
     }
 
-    photoMgrShownLimit = PHOTO_MGR_PAGE_SIZE;
     photoMgrGrid.innerHTML = '';
-
-    var initialEnd = Math.min(savedPhotoItems.length, photoMgrShownLimit);
-    renderPhotoManagerRange(0, initialEnd, token);
+    photoMgrGrid.scrollTop = 0;
+    renderPhotoManagerRange(0, savedPhotoItems.length, token);
   }
 
   function openPhotoManager() {
