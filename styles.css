@@ -265,12 +265,76 @@ button:active {
 }
 
 /* ==========================================================
-   Main 2-Column Layout (55% : 45%)
+   Top-Bar Page Switcher Pill (Dashboard <-> Schedule)
    ========================================================== */
-.main-columns {
+.page-switcher {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  padding: 2px;
+  height: 32px;
+}
+
+.page-switch-btn {
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #6E6E73;
+  -webkit-transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.page-switch-btn.active {
+  background-color: #FFFFFF;
+  color: #1D1D1F;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* ==========================================================
+   2-Page Horizontal Swipe Viewport (Page 1: Dashboard | Page 2: Schedule)
+   ========================================================== */
+.pages-viewport {
   -webkit-flex: 1;
   flex: 1;
   min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.pages-track {
+  width: 200%;
+  height: 100%;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-transition: -webkit-transform 0.36s cubic-bezier(0.25, 0.85, 0.35, 1);
+  transition: transform 0.36s cubic-bezier(0.25, 0.85, 0.35, 1);
+}
+
+.pages-track.show-schedule {
+  -webkit-transform: translate3d(-50%, 0, 0);
+  transform: translate3d(-50%, 0, 0);
+}
+
+.page-slide {
+  width: 50%;
+  height: 100%;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  min-height: 0;
+}
+
+/* Main 2-Column Layout (55% : 45%) */
+.main-columns {
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: row;
@@ -2156,6 +2220,353 @@ button:active {
 }
 
 /* ==========================================================
+   PAGE 2: Daughter's Schedule Card (OneDrive Excel / Google Sheets)
+   ========================================================== */
+.schedule-page {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.schedule-card {
+  -webkit-flex: 1;
+  flex: 1;
+  min-height: 0;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.schedule-card-header {
+  height: 52px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-bottom: 1px solid #EFEFF4;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.schedule-title-group {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.schedule-icon {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  color: #007AFF;
+  margin-right: 8px;
+}
+
+.schedule-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1D1D1F;
+  margin-right: 10px;
+}
+
+.schedule-source-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: #F2F2F7;
+  color: #6E6E73;
+}
+
+.schedule-source-badge.is-connected {
+  background-color: #E8F8EE;
+  color: #248A3D;
+}
+
+.schedule-header-actions {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.schedule-action-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background-color: #F2F2F7;
+  color: #3A3A3C;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.schedule-action-btn.is-primary {
+  background-color: #007AFF;
+  color: #FFFFFF;
+}
+
+.schedule-body {
+  -webkit-flex: 1;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  background-color: #FFFFFF;
+}
+
+.schedule-empty-state {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  padding: 24px 36px;
+  text-align: center;
+}
+
+.schedule-empty-state.hidden {
+  display: none;
+}
+
+.schedule-empty-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background-color: #EEF5FF;
+  color: #007AFF;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.schedule-empty-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1D1D1F;
+  margin-bottom: 8px;
+}
+
+.schedule-empty-desc {
+  font-size: 13.5px;
+  color: #6E6E73;
+  line-height: 1.55;
+  margin-bottom: 20px;
+}
+
+.schedule-steps-box {
+  width: 580px;
+  max-width: 96%;
+  background-color: #F5F6FA;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  padding: 14px 18px;
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.schedule-step-item {
+  font-size: 13px;
+  color: #3A3A3C;
+  line-height: 1.65;
+}
+
+.schedule-step-item code {
+  background-color: rgba(0, 122, 255, 0.1);
+  color: #007AFF;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.schedule-connect-btn {
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 15px;
+  background-color: #007AFF;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 122, 255, 0.28);
+}
+
+.schedule-iframe {
+  display: none;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background-color: #FFFFFF;
+}
+
+.schedule-iframe.visible {
+  display: block;
+}
+
+.schedule-csv-wrap {
+  display: none;
+  -webkit-flex: 1;
+  flex: 1;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 18px;
+}
+
+.schedule-csv-wrap.visible {
+  display: block;
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.schedule-table th,
+.schedule-table td {
+  border: 1px solid #E5E5EA;
+  padding: 9px 10px;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.schedule-table th {
+  background-color: #F2F4F8;
+  color: #1D1D1F;
+  font-weight: 700;
+}
+
+.schedule-table td:first-child {
+  font-weight: 700;
+  background-color: #FAFAFC;
+  color: #3A3A3C;
+  white-space: nowrap;
+}
+
+/* Schedule Link Config Modal */
+.schedule-modal-sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9560;
+  background-color: rgba(18, 20, 26, 0.45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  display: none;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.schedule-modal-sheet.visible {
+  display: -webkit-flex;
+  display: flex;
+}
+
+.schedule-modal-card {
+  width: 560px;
+  max-width: 92%;
+  background-color: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 26px;
+  padding: 20px 22px 20px 22px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+}
+
+.schedule-field-group {
+  margin-bottom: 13px;
+}
+
+.schedule-field-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #3A3A3C;
+  margin-bottom: 6px;
+}
+
+.schedule-text-input,
+.schedule-textarea {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #D1D1D6;
+  background-color: #FFFFFF;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: #1D1D1F;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+.schedule-textarea {
+  resize: none;
+  line-height: 1.45;
+}
+
+.schedule-text-input:focus,
+.schedule-textarea:focus {
+  outline: none;
+  border-color: #007AFF;
+}
+
+.schedule-modal-footer {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.schedule-save-btn {
+  -webkit-flex: 1;
+  flex: 1;
+  height: 44px;
+  border-radius: 13px;
+  background-color: #007AFF;
+  color: #FFFFFF;
+  font-size: 14.5px;
+  font-weight: 700;
+  margin-right: 10px;
+}
+
+.schedule-unlink-btn {
+  width: 104px;
+  height: 44px;
+  border-radius: 13px;
+  background-color: #FFF0EF;
+  color: #FF3B30;
+  font-size: 13.5px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 59, 48, 0.22);
+}
+
+/* ==========================================================
    Fullscreen Photo Lightbox Viewer (Edge-to-Edge Maximum Size)
    ========================================================== */
 .photo-lightbox {
@@ -3012,8 +3423,110 @@ body.is-night-mode .voice-chip {
   color: #64D2FF;
 }
 
-body.is-night-mode .photo-mgr-clear-btn {
+body.is-night-mode .photo-mgr-clear-btn,
+body.is-night-mode .schedule-unlink-btn {
   background-color: rgba(255, 69, 58, 0.2);
   color: #FF6961;
   border-color: rgba(255, 69, 58, 0.34);
+}
+
+/* Page Switcher & Schedule Page in Night Mode */
+body.is-night-mode .page-switcher {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+body.is-night-mode .page-switch-btn {
+  color: rgba(235, 235, 245, 0.65);
+}
+
+body.is-night-mode .page-switch-btn.active {
+  background-color: #3A4256;
+  color: #FFFFFF;
+}
+
+body.is-night-mode .schedule-card,
+body.is-night-mode .schedule-modal-card {
+  background-color: rgba(28, 33, 46, 0.94);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.is-night-mode .schedule-card-header {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+body.is-night-mode .schedule-title,
+body.is-night-mode .schedule-empty-title,
+body.is-night-mode .schedule-field-label {
+  color: #FFFFFF;
+}
+
+body.is-night-mode .schedule-icon {
+  color: #64D2FF;
+}
+
+body.is-night-mode .schedule-source-badge {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: rgba(235, 235, 245, 0.7);
+}
+
+body.is-night-mode .schedule-source-badge.is-connected {
+  background-color: rgba(48, 209, 88, 0.22);
+  color: #30D158;
+}
+
+body.is-night-mode .schedule-action-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #E5E5EA;
+}
+
+body.is-night-mode .schedule-action-btn.is-primary {
+  background-color: #0A84FF;
+  color: #FFFFFF;
+}
+
+body.is-night-mode .schedule-body {
+  background-color: transparent;
+}
+
+body.is-night-mode .schedule-empty-icon {
+  background-color: rgba(10, 132, 255, 0.2);
+  color: #64D2FF;
+}
+
+body.is-night-mode .schedule-empty-desc,
+body.is-night-mode .schedule-step-item {
+  color: rgba(235, 235, 245, 0.72);
+}
+
+body.is-night-mode .schedule-steps-box {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.is-night-mode .schedule-step-item code {
+  background-color: rgba(100, 210, 255, 0.18);
+  color: #64D2FF;
+}
+
+body.is-night-mode .schedule-text-input,
+body.is-night-mode .schedule-textarea {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+body.is-night-mode .schedule-table th,
+body.is-night-mode .schedule-table td {
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F5F5F7;
+}
+
+body.is-night-mode .schedule-table th {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+}
+
+body.is-night-mode .schedule-table td:first-child {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #64D2FF;
 }

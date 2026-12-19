@@ -1925,10 +1925,355 @@
   }
 
   /* ----------------------------------------------------------
+     9. 2-Page Horizontal Swipe & Daughter's Schedule Viewer
+        Supports OneDrive Excel Embed (<iframe ...> or URL) & Google Sheets
+     ---------------------------------------------------------- */
+  var SCHEDULE_STORAGE_KEY = 'kitchen_dashboard_schedule_v1';
+  var topBar = $('topBar');
+  var pagesViewport = $('pagesViewport');
+  var pagesTrack = $('pagesTrack');
+  var navDashboardBtn = $('navDashboardBtn');
+  var navScheduleBtn = $('navScheduleBtn');
+
+  var scheduleTitleDisplay = $('scheduleTitleDisplay');
+  var scheduleSourceBadge = $('scheduleSourceBadge');
+  var scheduleReloadBtn = $('scheduleReloadBtn');
+  var scheduleConfigBtn = $('scheduleConfigBtn');
+  var scheduleConnectBtn = $('scheduleConnectBtn');
+  var scheduleEmptyState = $('scheduleEmptyState');
+  var scheduleIframe = $('scheduleIframe');
+  var scheduleCsvWrap = $('scheduleCsvWrap');
+
+  var scheduleModalSheet = $('scheduleModalSheet');
+  var scheduleModalCloseBtn = $('scheduleModalCloseBtn');
+  var scheduleConfigForm = $('scheduleConfigForm');
+  var scheduleTitleInput = $('scheduleTitleInput');
+  var scheduleUrlInput = $('scheduleUrlInput');
+  var scheduleUnlinkBtn = $('scheduleUnlinkBtn');
+
+  var activePageIndex = 0; // 0 = Dashboard, 1 = Schedule
+  var scheduleConfig = {
+    title: '우리 아이 스케줄',
+    url: ''
+  };
+
+  function goToPage(pageIdx) {
+    activePageIndex = pageIdx === 1 ? 1 : 0;
+    if (pagesTrack) {
+      pagesTrack.className = activePageIndex === 1 ? 'pages-track show-schedule' : 'pages-track';
+    }
+    if (navDashboardBtn && navScheduleBtn) {
+      navDashboardBtn.className = activePageIndex === 0 ? 'page-switch-btn active' : 'page-switch-btn';
+      navDashboardBtn.setAttribute('aria-selected', activePageIndex === 0 ? 'true' : 'false');
+      navScheduleBtn.className = activePageIndex === 1 ? 'page-switch-btn active' : 'page-switch-btn';
+      navScheduleBtn.setAttribute('aria-selected', activePageIndex === 1 ? 'true' : 'false');
+    }
+  }
+
+  if (navDashboardBtn) {
+    navDashboardBtn.addEventListener('click', function () {
+      goToPage(0);
+    });
+  }
+  if (navScheduleBtn) {
+    navScheduleBtn.addEventListener('click', function () {
+      goToPage(1);
+    });
+  }
+
+  // Horizontal touch swipe between Page 0 and Page 1 (works on viewport & topBar)
+  var swipeStartX = 0;
+  var swipeStartY = 0;
+  var swipeTracking = false;
+
+  function onSwipeStart(e) {
+    if (isSleepMode || isRinging || isLightboxOpen) return;
+    if (!e.touches || e.touches.length !== 1) return;
+    swipeStartX = e.touches[0].clientX;
+    swipeStartY = e.touches[0].clientY;
+    swipeTracking = true;
+  }
+
+  function onSwipeEnd(e) {
+    if (!swipeTracking) return;
+    swipeTracking = false;
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - swipeStartX;
+    var dy = e.changedTouches[0].clientY - swipeStartY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      if (dx < 0 && activePageIndex === 0) {
+        goToPage(1);
+      } else if (dx > 0 && activePageIndex === 1) {
+        goToPage(0);
+      }
+    }
+  }
+
+  if (pagesViewport) {
+    pagesViewport.addEventListener('touchstart', onSwipeStart, false);
+    pagesViewport.addEventListener('touchend', onSwipeEnd, false);
+  }
+  if (topBar) {
+    topBar.addEventListener('touchstart', onSwipeStart, false);
+    topBar.addEventListener('touchend', onSwipeEnd, false);
+  }
+
+  function extractScheduleUrl(rawInput) {
+    var trimmed = (rawInput || '').trim();
+    if (!trimmed) return '';
+    // Automatically extract src="..." if user pasted full OneDrive/Google <iframe> snippet
+    var srcMatch = trimmed.match(/src\s*=\s*["']([^"']+)["']/i);
+    if (srcMatch && srcMatch[1]) {
+      trimmed = srcMatch[1].replace(/&amp;/g, '&');
+    }
+    return trimmed;
+  }
+
+  function detectScheduleType(url) {
+    if (!url) return 'none';
+    if (/output=csv/i.test(url) || /\.csv(\?|$)/i.test(url)) return 'csv';
+    if (/onedrive\.live\.com|1drv\.ms|sharepoint\.com|office\.com/i.test(url)) return 'onedrive';
+    if (/docs\.google\.com\/spreadsheets/i.test(url)) return 'gsheets';
+    return 'iframe';
+  }
+
+  function parseCsvRows(csvText) {
+    var rows = [];
+    var row = [];
+    var cell = '';
+    var inQuotes = false;
+    var i, ch, nextCh;
+    for (i = 0; i < csvText.length; i++) {
+      ch = csvText.charAt(i);
+      nextCh = csvText.charAt(i + 1);
+      if (inQuotes) {
+        if (ch === '"' && nextCh === '"') {
+          cell += '"';
+          i += 1;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cell += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(cell);
+          cell = '';
+        } else if (ch === '\r' && nextCh === '\n') {
+          row.push(cell);
+          rows.push(row);
+          row = [];
+          cell = '';
+          i += 1;
+        } else if (ch === '\n' || ch === '\r') {
+          row.push(cell);
+          rows.push(row);
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+    }
+    if (cell.length > 0 || row.length > 0) {
+      row.push(cell);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function appendCacheBuster(url) {
+    var sep = url.indexOf('?') === -1 ? '?' : '&';
+    return url + sep + '_cb=' + Date.now();
+  }
+
+  function loadScheduleConfig() {
+    try {
+      var raw = window.localStorage.getItem(SCHEDULE_STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.title === 'string' && parsed.title.trim()) {
+          scheduleConfig.title = parsed.title.trim();
+        }
+        if (parsed && typeof parsed.url === 'string') {
+          scheduleConfig.url = parsed.url.trim();
+        }
+      }
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  function saveScheduleConfig() {
+    try {
+      window.localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(scheduleConfig));
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  function renderScheduleView(forceBust) {
+    if (!scheduleTitleDisplay) return;
+    scheduleTitleDisplay.textContent = scheduleConfig.title || '우리 아이 스케줄';
+
+    var url = scheduleConfig.url;
+    var kind = detectScheduleType(url);
+
+    if (!url) {
+      scheduleSourceBadge.textContent = '미연결';
+      scheduleSourceBadge.className = 'schedule-source-badge';
+      scheduleEmptyState.className = 'schedule-empty-state';
+      scheduleIframe.className = 'schedule-iframe';
+      scheduleIframe.src = 'about:blank';
+      scheduleCsvWrap.className = 'schedule-csv-wrap';
+      scheduleCsvWrap.innerHTML = '';
+      return;
+    }
+
+    scheduleEmptyState.className = 'schedule-empty-state hidden';
+    scheduleSourceBadge.className = 'schedule-source-badge is-connected';
+
+    if (kind === 'csv') {
+      scheduleSourceBadge.textContent = 'Google 시트 (자동 동기화)';
+      scheduleIframe.className = 'schedule-iframe';
+      scheduleIframe.src = 'about:blank';
+      scheduleCsvWrap.className = 'schedule-csv-wrap visible';
+      scheduleCsvWrap.innerHTML = '<div class="schedule-empty-desc">스케줄 불러오는 중...</div>';
+
+      fetch(forceBust ? appendCacheBuster(url) : url)
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(function (csvText) {
+          var rows = parseCsvRows(csvText);
+          if (!rows.length) {
+            scheduleCsvWrap.innerHTML = '<div class="schedule-empty-desc">표시할 데이터가 없습니다.</div>';
+            return;
+          }
+          var html = '<table class="schedule-table"><thead><tr>';
+          var c, r;
+          for (c = 0; c < rows[0].length; c++) {
+            html += '<th>' + escapeHtml(rows[0][c]) + '</th>';
+          }
+          html += '</tr></thead><tbody>';
+          for (r = 1; r < rows.length; r++) {
+            if (!rows[r].join('').trim()) continue;
+            html += '<tr>';
+            for (c = 0; c < rows[0].length; c++) {
+              html += '<td>' + escapeHtml(rows[r][c] || '').replace(/\n/g, '<br>') + '</td>';
+            }
+            html += '</tr>';
+          }
+          html += '</tbody></table>';
+          scheduleCsvWrap.innerHTML = html;
+        })
+        .catch(function () {
+          scheduleCsvWrap.innerHTML =
+            '<div class="schedule-empty-desc">CSV를 불러오지 못했습니다. 링크가 "웹에 게시(CSV)" 주소인지 확인해 주세요.</div>';
+        });
+    } else {
+      scheduleSourceBadge.textContent =
+        kind === 'onedrive' ? 'OneDrive 엑셀 연동됨' : (kind === 'gsheets' ? 'Google 시트 연동됨' : '웹 문서 연동됨');
+      scheduleCsvWrap.className = 'schedule-csv-wrap';
+      scheduleCsvWrap.innerHTML = '';
+      scheduleIframe.className = 'schedule-iframe visible';
+      scheduleIframe.src = forceBust ? appendCacheBuster(url) : url;
+    }
+  }
+
+  function openScheduleModal() {
+    if (!scheduleModalSheet) return;
+    scheduleTitleInput.value = scheduleConfig.title || '우리 아이 스케줄';
+    scheduleUrlInput.value = scheduleConfig.url || '';
+    scheduleModalSheet.className = 'schedule-modal-sheet visible';
+    scheduleModalSheet.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeScheduleModal() {
+    if (!scheduleModalSheet) return;
+    scheduleModalSheet.className = 'schedule-modal-sheet';
+    scheduleModalSheet.setAttribute('aria-hidden', 'true');
+  }
+
+  if (scheduleConfigBtn) {
+    scheduleConfigBtn.addEventListener('click', openScheduleModal);
+  }
+  if (scheduleConnectBtn) {
+    scheduleConnectBtn.addEventListener('click', openScheduleModal);
+  }
+  if (scheduleModalCloseBtn) {
+    scheduleModalCloseBtn.addEventListener('click', closeScheduleModal);
+  }
+  if (scheduleModalSheet) {
+    scheduleModalSheet.addEventListener('click', function (e) {
+      if (e.target === scheduleModalSheet) {
+        closeScheduleModal();
+      }
+    });
+  }
+
+  if (scheduleReloadBtn) {
+    scheduleReloadBtn.addEventListener('click', function () {
+      if (!scheduleConfig.url) {
+        openScheduleModal();
+        return;
+      }
+      renderScheduleView(true);
+      showVoiceToast('스케줄을 최신 내용으로 새로고침했습니다.', false);
+    });
+  }
+
+  if (scheduleConfigForm) {
+    scheduleConfigForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var cleanTitle = (scheduleTitleInput.value || '').trim() || '우리 아이 스케줄';
+      var cleanUrl = extractScheduleUrl(scheduleUrlInput.value);
+      if (!cleanUrl || !/^https?:\/\//i.test(cleanUrl)) {
+        showVoiceToast('올바른 https:// 주소나 <iframe> 코드를 붙여넣어 주세요.', true);
+        return;
+      }
+      scheduleConfig.title = cleanTitle;
+      scheduleConfig.url = cleanUrl;
+      saveScheduleConfig();
+      renderScheduleView(true);
+      closeScheduleModal();
+      showVoiceToast('스케줄 링크가 저장되었습니다!', false);
+    });
+  }
+
+  if (scheduleUnlinkBtn) {
+    scheduleUnlinkBtn.addEventListener('click', function () {
+      scheduleConfig.url = '';
+      saveScheduleConfig();
+      renderScheduleView(false);
+      closeScheduleModal();
+      showVoiceToast('스케줄 연결을 해제했습니다.', false);
+    });
+  }
+
+  /* ----------------------------------------------------------
      Initialize Dashboard
      ---------------------------------------------------------- */
   applyWeatherTheme(liveWeatherTheme, liveIsNight);
   loadAlarmState();
+  loadScheduleConfig();
+  renderScheduleView(false);
+  window.setInterval(function () {
+    if (scheduleConfig.url && !isSleepMode) {
+      renderScheduleView(true);
+    }
+  }, WEATHER_REFRESH_MS);
   renderAlarmUI();
   renderTimer();
   updateClock();
