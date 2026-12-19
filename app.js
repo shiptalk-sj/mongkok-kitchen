@@ -1656,6 +1656,8 @@
   var PHOTO_MAX_EDGE = 1200; // Retina-crisp & memory-friendly for iPad Air 2
 
   var photoStage = $('photoStage');
+  var photoBgA = $('photoBgA');
+  var photoBgB = $('photoBgB');
   var photoLayerA = $('photoLayerA');
   var photoLayerB = $('photoLayerB');
   var photoPlaceholder = $('photoPlaceholder');
@@ -1897,11 +1899,18 @@
     renderPhotoManager();
   }
 
+  function setBgLayerImage(el, url) {
+    if (!el) return;
+    el.style.backgroundImage = url ? ('url("' + String(url).replace(/"/g, '%22') + '")') : 'none';
+  }
+
   function showPhotoAt(index, immediate) {
     if (!photoItems.length) {
       photoPlaceholder.className = 'photo-placeholder visible';
       photoLayerA.className = 'photo-layer';
       photoLayerB.className = 'photo-layer';
+      if (photoBgA) photoBgA.className = 'photo-bg-layer';
+      if (photoBgB) photoBgB.className = 'photo-bg-layer';
       photoCounterBadge.textContent = '0 / 0';
       if (photoCaption) photoCaption.textContent = '';
       return;
@@ -1913,23 +1922,36 @@
 
     var nextLayer = activeLayerIsA ? photoLayerB : photoLayerA;
     var prevLayer = activeLayerIsA ? photoLayerA : photoLayerB;
+    var nextBg = activeLayerIsA ? photoBgB : photoBgA;
+    var prevBg = activeLayerIsA ? photoBgA : photoBgB;
 
     if (immediate) {
+      photoLayerA.onload = null;
+      photoLayerB.onload = null;
       photoLayerA.src = item.url;
+      setBgLayerImage(photoBgA, item.url);
       photoLayerA.className = 'photo-layer active';
       photoLayerB.className = 'photo-layer';
+      if (photoBgA) photoBgA.className = 'photo-bg-layer active';
+      if (photoBgB) photoBgB.className = 'photo-bg-layer';
       activeLayerIsA = true;
     } else {
-      nextLayer.onload = function () {
+      var activated = false;
+      var activateNext = function () {
+        if (activated) return;
+        activated = true;
+        nextLayer.onload = null;
         nextLayer.className = 'photo-layer active';
         prevLayer.className = 'photo-layer';
+        if (nextBg) nextBg.className = 'photo-bg-layer active';
+        if (prevBg) prevBg.className = 'photo-bg-layer';
         activeLayerIsA = !activeLayerIsA;
       };
+      setBgLayerImage(nextBg, item.url);
+      nextLayer.onload = activateNext;
       nextLayer.src = item.url;
-      if (nextLayer.complete) {
-        nextLayer.className = 'photo-layer active';
-        prevLayer.className = 'photo-layer';
-        activeLayerIsA = !activeLayerIsA;
+      if (nextLayer.complete && nextLayer.naturalWidth > 0) {
+        activateNext();
       }
     }
 
