@@ -537,7 +537,6 @@
     }
 
     checkNightAutoSleep(now);
-    checkDailyAlarm(now);
   }
 
   /* ----------------------------------------------------------
@@ -1187,39 +1186,8 @@
   });
 
   /* ----------------------------------------------------------
-     5. Compact Timer & Daily Alarm Card
+     5. Multi-Timer Card (up to 3 simultaneous timers)
      ---------------------------------------------------------- */
-  var tabTimerBtn = $('tabTimerBtn');
-  var tabAlarmBtn = $('tabAlarmBtn');
-  var timerPanel = $('timerPanel');
-  var alarmPanel = $('alarmPanel');
-
-  function switchTab(tabName) {
-    if (tabName === 'timer') {
-      tabTimerBtn.className = 'seg-btn active';
-      tabTimerBtn.setAttribute('aria-selected', 'true');
-      tabAlarmBtn.className = 'seg-btn';
-      tabAlarmBtn.setAttribute('aria-selected', 'false');
-      timerPanel.className = 'tab-panel active';
-      alarmPanel.className = 'tab-panel';
-    } else {
-      tabTimerBtn.className = 'seg-btn';
-      tabTimerBtn.setAttribute('aria-selected', 'false');
-      tabAlarmBtn.className = 'seg-btn active';
-      tabAlarmBtn.setAttribute('aria-selected', 'true');
-      timerPanel.className = 'tab-panel';
-      alarmPanel.className = 'tab-panel active';
-    }
-  }
-
-  tabTimerBtn.addEventListener('click', function () {
-    switchTab('timer');
-  });
-  tabAlarmBtn.addEventListener('click', function () {
-    switchTab('alarm');
-  });
-
-  /* --- Multi-Timer Logic (up to 3 simultaneous timers) --- */
   var MAX_TIMERS = 3;
   var timerSlotsBar = $('timerSlotsBar');
   var timerReadout = $('timerReadout');
@@ -1231,8 +1199,6 @@
   var timerResetBtn = $('timerResetBtn');
   var topTimerPill = $('topTimerPill');
   var topTimerPillText = $('topTimerPillText');
-  var topAlarmPill = $('topAlarmPill');
-  var topAlarmPillText = $('topAlarmPillText');
 
   var timers = [
     {
@@ -1634,173 +1600,6 @@
     stopMasterTickIfIdle();
     renderTimer();
   });
-
-  /* --- Daily Alarm Logic (localStorage persisted) --- */
-  var ALARM_STORAGE_KEY = 'kitchen_dashboard_daily_alarm_v1';
-  var alarmToggleInput = $('alarmToggleInput');
-  var alarmPreviewBtn = $('alarmPreviewBtn');
-  var alarmStatusText = $('alarmStatusText');
-  var alarmAmPmBtn = $('alarmAmPmBtn');
-  var alarmHourVal = $('alarmHourVal');
-  var alarmMinVal = $('alarmMinVal');
-  var alarmHourUp = $('alarmHourUp');
-  var alarmHourDown = $('alarmHourDown');
-  var alarmMinUp = $('alarmMinUp');
-  var alarmMinDown = $('alarmMinDown');
-
-  var alarmState = {
-    hour24: 7,
-    minute: 30,
-    enabled: false,
-    lastTriggeredStamp: ''
-  };
-
-  function loadAlarmState() {
-    try {
-      var raw = window.localStorage.getItem(ALARM_STORAGE_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (typeof parsed.hour24 === 'number') alarmState.hour24 = clamp(parsed.hour24, 0, 23);
-        if (typeof parsed.minute === 'number') alarmState.minute = clamp(parsed.minute, 0, 59);
-        if (typeof parsed.enabled === 'boolean') alarmState.enabled = parsed.enabled;
-        if (typeof parsed.lastTriggeredStamp === 'string') {
-          alarmState.lastTriggeredStamp = parsed.lastTriggeredStamp;
-        }
-      }
-    } catch (e) {
-      // Ignore storage read errors in private mode
-    }
-  }
-
-  function saveAlarmState() {
-    try {
-      window.localStorage.setItem(ALARM_STORAGE_KEY, JSON.stringify(alarmState));
-    } catch (e) {
-      // Ignore storage write errors
-    }
-  }
-
-  function formatAlarmKorean(hour24, minute) {
-    var isPM = hour24 >= 12;
-    var h12 = hour24 % 12;
-    if (h12 === 0) h12 = 12;
-    return (isPM ? '오후 ' : '오전 ') + pad2(h12) + ':' + pad2(minute);
-  }
-
-  function renderAlarmUI() {
-    var isPM = alarmState.hour24 >= 12;
-    var h12 = alarmState.hour24 % 12;
-    if (h12 === 0) h12 = 12;
-
-    alarmAmPmBtn.textContent = isPM ? '오후' : '오전';
-    alarmHourVal.textContent = pad2(h12);
-    alarmMinVal.textContent = pad2(alarmState.minute);
-    alarmToggleInput.checked = alarmState.enabled;
-
-    if (alarmState.enabled) {
-      alarmStatusText.textContent = '매일 ' + formatAlarmKorean(alarmState.hour24, alarmState.minute) + '에 울림';
-      alarmStatusText.className = 'alarm-status-text is-on';
-      if (topAlarmPill && topAlarmPillText) {
-        topAlarmPillText.textContent = '알람 ' + formatAlarmKorean(alarmState.hour24, alarmState.minute);
-        topAlarmPill.className = 'status-pill status-pill-alarm visible';
-      }
-    } else {
-      alarmStatusText.textContent = '알람 꺼짐';
-      alarmStatusText.className = 'alarm-status-text';
-      if (topAlarmPill) {
-        topAlarmPill.className = 'status-pill status-pill-alarm';
-      }
-    }
-  }
-
-  function checkDailyAlarm(now) {
-    if (!alarmState.enabled || isRinging) return;
-    if (now.getHours() === alarmState.hour24 && now.getMinutes() === alarmState.minute) {
-      var stamp =
-        now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) +
-        ' ' + pad2(alarmState.hour24) + ':' + pad2(alarmState.minute);
-      if (alarmState.lastTriggeredStamp !== stamp) {
-        alarmState.lastTriggeredStamp = stamp;
-        saveAlarmState();
-        triggerAlarmOverlay(
-          '매일 알람',
-          formatAlarmKorean(alarmState.hour24, alarmState.minute) + ' 알람 시간입니다.',
-          'alarm'
-        );
-      }
-    }
-  }
-
-  alarmToggleInput.addEventListener('change', function () {
-    alarmState.enabled = !!alarmToggleInput.checked;
-    if (alarmState.enabled) {
-      ensureAudioContext();
-    }
-    saveAlarmState();
-    renderAlarmUI();
-  });
-
-  alarmPreviewBtn.addEventListener('click', function () {
-    ensureAudioContext();
-    setSoundButtonEnabled();
-    triggerAlarmOverlay(
-      '알람 미리듣기',
-      '설정한 매일 알람 소리가 울릴 때 이 소리가 반복됩니다.',
-      'alarm'
-    );
-  });
-
-  alarmAmPmBtn.addEventListener('click', function () {
-    alarmState.hour24 = (alarmState.hour24 + 12) % 24;
-    alarmState.lastTriggeredStamp = '';
-    saveAlarmState();
-    renderAlarmUI();
-  });
-
-  alarmHourUp.addEventListener('click', function () {
-    alarmState.hour24 = (alarmState.hour24 + 1) % 24;
-    alarmState.lastTriggeredStamp = '';
-    saveAlarmState();
-    renderAlarmUI();
-  });
-
-  alarmHourDown.addEventListener('click', function () {
-    alarmState.hour24 = (alarmState.hour24 + 23) % 24;
-    alarmState.lastTriggeredStamp = '';
-    saveAlarmState();
-    renderAlarmUI();
-  });
-
-  alarmMinUp.addEventListener('click', function () {
-    alarmState.minute = (alarmState.minute + 1) % 60;
-    alarmState.lastTriggeredStamp = '';
-    saveAlarmState();
-    renderAlarmUI();
-  });
-
-  alarmMinDown.addEventListener('click', function () {
-    alarmState.minute = (alarmState.minute + 59) % 60;
-    alarmState.lastTriggeredStamp = '';
-    saveAlarmState();
-    renderAlarmUI();
-  });
-
-  var quickAlarmButtons = alarmPanel.getElementsByClassName('alarm-quick-btn');
-  var qi;
-  for (qi = 0; qi < quickAlarmButtons.length; qi++) {
-    quickAlarmButtons[qi].addEventListener('click', function () {
-      var h = parseInt(this.getAttribute('data-hour'), 10);
-      var m = parseInt(this.getAttribute('data-min'), 10);
-      if (!isNaN(h) && !isNaN(m)) {
-        alarmState.hour24 = h;
-        alarmState.minute = m;
-        alarmState.enabled = true;
-        alarmState.lastTriggeredStamp = '';
-        saveAlarmState();
-        renderAlarmUI();
-      }
-    });
-  }
 
   /* ----------------------------------------------------------
      6. Digital Photo Frame (IndexedDB Permanent Storage + Auto Compress + photos/ Fallback)
@@ -2662,13 +2461,6 @@
         renderTimer();
       }
       goToPage(0);
-      switchTab('timer');
-    });
-  }
-  if (topAlarmPill) {
-    topAlarmPill.addEventListener('click', function () {
-      goToPage(0);
-      switchTab('alarm');
     });
   }
 
@@ -3234,7 +3026,6 @@
   applyWeatherTheme(liveWeatherTheme, liveIsNight);
   loadSoundPrefs();
   renderSoundOptionsUI();
-  loadAlarmState();
   loadScheduleConfig();
   renderScheduleView(false);
   window.setInterval(function () {
@@ -3242,7 +3033,6 @@
       renderScheduleView(true);
     }
   }, WEATHER_REFRESH_MS);
-  renderAlarmUI();
   renderTimer();
   updateClock();
   window.setInterval(updateClock, 250);

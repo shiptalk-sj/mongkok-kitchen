@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-27">
+  <link rel="stylesheet" href="styles.css?v=20261219-28">
 </head>
 <body>
   <div class="viewport-stage">
@@ -29,10 +29,6 @@
             <button type="button" class="status-pill status-pill-timer" id="topTimerPill" title="실행 중인 타이머 보기">
               <span class="status-pill-dot"></span>
               <span id="topTimerPillText">타이머 04:00</span>
-            </button>
-            <button type="button" class="status-pill status-pill-alarm" id="topAlarmPill" title="설정된 매일 알람 보기">
-              <span class="status-pill-dot"></span>
-              <span id="topAlarmPillText">알람 07:30</span>
             </button>
           </div>
         </div>
@@ -273,17 +269,12 @@
 
         <!-- RIGHT COLUMN (45%) -->
         <section class="col-right">
-          <!-- Right Top: Compact Timer & Alarm Card -->
+          <!-- Right Top: Multi-Timer Card -->
           <div id="timerAlarmAnchor" style="display:none;"></div>
           <div class="card timer-alarm-card" id="timerAlarmCard" title="숫자나 빈 영역을 터치하면 전체 화면으로 봅니다">
             <button type="button" class="timer-fs-close-btn" id="timerFsCloseBtn" aria-label="전체화면 닫기">✕ 닫기</button>
-            <!-- Apple Segmented Control -->
-            <div class="segmented-control" role="tablist">
-              <button type="button" class="seg-btn active" id="tabTimerBtn" role="tab" aria-selected="true">타이머</button>
-              <button type="button" class="seg-btn" id="tabAlarmBtn" role="tab" aria-selected="false">알람</button>
-            </div>
 
-            <!-- Timer Tab Panel -->
+            <!-- Timer Panel -->
             <div class="tab-panel active" id="timerPanel">
               <!-- Multi-Timer Slot Bar (up to 3 simultaneous timers) -->
               <div class="timer-slots-bar" id="timerSlotsBar" aria-label="멀티 타이머 목록"></div>
@@ -311,55 +302,6 @@
                   <button type="button" class="ctrl-btn ctrl-primary" id="timerStartPauseBtn">시작</button>
                   <button type="button" class="ctrl-btn ctrl-secondary" id="timerResetBtn">초기화</button>
                 </div>
-              </div>
-            </div>
-
-            <!-- Alarm Tab Panel -->
-            <div class="tab-panel" id="alarmPanel">
-              <div class="alarm-header-row">
-                <div class="alarm-title-group">
-                  <div class="alarm-label">매일 알람</div>
-                  <div class="alarm-status-text" id="alarmStatusText">알람 꺼짐</div>
-                </div>
-                <div class="alarm-header-actions">
-                  <button type="button" class="alarm-preview-btn" id="alarmPreviewBtn">
-                    <span class="alarm-preview-icon" aria-hidden="true">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                      </svg>
-                    </span>
-                    <span>미리듣기</span>
-                  </button>
-                  <label class="ios-switch" aria-label="매일 알람 켜기/끄기">
-                    <input type="checkbox" id="alarmToggleInput">
-                    <span class="ios-slider"></span>
-                  </label>
-                </div>
-              </div>
-
-              <div class="alarm-picker-box">
-                <button type="button" class="alarm-ampm-btn" id="alarmAmPmBtn">오전</button>
-
-                <div class="alarm-stepper">
-                  <button type="button" class="stepper-btn" id="alarmHourUp" aria-label="시간 증가">+</button>
-                  <div class="stepper-value" id="alarmHourVal">07</div>
-                  <button type="button" class="stepper-btn" id="alarmHourDown" aria-label="시간 감소">-</button>
-                </div>
-
-                <div class="alarm-colon">:</div>
-
-                <div class="alarm-stepper">
-                  <button type="button" class="stepper-btn" id="alarmMinUp" aria-label="분 증가">+</button>
-                  <div class="stepper-value" id="alarmMinVal">30</div>
-                  <button type="button" class="stepper-btn" id="alarmMinDown" aria-label="분 감소">-</button>
-                </div>
-              </div>
-
-              <div class="alarm-quick-row">
-                <button type="button" class="alarm-quick-btn" data-hour="7" data-min="0">아침 07:00</button>
-                <button type="button" class="alarm-quick-btn" data-hour="12" data-min="0">점심 12:00</button>
-                <button type="button" class="alarm-quick-btn" data-hour="18" data-min="30">저녁 18:30</button>
               </div>
             </div>
           </div>
@@ -587,16 +529,6 @@
           <button type="button" class="sound-opt-btn" data-sound="dingdong">클래식 딩동</button>
         </div>
       </div>
-
-      <div class="sound-section">
-        <div class="sound-section-title">매일 알람음</div>
-        <div class="sound-options-grid" id="alarmSoundOptions">
-          <button type="button" class="sound-opt-btn" data-sound="beep">주방 비프음</button>
-          <button type="button" class="sound-opt-btn active" data-sound="radar">아이폰 레이더</button>
-          <button type="button" class="sound-opt-btn" data-sound="chime">맑은 차임벨</button>
-          <button type="button" class="sound-opt-btn" data-sound="dingdong">클래식 딩동</button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -669,6 +601,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-27"></script>
+  <script src="app.js?v=20261219-28"></script>
 </body>
 </html>
