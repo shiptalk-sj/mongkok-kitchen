@@ -549,6 +549,27 @@ button:active {
   background: linear-gradient(155deg, #F2F9FF 0%, #E4F2FE 44%, #FFFFFF 100%);
 }
 
+/* Nighttime Weather Sky Themes (Auto from Open-Meteo is_day=0) */
+.weather-card.is-night.weather-theme-sunny {
+  background: -webkit-linear-gradient(155deg, #121D36 0%, #1F3259 45%, #2D4673 100%);
+  background: linear-gradient(155deg, #121D36 0%, #1F3259 45%, #2D4673 100%);
+}
+
+.weather-card.is-night.weather-theme-cloudy {
+  background: -webkit-linear-gradient(155deg, #1A2438 0%, #2A3954 48%, #3B4E6E 100%);
+  background: linear-gradient(155deg, #1A2438 0%, #2A3954 48%, #3B4E6E 100%);
+}
+
+.weather-card.is-night.weather-theme-rainy {
+  background: -webkit-linear-gradient(155deg, #132036 0%, #203452 48%, #2E476B 100%);
+  background: linear-gradient(155deg, #132036 0%, #203452 48%, #2E476B 100%);
+}
+
+.weather-card.is-night.weather-theme-snowy {
+  background: -webkit-linear-gradient(155deg, #172742 0%, #253E66 48%, #375785 100%);
+  background: linear-gradient(155deg, #172742 0%, #253E66 48%, #375785 100%);
+}
+
 /* Pure CSS Weather FX Layer */
 .weather-fx-layer {
   position: absolute;
@@ -573,11 +594,133 @@ button:active {
   transition: opacity 0.45s ease;
 }
 
-.weather-theme-sunny .fx-sunny,
+.weather-theme-sunny:not(.is-night) .fx-sunny,
+.weather-theme-sunny.is-night .fx-night-clear,
 .weather-theme-cloudy .fx-cloudy,
 .weather-theme-rainy .fx-rainy,
 .weather-theme-snowy .fx-snowy {
   opacity: 1;
+}
+
+/* Subtle faint stars also appear on cloudy night */
+.weather-theme-cloudy.is-night .fx-night-clear {
+  opacity: 0.42;
+}
+
+/* --- Clear Night Animation (Moon & Twinkling Stars) --- */
+.moon-glow {
+  position: absolute;
+  top: -38px;
+  right: -24px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: -webkit-radial-gradient(circle, rgba(255, 240, 175, 0.28) 0%, rgba(160, 195, 255, 0.1) 50%, rgba(255, 255, 255, 0) 72%);
+  background: radial-gradient(circle, rgba(255, 240, 175, 0.28) 0%, rgba(160, 195, 255, 0.1) 50%, rgba(255, 255, 255, 0) 72%);
+}
+
+.moon-crescent {
+  position: absolute;
+  top: 22px;
+  right: 40px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  box-shadow: -13px 7px 0 0 #FDE68A;
+  -webkit-transform: rotate(-18deg);
+  transform: rotate(-18deg);
+  opacity: 0.82;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+  -webkit-animation: starTwinkle 3.2s ease-in-out infinite;
+  animation: starTwinkle 3.2s ease-in-out infinite;
+}
+
+.st1  { top: 18px; left: 16%; width: 3px; height: 3px; -webkit-animation-delay: -0.4s; animation-delay: -0.4s; }
+.st2  { top: 44px; left: 28%; width: 2.5px; height: 2.5px; -webkit-animation-delay: -1.7s; animation-delay: -1.7s; }
+.st3  { top: 24px; left: 42%; width: 3.5px; height: 3.5px; -webkit-animation-delay: -0.9s; animation-delay: -0.9s; }
+.st4  { top: 62px; left: 53%; width: 2px; height: 2px; -webkit-animation-delay: -2.4s; animation-delay: -2.4s; }
+.st5  { top: 30px; left: 66%; width: 3px; height: 3px; -webkit-animation-delay: -1.2s; animation-delay: -1.2s; }
+.st6  { top: 78px; left: 74%; width: 2.5px; height: 2.5px; -webkit-animation-delay: -2.8s; animation-delay: -2.8s; }
+.st7  { top: 96px; left: 11%; width: 2.5px; height: 2.5px; -webkit-animation-delay: -0.6s; animation-delay: -0.6s; }
+.st8  { top: 108px; left: 37%; width: 2px; height: 2px; -webkit-animation-delay: -2.1s; animation-delay: -2.1s; }
+.st9  { top: 14px; left: 56%; width: 2px; height: 2px; -webkit-animation-delay: -1.5s; animation-delay: -1.5s; }
+.st10 { top: 88px; left: 86%; width: 3px; height: 3px; -webkit-animation-delay: -0.2s; animation-delay: -0.2s; }
+
+@-webkit-keyframes starTwinkle {
+  0%, 100% { opacity: 0.25; -webkit-transform: scale(0.85); }
+  50% { opacity: 0.95; -webkit-transform: scale(1.18); }
+}
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 0.95; transform: scale(1.18); }
+}
+
+/* Brighter raindrops, snowflakes, and clouds over dark night sky */
+.weather-card.is-night .cloud,
+.weather-card.is-night .cloud::before,
+.weather-card.is-night .cloud::after {
+  background-color: rgba(200, 218, 244, 0.22);
+}
+
+.weather-card.is-night .raindrop {
+  background: -webkit-linear-gradient(top, rgba(130, 200, 255, 0.08) 0%, rgba(160, 220, 255, 0.78) 100%);
+  background: linear-gradient(to bottom, rgba(130, 200, 255, 0.08) 0%, rgba(160, 220, 255, 0.78) 100%);
+}
+
+.weather-card.is-night .snowflake {
+  background-color: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 0 8px rgba(210, 235, 255, 0.95);
+}
+
+/* Night Mode Hero Typography & Frosted Surface Contrast */
+.weather-card.is-night .weather-loc-pin {
+  color: #64D2FF;
+}
+
+.weather-card.is-night .weather-loc-name {
+  color: #FFFFFF;
+}
+
+.weather-card.is-night .weather-condition-pill {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.26);
+  color: #FFFFFF;
+}
+
+.weather-card.is-night .fx-preview-btn {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #FFFFFF;
+}
+
+.weather-card.is-night .fx-preview-btn.is-previewing {
+  background-color: #0A84FF;
+  border-color: #0A84FF;
+  color: #FFFFFF;
+}
+
+.weather-card.is-night .weather-current-temp {
+  color: #FFFFFF;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+
+.weather-card.is-night .weather-meta-grid,
+.weather-card.is-night .daypart-card,
+.weather-card.is-night .aq-card,
+.weather-card.is-night .forecast-panel {
+  background-color: rgba(255, 255, 255, 0.88);
+  border-color: rgba(255, 255, 255, 0.92);
+}
+
+.weather-card.is-night .daypart-card.is-now {
+  background-color: rgba(235, 245, 255, 0.96);
+  border-color: #5AC8FA;
 }
 
 /* --- Sunny Animation --- */
@@ -1867,6 +2010,7 @@ button:active {
    ========================================================== */
 .weather-card.is-sleeping .sun-glow,
 .weather-card.is-sleeping .sun-rays,
+.weather-card.is-sleeping .star,
 .weather-card.is-sleeping .cloud,
 .weather-card.is-sleeping .raindrop,
 .weather-card.is-sleeping .snowflake {

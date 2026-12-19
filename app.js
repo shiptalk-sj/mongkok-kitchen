@@ -352,29 +352,32 @@
   var forecastList = $('forecastList');
 
   var FX_MODES = [
-    { key: 'sunny', label: '맑음' },
-    { key: 'cloudy', label: '흐림' },
-    { key: 'rainy', label: '비' },
-    { key: 'snowy', label: '눈' }
+    { key: 'sunny', night: false, label: '맑음(낮)' },
+    { key: 'sunny', night: true, label: '맑은 밤' },
+    { key: 'cloudy', night: false, label: '흐림' },
+    { key: 'rainy', night: true, label: '비' },
+    { key: 'snowy', night: true, label: '눈' }
   ];
   var liveWeatherTheme = 'sunny';
+  var liveIsNight = (new Date().getHours() >= 18 || new Date().getHours() < 6);
   var previewIndex = -1; // -1 = live weather
 
-  function applyWeatherTheme(themeKey) {
+  function applyWeatherTheme(themeKey, isNightFlag) {
+    var nightCls = isNightFlag ? ' is-night' : '';
     var sleepSuffix = isSleepMode ? ' is-sleeping' : '';
-    weatherCard.className = 'card weather-card weather-theme-' + themeKey + sleepSuffix;
+    weatherCard.className = 'card weather-card weather-theme-' + themeKey + nightCls + sleepSuffix;
   }
 
   fxPreviewBtn.addEventListener('click', function () {
     previewIndex += 1;
     if (previewIndex >= FX_MODES.length) {
       previewIndex = -1;
-      applyWeatherTheme(liveWeatherTheme);
+      applyWeatherTheme(liveWeatherTheme, liveIsNight);
       fxPreviewBtn.className = 'fx-preview-btn';
       fxPreviewBtn.textContent = '효과 미리보기';
     } else {
       var mode = FX_MODES[previewIndex];
-      applyWeatherTheme(mode.key);
+      applyWeatherTheme(mode.key, mode.night);
       fxPreviewBtn.className = 'fx-preview-btn is-previewing';
       fxPreviewBtn.textContent = '미리보기 · ' + mode.label;
     }
@@ -398,9 +401,18 @@
     return { label: '흐림', theme: 'cloudy', icon: 'cloudy' };
   }
 
-  function getWeatherIconSvg(iconType, size) {
+  function getWeatherIconSvg(iconType, size, isNight) {
     var s = size || 24;
     if (iconType === 'sunny') {
+      if (isNight) {
+        return (
+          '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none">' +
+          '<path d="M21.8 19.6A8.6 8.6 0 0 1 12.4 10.2a8.8 8.8 0 0 1 .9-3.9A9.2 9.2 0 1 0 25.7 18.7a8.8 8.8 0 0 1-3.9.9z" fill="#FDE047"/>' +
+          '<circle cx="22.5" cy="9.5" r="1.4" fill="#FEF08A"/>' +
+          '<circle cx="25.5" cy="13" r="1" fill="#FEF08A"/>' +
+          '</svg>'
+        );
+      }
       return (
         '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none">' +
         '<circle cx="16" cy="16" r="6.5" fill="#FF9500"/>' +
@@ -417,6 +429,14 @@
       );
     }
     if (iconType === 'partly') {
+      if (isNight) {
+        return (
+          '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none">' +
+          '<path d="M15.6 13.8A5.2 5.2 0 0 1 10.2 8.4a5.4 5.4 0 0 1 .5-2.3A5.6 5.6 0 1 0 17.9 13.3a5.4 5.4 0 0 1-2.3.5z" fill="#FDE047"/>' +
+          '<path d="M11 24.5h12.5a4.5 4.5 0 0 0 .8-8.93A6.2 6.2 0 0 0 12.2 14a4.8 4.8 0 0 0-1.2 10.5z" fill="#A6B7CE"/>' +
+          '</svg>'
+        );
+      }
       return (
         '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none">' +
         '<circle cx="12.5" cy="12" r="5" fill="#FF9500"/>' +
@@ -529,10 +549,10 @@
     }
 
     var slots = [
-      { key: 'morning', label: '오전', hours: [6, 7, 8, 9, 10, 11], repHour: 9, rangeText: '06-11시', isNow: nowHour >= 6 && nowHour <= 11 },
-      { key: 'afternoon', label: '오후', hours: [12, 13, 14, 15, 16, 17], repHour: 15, rangeText: '12-17시', isNow: nowHour >= 12 && nowHour <= 17 },
-      { key: 'evening', label: '저녁', hours: [18, 19, 20, 21], repHour: 19, rangeText: '18-21시', isNow: nowHour >= 18 && nowHour <= 21 },
-      { key: 'night', label: '밤', hours: [22, 23, 24, 25], repHour: 23, rangeText: '22-02시', isNow: nowHour >= 22 || nowHour <= 5 }
+      { key: 'morning', label: '오전', hours: [6, 7, 8, 9, 10, 11], repHour: 9, rangeText: '06-11시', isNightSlot: false, isNow: nowHour >= 6 && nowHour <= 11 },
+      { key: 'afternoon', label: '오후', hours: [12, 13, 14, 15, 16, 17], repHour: 15, rangeText: '12-17시', isNightSlot: false, isNow: nowHour >= 12 && nowHour <= 17 },
+      { key: 'evening', label: '저녁', hours: [18, 19, 20, 21], repHour: 19, rangeText: '18-21시', isNightSlot: true, isNow: nowHour >= 18 && nowHour <= 21 },
+      { key: 'night', label: '밤', hours: [22, 23, 24, 25], repHour: 23, rangeText: '22-02시', isNightSlot: true, isNow: nowHour >= 22 || nowHour <= 5 }
     ];
 
     var html = '';
@@ -582,7 +602,7 @@
         '</div>' +
         '<div class="daypart-bottom">' +
         '<div class="daypart-icon-temp">' +
-        '<span class="daypart-icon">' + getWeatherIconSvg(wInfo.icon, 20) + '</span>' +
+        '<span class="daypart-icon">' + getWeatherIconSvg(wInfo.icon, 20, slot.isNightSlot) + '</span>' +
         '<span class="daypart-temp">' + dispTemp + '°</span>' +
         '</div>' +
         '<span class="daypart-cond">' + shortCond + '</span>' +
@@ -641,7 +661,7 @@
       'https://api.open-meteo.com/v1/forecast' +
       '?latitude=' + LAT +
       '&longitude=' + LON +
-      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day' +
       '&hourly=temperature_2m,weather_code,precipitation_probability' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min' +
       '&timezone=Asia%2FSeoul' +
@@ -673,12 +693,18 @@
           var cur = fData.current;
           var wInfo = mapWmoCode(cur.weather_code);
           liveWeatherTheme = wInfo.theme;
+          if (typeof cur.is_day === 'number') {
+            liveIsNight = (cur.is_day === 0);
+          } else {
+            var curH = new Date().getHours();
+            liveIsNight = (curH >= 18 || curH < 6);
+          }
           if (previewIndex === -1) {
-            applyWeatherTheme(liveWeatherTheme);
+            applyWeatherTheme(liveWeatherTheme, liveIsNight);
           }
 
-          weatherConditionText.textContent = wInfo.label;
-          weatherMainIcon.innerHTML = getWeatherIconSvg(wInfo.icon, 48);
+          weatherConditionText.textContent = (liveIsNight ? '밤 · ' : '낮 · ') + wInfo.label;
+          weatherMainIcon.innerHTML = getWeatherIconSvg(wInfo.icon, 46, liveIsNight);
           var roundedTemp = Math.round(cur.temperature_2m);
           weatherCurrentTemp.textContent = roundedTemp + '°';
           if (sleepWeatherEl) {
