@@ -248,6 +248,19 @@
   var WEEKDAYS_FULL = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
   var WEEKDAYS_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
 
+  var clockCard = $('clockCard');
+  var clockFsOverlay = $('clockFsOverlay');
+  var clockFsCloseBtn = $('clockFsCloseBtn');
+  var clockFsDateEl = $('clockFsDate');
+  var clockFsWeekdayEl = $('clockFsWeekday');
+  var clockFsAmPmEl = $('clockFsAmPm');
+  var clockFsHMEl = $('clockFsHM');
+  var clockFsSecEl = $('clockFsSec');
+  var clockFsNyAmPmEl = $('clockFsNyAmPm');
+  var clockFsNyHMEl = $('clockFsNyHM');
+  var clockFsNyDateEl = $('clockFsNyDate');
+  var isClockFsOpen = false;
+
   var dateYearEl = $('dateYear');
   var dateMonthDayEl = $('dateMonthDay');
   var weekdayBadgeEl = $('weekdayBadge');
@@ -331,6 +344,12 @@
     if (nyAmPmEl) nyAmPmEl.textContent = nyIsPM ? '오후' : '오전';
     nyHMEl.textContent = pad2(nyHour12) + ':' + pad2(nyMin);
     if (nyDateEl) nyDateEl.textContent = nyMonth + '월 ' + nyDay + '일 (' + nyWeekdayKo + ')';
+
+    if (clockFsNyHMEl) {
+      clockFsNyAmPmEl.textContent = nyIsPM ? '오후' : '오전';
+      clockFsNyHMEl.textContent = pad2(nyHour12) + ':' + pad2(nyMin);
+      clockFsNyDateEl.textContent = nyMonth + '월 ' + nyDay + '일 (' + nyWeekdayKo + ')';
+    }
   }
 
   function updateClock() {
@@ -365,6 +384,15 @@
     timeHMEl.textContent = pad2(hours12) + ':' + pad2(minutes);
     timeSecEl.textContent = pad2(seconds);
 
+    if (clockFsHMEl) {
+      clockFsDateEl.textContent = year + '년 ' + month + '월 ' + day + '일';
+      clockFsWeekdayEl.textContent = WEEKDAYS_FULL[dayIdx];
+      clockFsWeekdayEl.className = weekdayBadgeEl.className + ' clock-fs-weekday';
+      clockFsAmPmEl.textContent = isPM ? '오후' : '오전';
+      clockFsHMEl.textContent = pad2(hours12) + ':' + pad2(minutes);
+      clockFsSecEl.textContent = pad2(seconds);
+    }
+
     updateNewYorkClock(now);
 
     if (sleepDateEl) {
@@ -386,6 +414,9 @@
   var WEATHER_REFRESH_MS = 30 * 60 * 1000;
 
   var weatherCard = $('weatherCard');
+  var weatherCardAnchor = $('weatherCardAnchor');
+  var weatherCloseBtn = $('weatherCloseBtn');
+  var isWeatherFsOpen = false;
   var fxPreviewBtn = $('fxPreviewBtn');
   var weatherSyncStatus = $('weatherSyncStatus');
   var weatherConditionText = $('weatherConditionText');
@@ -418,9 +449,14 @@
 
   function applyWeatherTheme(themeKey, isNightFlag) {
     var nightCls = isNightFlag ? ' is-night' : '';
+    var expandedCls = isWeatherFsOpen ? ' is-expanded' : '';
     var sleepSuffix = isSleepMode ? ' is-sleeping' : '';
-    weatherCard.className = 'card weather-card weather-theme-' + themeKey + nightCls + sleepSuffix;
+    weatherCard.className = 'card weather-card weather-theme-' + themeKey + nightCls + expandedCls + sleepSuffix;
     var rootEl = document.documentElement;
+    var metaTheme = $('metaThemeColor');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isNightFlag ? '#0D1320' : '#F5F5F7');
+    }
     if (document.body) {
       if (isNightFlag) {
         if (document.body.className.indexOf('is-night-mode') === -1) {
@@ -438,7 +474,8 @@
     }
   }
 
-  fxPreviewBtn.addEventListener('click', function () {
+  fxPreviewBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
     previewIndex += 1;
     if (previewIndex >= FX_MODES.length) {
       previewIndex = -1;
@@ -838,8 +875,79 @@
   var ringStopBtn = $('ringStopBtn');
   var isRinging = false;
 
+  function openClockFullscreen() {
+    if (!clockFsOverlay) return;
+    isClockFsOpen = true;
+    clockFsOverlay.className = 'clock-fs-overlay visible';
+    clockFsOverlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeClockFullscreen() {
+    if (!isClockFsOpen || !clockFsOverlay) return;
+    isClockFsOpen = false;
+    clockFsOverlay.className = 'clock-fs-overlay';
+    clockFsOverlay.setAttribute('aria-hidden', 'true');
+  }
+
+  function openWeatherFullscreen() {
+    if (!weatherCard || isWeatherFsOpen) return;
+    isWeatherFsOpen = true;
+    // Move out of transformed .pages-track so position:fixed covers full 1024x768 viewport
+    document.body.appendChild(weatherCard);
+    if (weatherCard.className.indexOf('is-expanded') === -1) {
+      weatherCard.className += ' is-expanded';
+    }
+  }
+
+  function closeWeatherFullscreen() {
+    if (!weatherCard || !isWeatherFsOpen) return;
+    isWeatherFsOpen = false;
+    weatherCard.className = weatherCard.className.replace(/\s*is-expanded/g, '');
+    if (weatherCardAnchor && weatherCardAnchor.parentNode) {
+      weatherCardAnchor.parentNode.insertBefore(weatherCard, weatherCardAnchor.nextSibling);
+    }
+  }
+
+  if (clockCard) {
+    clockCard.addEventListener('click', function () {
+      openClockFullscreen();
+    });
+  }
+
+  if (clockFsCloseBtn) {
+    clockFsCloseBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeClockFullscreen();
+    });
+  }
+
+  if (clockFsOverlay) {
+    clockFsOverlay.addEventListener('click', function (e) {
+      if (e.target === clockFsOverlay) {
+        closeClockFullscreen();
+      }
+    });
+  }
+
+  if (weatherCard) {
+    weatherCard.addEventListener('click', function () {
+      if (!isWeatherFsOpen) {
+        openWeatherFullscreen();
+      }
+    });
+  }
+
+  if (weatherCloseBtn) {
+    weatherCloseBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeWeatherFullscreen();
+    });
+  }
+
   function triggerAlarmOverlay(title, subtitle, soundKind) {
     exitSleepMode();
+    closeClockFullscreen();
+    closeWeatherFullscreen();
     isRinging = true;
     ringTitle.textContent = title;
     ringSubtitle.textContent = subtitle;
@@ -2089,7 +2197,7 @@
   var swipeTracking = false;
 
   function onSwipeStart(e) {
-    if (isSleepMode || isRinging || isLightboxOpen) return;
+    if (isSleepMode || isRinging || isLightboxOpen || isClockFsOpen || isWeatherFsOpen) return;
     // Do not hijack pan/scroll when schedule PDF image is zoomed in
     if (activePageIndex === 1 && scheduleZoom > 1.02 && e.currentTarget === pagesViewport) return;
     if (!e.touches || e.touches.length !== 1) return;

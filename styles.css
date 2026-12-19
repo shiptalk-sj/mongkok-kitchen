@@ -471,6 +471,7 @@ button:active {
   flex-direction: row;
   -webkit-align-items: center;
   align-items: center;
+  cursor: pointer;
 }
 
 .clock-date-pane {
@@ -675,6 +676,7 @@ button:active {
   display: flex;
   -webkit-flex-direction: column;
   flex-direction: column;
+  cursor: pointer;
   -webkit-transition: background 0.45s ease;
   transition: background 0.45s ease;
 }
@@ -844,7 +846,43 @@ button:active {
   color: #FFFFFF;
 }
 
-.weather-card.is-night .fx-preview-btn {
+.weather-card.is-night .weather-hero-actions {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.weather-close-btn {
+  display: none;
+  height: 36px;
+  padding: 0 16px;
+  margin-left: 10px;
+  border-radius: 18px;
+  background-color: rgba(29, 29, 31, 0.12);
+  color: #1D1D1F;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.weather-card.is-night .weather-close-btn {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #FFFFFF;
+}
+
+.weather-lower-split {
+  -webkit-flex: 1;
+  flex: 1;
+  min-height: 0;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.fx-preview-btn {
   background-color: rgba(255, 255, 255, 0.16);
   border-color: rgba(255, 255, 255, 0.3);
   color: #FFFFFF;
@@ -1173,6 +1211,42 @@ button:active {
   border: 1px solid rgba(255, 255, 255, 0.78);
   padding: 3px 9px;
   border-radius: 999px;
+}
+
+.weather-hero-actions {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.weather-close-btn {
+  display: none;
+  height: 36px;
+  padding: 0 16px;
+  margin-left: 10px;
+  border-radius: 18px;
+  background-color: rgba(29, 29, 31, 0.12);
+  color: #1D1D1F;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.weather-card.is-night .weather-close-btn {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #FFFFFF;
+}
+
+.weather-lower-split {
+  -webkit-flex: 1;
+  flex: 1;
+  min-height: 0;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
 }
 
 .fx-preview-btn {
@@ -2763,6 +2837,436 @@ button:active {
 }
 
 /* ==========================================================
+   Fullscreen Clock Overlay (Date + Giant Seoul Time + NY)
+   ========================================================== */
+.clock-fs-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9350;
+  background: -webkit-linear-gradient(145deg, #F4F6FA 0%, #FFFFFF 52%, #EEF3FA 100%);
+  background: linear-gradient(145deg, #F4F6FA 0%, #FFFFFF 52%, #EEF3FA 100%);
+  color: #1D1D1F;
+  display: none;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  padding: 36px;
+}
+
+.clock-fs-overlay.visible {
+  display: -webkit-flex;
+  display: flex;
+}
+
+.clock-fs-close-btn {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  z-index: 2;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 20px;
+  background-color: rgba(0, 0, 0, 0.07);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: #1D1D1F;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.clock-fs-inner {
+  width: 100%;
+  max-width: 920px;
+  text-align: center;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+}
+
+.clock-fs-date-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.clock-fs-date {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: #1D1D1F;
+  margin-right: 16px;
+}
+
+.clock-fs-weekday {
+  font-size: 22px;
+  padding: 7px 20px;
+}
+
+.clock-fs-seoul {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 42px;
+}
+
+.clock-fs-ampm-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.clock-fs-city {
+  font-size: 24px;
+  font-weight: 700;
+  color: #8E8E93;
+  margin-right: 10px;
+}
+
+.clock-fs-ampm {
+  font-size: 28px;
+  font-weight: 800;
+  color: #007AFF;
+}
+
+.clock-fs-digits {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
+.clock-fs-hm {
+  font-size: 168px;
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -6px;
+  color: #1D1D1F;
+}
+
+.clock-fs-sec {
+  font-size: 56px;
+  font-weight: 600;
+  color: #8E8E93;
+  margin-left: 14px;
+  width: 78px;
+  text-align: left;
+}
+
+.clock-fs-ny-card {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+  -webkit-justify-content: center;
+  justify-content: center;
+  padding: 18px 34px;
+  border-radius: 26px;
+  background-color: rgba(242, 245, 252, 0.92);
+  border: 1px solid rgba(0, 122, 255, 0.16);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+}
+
+.clock-fs-ny-city {
+  font-size: 22px;
+  font-weight: 800;
+  color: #5856D6;
+  margin-right: 14px;
+}
+
+.clock-fs-ny-ampm {
+  font-size: 22px;
+  font-weight: 700;
+  color: #6E6E73;
+  margin-right: 10px;
+}
+
+.clock-fs-ny-hm {
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  color: #1D1D1F;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-fs-ny-sep {
+  font-size: 24px;
+  color: #C7C7CC;
+  margin: 0 16px;
+}
+
+.clock-fs-ny-date {
+  font-size: 22px;
+  font-weight: 600;
+  color: #6E6E73;
+}
+
+/* ==========================================================
+   Fullscreen Expanded Weather Card (1024x768 Full-Bleed Sky)
+   ========================================================== */
+.weather-card.is-expanded {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9360;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  border: none;
+  margin: 0;
+  cursor: default;
+}
+
+.weather-card.is-expanded .weather-fx-layer {
+  border-radius: 0;
+}
+
+.weather-card.is-expanded .weather-content {
+  padding: 24px 32px 26px 32px;
+  max-width: 1024px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.weather-card.is-expanded .weather-close-btn {
+  display: inline-block;
+}
+
+.weather-card.is-expanded .fx-preview-btn {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  font-size: 13.5px;
+}
+
+.weather-card.is-expanded .weather-hero {
+  margin-bottom: 16px;
+}
+
+.weather-card.is-expanded .weather-hero-top {
+  margin-bottom: 12px;
+}
+
+.weather-card.is-expanded .weather-loc-name {
+  font-size: 23px;
+  margin-right: 12px;
+}
+
+.weather-card.is-expanded .weather-condition-pill {
+  font-size: 14.5px;
+  padding: 5px 14px;
+}
+
+.weather-card.is-expanded .weather-main-icon {
+  width: 78px;
+  height: 78px;
+  margin-right: 18px;
+}
+
+.weather-card.is-expanded .weather-main-icon svg {
+  width: 74px;
+  height: 74px;
+}
+
+.weather-card.is-expanded .weather-current-temp {
+  font-size: 82px;
+  letter-spacing: -3px;
+}
+
+.weather-card.is-expanded .weather-meta-grid {
+  width: 390px;
+  padding: 12px 18px;
+  border-radius: 20px;
+}
+
+.weather-card.is-expanded .weather-meta-item {
+  padding: 5px 8px;
+}
+
+.weather-card.is-expanded .meta-label {
+  font-size: 14px;
+}
+
+.weather-card.is-expanded .meta-value {
+  font-size: 16px;
+}
+
+/* Fullscreen Today Time-of-Day Row */
+.weather-card.is-expanded .daypart-row {
+  margin-bottom: 16px;
+}
+
+.weather-card.is-expanded .daypart-card {
+  padding: 13px 16px;
+  border-radius: 18px;
+  margin-right: 12px;
+}
+
+.weather-card.is-expanded .daypart-card:last-child {
+  margin-right: 0;
+}
+
+.weather-card.is-expanded .daypart-top {
+  margin-bottom: 8px;
+}
+
+.weather-card.is-expanded .daypart-label {
+  font-size: 14.5px;
+}
+
+.weather-card.is-expanded .daypart-sub {
+  font-size: 13px;
+}
+
+.weather-card.is-expanded .daypart-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.weather-card.is-expanded .daypart-temp {
+  font-size: 24px;
+}
+
+.weather-card.is-expanded .daypart-cond {
+  font-size: 13.5px;
+  max-width: 72px;
+}
+
+/* Fullscreen Lower 2-Column Split (Air Quality Left 36% : 7-Day Forecast Right 64%) */
+.weather-card.is-expanded .weather-lower-split {
+  -webkit-flex-direction: row;
+  flex-direction: row;
+}
+
+.weather-card.is-expanded .air-quality-panel {
+  width: 35%;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  margin-bottom: 0;
+  margin-right: 14px;
+}
+
+.weather-card.is-expanded .aq-card {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 18px 20px;
+  border-radius: 20px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+
+.weather-card.is-expanded .aq-card-left {
+  margin-bottom: 12px;
+}
+
+.weather-card.is-expanded .aq-header {
+  margin-bottom: 10px;
+}
+
+.weather-card.is-expanded .aq-title {
+  font-size: 16px;
+}
+
+.weather-card.is-expanded .aq-sub {
+  font-size: 13px;
+}
+
+.weather-card.is-expanded .aq-badge {
+  font-size: 13px;
+  padding: 4px 12px;
+}
+
+.weather-card.is-expanded .aq-value-row {
+  margin-bottom: 12px;
+}
+
+.weather-card.is-expanded .aq-value {
+  font-size: 38px;
+}
+
+.weather-card.is-expanded .aq-unit {
+  font-size: 14px;
+}
+
+.weather-card.is-expanded .aq-bar-track {
+  height: 10px;
+}
+
+.weather-card.is-expanded .forecast-panel {
+  -webkit-flex: 1;
+  flex: 1;
+  padding: 16px 22px 14px 22px;
+  border-radius: 20px;
+}
+
+.weather-card.is-expanded .forecast-header {
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+}
+
+.weather-card.is-expanded .forecast-title {
+  font-size: 16px;
+}
+
+.weather-card.is-expanded .forecast-legend {
+  font-size: 13px;
+}
+
+.weather-card.is-expanded .forecast-row {
+  height: 44px;
+}
+
+.weather-card.is-expanded .fc-day {
+  width: 74px;
+  font-size: 17px;
+}
+
+.weather-card.is-expanded .fc-icon {
+  width: 44px;
+  margin-right: 16px;
+}
+
+.weather-card.is-expanded .fc-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.weather-card.is-expanded .fc-min,
+.weather-card.is-expanded .fc-max {
+  width: 48px;
+  font-size: 17px;
+}
+
+.weather-card.is-expanded .fc-bar-wrap {
+  height: 9px;
+  margin-right: 14px;
+}
+
+/* ==========================================================
    Fullscreen Photo Lightbox Viewer (Edge-to-Edge Maximum Size)
    ========================================================== */
 .photo-lightbox {
@@ -3760,4 +4264,47 @@ body.is-night-mode .schedule-table th {
 body.is-night-mode .schedule-table td:first-child {
   background-color: rgba(255, 255, 255, 0.06);
   color: #64D2FF;
+}
+
+/* Fullscreen Clock Overlay in Night Mode */
+body.is-night-mode .clock-fs-overlay {
+  background: -webkit-linear-gradient(145deg, #0A0E17 0%, #111829 52%, #0D1322 100%);
+  background: linear-gradient(145deg, #0A0E17 0%, #111829 52%, #0D1322 100%);
+  color: #FFFFFF;
+}
+
+body.is-night-mode .clock-fs-close-btn {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+}
+
+body.is-night-mode .clock-fs-date,
+body.is-night-mode .clock-fs-hm,
+body.is-night-mode .clock-fs-ny-hm {
+  color: #FFFFFF;
+}
+
+body.is-night-mode .clock-fs-city,
+body.is-night-mode .clock-fs-sec,
+body.is-night-mode .clock-fs-ny-ampm,
+body.is-night-mode .clock-fs-ny-date {
+  color: rgba(235, 235, 245, 0.6);
+}
+
+body.is-night-mode .clock-fs-ampm {
+  color: #64D2FF;
+}
+
+body.is-night-mode .clock-fs-ny-card {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(100, 210, 255, 0.2);
+}
+
+body.is-night-mode .clock-fs-ny-city {
+  color: #A5A3FF;
+}
+
+body.is-night-mode .clock-fs-ny-sep {
+  color: rgba(255, 255, 255, 0.25);
 }

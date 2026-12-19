@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="theme-color" id="metaThemeColor" content="#0D1320">
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-19">
+  <link rel="stylesheet" href="styles.css?v=20261219-20">
 </head>
 <body>
   <div class="viewport-stage">
@@ -75,7 +76,7 @@
         <!-- LEFT COLUMN (55%) -->
         <section class="col-left">
           <!-- Left Top: Date & Time Card (Seoul + New York) -->
-          <div class="card clock-card">
+          <div class="card clock-card" id="clockCard" title="터치하면 전체 화면 시계로 봅니다">
             <div class="clock-date-pane">
               <div class="date-year" id="dateYear">2026년</div>
               <div class="date-main-row">
@@ -106,8 +107,10 @@
             </div>
           </div>
 
+          <!-- Anchor to restore Weather Card after fullscreen close -->
+          <div id="weatherCardAnchor" style="display: none;"></div>
           <!-- Left Bottom: Animated Weather + Air Quality + 7-Day Forecast Card -->
-          <div class="card weather-card weather-theme-sunny" id="weatherCard">
+          <div class="card weather-card weather-theme-sunny" id="weatherCard" title="터치하면 전체 화면 날씨로 봅니다">
             <!-- Pure CSS Weather Animation Layer -->
             <div class="weather-fx-layer" id="weatherFxLayer" aria-hidden="true">
               <!-- Sunny FX (Daytime) -->
@@ -183,7 +186,10 @@
                     <span class="weather-loc-name">서울 서초구</span>
                     <span class="weather-condition-pill" id="weatherConditionText">불러오는 중</span>
                   </div>
-                  <button type="button" class="fx-preview-btn" id="fxPreviewBtn">효과 미리보기</button>
+                  <div class="weather-hero-actions">
+                    <button type="button" class="fx-preview-btn" id="fxPreviewBtn">효과 미리보기</button>
+                    <button type="button" class="weather-close-btn" id="weatherCloseBtn" aria-label="전체 화면 날씨 닫기">✕ 닫기</button>
+                  </div>
                 </div>
 
                 <div class="weather-hero-main">
@@ -217,45 +223,48 @@
                 <!-- Populated dynamically by JS -->
               </div>
 
-              <!-- 3. Air Quality Section -->
-              <div class="air-quality-panel">
-                <div class="aq-card aq-card-left">
-                  <div class="aq-header">
-                    <span class="aq-title">미세먼지 <span class="aq-sub">PM10</span></span>
-                    <span class="aq-badge aq-good" id="pm10Badge">--</span>
+              <!-- 3 & 4. Lower Split (Stacked in card, 2-Column in fullscreen) -->
+              <div class="weather-lower-split">
+                <!-- 3. Air Quality Section -->
+                <div class="air-quality-panel">
+                  <div class="aq-card aq-card-left">
+                    <div class="aq-header">
+                      <span class="aq-title">미세먼지 <span class="aq-sub">PM10</span></span>
+                      <span class="aq-badge aq-good" id="pm10Badge">--</span>
+                    </div>
+                    <div class="aq-value-row">
+                      <span class="aq-value" id="pm10Value">--</span>
+                      <span class="aq-unit">µg/m³</span>
+                    </div>
+                    <div class="aq-bar-track">
+                      <div class="aq-bar-fill aq-good" id="pm10Bar" style="width: 10%;"></div>
+                    </div>
                   </div>
-                  <div class="aq-value-row">
-                    <span class="aq-value" id="pm10Value">--</span>
-                    <span class="aq-unit">µg/m³</span>
-                  </div>
-                  <div class="aq-bar-track">
-                    <div class="aq-bar-fill aq-good" id="pm10Bar" style="width: 10%;"></div>
+
+                  <div class="aq-card aq-card-right">
+                    <div class="aq-header">
+                      <span class="aq-title">초미세먼지 <span class="aq-sub">PM2.5</span></span>
+                      <span class="aq-badge aq-good" id="pm25Badge">--</span>
+                    </div>
+                    <div class="aq-value-row">
+                      <span class="aq-value" id="pm25Value">--</span>
+                      <span class="aq-unit">µg/m³</span>
+                    </div>
+                    <div class="aq-bar-track">
+                      <div class="aq-bar-fill aq-good" id="pm25Bar" style="width: 10%;"></div>
+                    </div>
                   </div>
                 </div>
 
-                <div class="aq-card aq-card-right">
-                  <div class="aq-header">
-                    <span class="aq-title">초미세먼지 <span class="aq-sub">PM2.5</span></span>
-                    <span class="aq-badge aq-good" id="pm25Badge">--</span>
+                <!-- 4. 7-Day Weekly Forecast -->
+                <div class="forecast-panel">
+                  <div class="forecast-header">
+                    <span class="forecast-title">7일 주간 예보</span>
+                    <span class="forecast-legend">최저 · 기온 분포 · 최고</span>
                   </div>
-                  <div class="aq-value-row">
-                    <span class="aq-value" id="pm25Value">--</span>
-                    <span class="aq-unit">µg/m³</span>
+                  <div class="forecast-list" id="forecastList">
+                    <!-- Populated dynamically by JS -->
                   </div>
-                  <div class="aq-bar-track">
-                    <div class="aq-bar-fill aq-good" id="pm25Bar" style="width: 10%;"></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 3. 7-Day Weekly Forecast -->
-              <div class="forecast-panel">
-                <div class="forecast-header">
-                  <span class="forecast-title">7일 주간 예보</span>
-                  <span class="forecast-legend">최저 · 기온 분포 · 최고</span>
-                </div>
-                <div class="forecast-list" id="forecastList">
-                  <!-- Populated dynamically by JS -->
                 </div>
               </div>
             </div>
@@ -482,6 +491,34 @@
     </div>
   </div>
 
+  <!-- Fullscreen Clock Overlay (Date + Giant Seoul Time + New York World Clock) -->
+  <div class="clock-fs-overlay" id="clockFsOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <button type="button" class="clock-fs-close-btn" id="clockFsCloseBtn" aria-label="전체 화면 시계 닫기">✕ 닫기</button>
+    <div class="clock-fs-inner">
+      <div class="clock-fs-date-row">
+        <span class="clock-fs-date" id="clockFsDate">2026년 12월 19일</span>
+        <span class="weekday-badge clock-fs-weekday" id="clockFsWeekday">토요일</span>
+      </div>
+      <div class="clock-fs-seoul">
+        <div class="clock-fs-ampm-row">
+          <span class="clock-fs-city">서울</span>
+          <span class="clock-fs-ampm" id="clockFsAmPm">오후</span>
+        </div>
+        <div class="clock-fs-digits">
+          <span class="clock-fs-hm" id="clockFsHM">11:40</span>
+          <span class="clock-fs-sec" id="clockFsSec">00</span>
+        </div>
+      </div>
+      <div class="clock-fs-ny-card">
+        <span class="clock-fs-ny-city">뉴욕</span>
+        <span class="clock-fs-ny-ampm" id="clockFsNyAmPm">오전</span>
+        <span class="clock-fs-ny-hm" id="clockFsNyHM">09:40</span>
+        <span class="clock-fs-ny-sep">·</span>
+        <span class="clock-fs-ny-date" id="clockFsNyDate">12월 19일 (토)</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Fullscreen Photo Lightbox Viewer (Edge-to-Edge Maximum Size) -->
   <div class="photo-lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="lightbox-body" id="lightboxBody">
@@ -546,6 +583,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-19"></script>
+  <script src="app.js?v=20261219-20"></script>
 </body>
 </html>
