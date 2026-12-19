@@ -246,24 +246,15 @@ button:active {
   -webkit-align-items: center;
   align-items: center;
   height: 32px;
-  padding: 0 12px;
+  padding: 0 11px;
   border-radius: 16px;
   background-color: #FFFFFF;
-  color: #007AFF;
+  color: #3A3A3C;
   font-size: 12px;
   font-weight: 600;
-  border: 1px solid rgba(0, 122, 255, 0.22);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
   white-space: nowrap;
-  -webkit-transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.sound-btn.sound-enabled {
-  background-color: #34C759;
-  color: #FFFFFF;
-  border-color: #34C759;
-  box-shadow: 0 2px 8px rgba(52, 199, 89, 0.32);
 }
 
 .sound-btn-icon {
@@ -271,7 +262,8 @@ button:active {
   display: flex;
   -webkit-align-items: center;
   align-items: center;
-  margin-right: 6px;
+  margin-right: 5px;
+  color: #007AFF;
 }
 
 /* ==========================================================
@@ -4631,15 +4623,13 @@ body.is-night-mode .refresh-btn-icon {
 }
 
 body.is-night-mode .sound-btn {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #64D2FF;
-  border-color: rgba(100, 210, 255, 0.3);
+  background-color: rgba(255, 255, 255, 0.09);
+  color: #E5E5EA;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
-body.is-night-mode .sound-btn.sound-enabled {
-  background-color: #30D158;
-  color: #FFFFFF;
-  border-color: #30D158;
+body.is-night-mode .sound-btn-icon {
+  color: #64D2FF;
 }
 
 /* Elevated Dark Cards (Clock, Timer/Alarm, Photo Frame) */

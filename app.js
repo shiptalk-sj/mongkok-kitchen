@@ -283,8 +283,6 @@
 
   function setSoundButtonEnabled() {
     soundUnlocked = true;
-    soundToggleBtn.className = 'sound-btn sound-enabled';
-    soundBtnLabel.textContent = '소리';
   }
 
   function unlockAudioOnFirstGesture() {
