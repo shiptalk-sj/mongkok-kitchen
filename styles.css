@@ -3027,6 +3027,62 @@ button:active {
   border: 1px solid rgba(255, 59, 48, 0.22);
 }
 
+.sound-modal-card {
+  width: 500px;
+  max-width: 92%;
+  background-color: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 26px;
+  padding: 20px 22px 18px 22px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+}
+
+.sound-section {
+  margin-bottom: 16px;
+}
+
+.sound-section:last-child {
+  margin-bottom: 4px;
+}
+
+.sound-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #3A3A3C;
+  margin-bottom: 8px;
+}
+
+.sound-options-grid {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin-right: -8px;
+}
+
+.sound-opt-btn {
+  width: calc(50% - 8px);
+  height: 44px;
+  margin-right: 8px;
+  margin-bottom: 8px;
+  border-radius: 13px;
+  background-color: #F2F2F7;
+  color: #3A3A3C;
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1.5px solid transparent;
+  -webkit-transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.sound-opt-btn.active {
+  background-color: #EEF5FF;
+  color: #007AFF;
+  border-color: #007AFF;
+}
+
 /* ==========================================================
    Fullscreen Clock Overlay (Date + Giant Seoul Time + NY)
    ========================================================== */
@@ -4358,9 +4414,25 @@ body.is-night-mode .status-pill-alarm .status-pill-dot {
 }
 
 body.is-night-mode .schedule-card,
-body.is-night-mode .schedule-modal-card {
+body.is-night-mode .schedule-modal-card,
+body.is-night-mode .sound-modal-card {
   background-color: rgba(28, 33, 46, 0.94);
   border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.is-night-mode .sound-section-title {
+  color: #FFFFFF;
+}
+
+body.is-night-mode .sound-opt-btn {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #E5E5EA;
+}
+
+body.is-night-mode .sound-opt-btn.active {
+  background-color: rgba(10, 132, 255, 0.24);
+  color: #64D2FF;
+  border-color: #0A84FF;
 }
 
 body.is-night-mode .schedule-card-header {

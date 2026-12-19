@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-21">
+  <link rel="stylesheet" href="styles.css?v=20261219-22">
 </head>
 <body>
   <div class="viewport-stage">
@@ -55,15 +55,15 @@
             </span>
             <span>새로고침</span>
           </button>
-          <button type="button" class="sound-btn" id="soundToggleBtn" aria-label="알람 소리 켜기 및 테스트">
+          <button type="button" class="sound-btn" id="soundToggleBtn" aria-label="타이머 및 알람 소리 설정" title="타이머 · 알람 소리 선택">
             <span class="sound-btn-icon" id="soundBtnIcon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <line x1="23" y1="9" x2="17" y2="15"></line>
-                <line x1="17" y1="9" x2="23" y2="15"></line>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
               </svg>
             </span>
-            <span class="sound-btn-label" id="soundBtnLabel">알람 소리 켜기 / 테스트</span>
+            <span class="sound-btn-label" id="soundBtnLabel">소리</span>
           </button>
         </div>
       </header>
@@ -551,6 +551,39 @@
     </div>
   </div>
 
+  <!-- Sound Selection Frosted Glass Modal (Timer & Daily Alarm Sounds) -->
+  <div class="schedule-modal-sheet" id="soundModalSheet" role="dialog" aria-hidden="true">
+    <div class="sound-modal-card">
+      <div class="photo-mgr-header">
+        <div>
+          <div class="photo-mgr-title">소리 설정</div>
+          <div class="photo-mgr-sub">항목을 누르면 바로 미리듣기 후 자동 저장됩니다</div>
+        </div>
+        <button type="button" class="voice-close-btn" id="soundModalCloseBtn" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="sound-section">
+        <div class="sound-section-title">타이머 종료음</div>
+        <div class="sound-options-grid" id="timerSoundOptions">
+          <button type="button" class="sound-opt-btn active" data-sound="beep">주방 비프음</button>
+          <button type="button" class="sound-opt-btn" data-sound="radar">아이폰 레이더</button>
+          <button type="button" class="sound-opt-btn" data-sound="chime">맑은 차임벨</button>
+          <button type="button" class="sound-opt-btn" data-sound="dingdong">클래식 딩동</button>
+        </div>
+      </div>
+
+      <div class="sound-section">
+        <div class="sound-section-title">매일 알람음</div>
+        <div class="sound-options-grid" id="alarmSoundOptions">
+          <button type="button" class="sound-opt-btn" data-sound="beep">주방 비프음</button>
+          <button type="button" class="sound-opt-btn active" data-sound="radar">아이폰 레이더</button>
+          <button type="button" class="sound-opt-btn" data-sound="chime">맑은 차임벨</button>
+          <button type="button" class="sound-opt-btn" data-sound="dingdong">클래식 딩동</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Feedback Banner -->
   <div class="voice-toast" id="voiceToast" aria-live="polite"></div>
 
@@ -620,6 +653,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-21"></script>
+  <script src="app.js?v=20261219-22"></script>
 </body>
 </html>

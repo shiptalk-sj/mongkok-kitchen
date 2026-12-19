@@ -26,14 +26,44 @@
   /* ----------------------------------------------------------
      1. Web Audio Engine (iOS Safari Unlock + Alarm Melody)
      ---------------------------------------------------------- */
+  var SOUND_STORAGE_KEY = 'kitchen_dashboard_sound_v1';
   var audioCtx = null;
   var soundUnlocked = false;
   var alarmSoundInterval = null;
+  var soundPrefs = {
+    timer: 'beep',
+    alarm: 'radar'
+  };
 
   var refreshBtn = $('refreshBtn');
   var soundToggleBtn = $('soundToggleBtn');
   var soundBtnIcon = $('soundBtnIcon');
   var soundBtnLabel = $('soundBtnLabel');
+  var soundModalSheet = $('soundModalSheet');
+  var soundModalCloseBtn = $('soundModalCloseBtn');
+  var timerSoundOptions = $('timerSoundOptions');
+  var alarmSoundOptions = $('alarmSoundOptions');
+
+  function loadSoundPrefs() {
+    try {
+      var raw = window.localStorage.getItem(SOUND_STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.timer) soundPrefs.timer = parsed.timer;
+        if (parsed && parsed.alarm) soundPrefs.alarm = parsed.alarm;
+      }
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  function saveSoundPrefs() {
+    try {
+      window.localStorage.setItem(SOUND_STORAGE_KEY, JSON.stringify(soundPrefs));
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
 
   if (refreshBtn) {
     refreshBtn.addEventListener('click', function () {
@@ -202,19 +232,46 @@
     playRadarPulse(0.705, 0.15, 2093.0, 0.62);
   }
 
+  function playChimePattern() {
+    // Bright, clear ascending Apple-like marimba chime
+    playTone(880.0, 0.00, 0.18, 0.34, 'triangle');
+    playTone(1174.66, 0.14, 0.18, 0.36, 'triangle');
+    playTone(1396.91, 0.28, 0.20, 0.38, 'triangle');
+    playTone(1760.0, 0.44, 0.42, 0.40, 'sine');
+  }
+
+  function playDingDongPattern() {
+    // Classic warm double doorbell / cafe chime (E6 -> C6)
+    playTone(1318.51, 0.00, 0.38, 0.42, 'sine');
+    playTone(2637.02, 0.00, 0.22, 0.16, 'sine');
+    playTone(1046.50, 0.34, 0.56, 0.44, 'sine');
+    playTone(2093.00, 0.34, 0.28, 0.14, 'sine');
+  }
+
+  function playSoundByKey(soundKey) {
+    if (soundKey === 'beep') {
+      playTimerPattern();
+      return 920;
+    }
+    if (soundKey === 'chime') {
+      playChimePattern();
+      return 1250;
+    }
+    if (soundKey === 'dingdong') {
+      playDingDongPattern();
+      return 1350;
+    }
+    playAlarmPattern();
+    return 1080;
+  }
+
   function startAlarmSoundLoop(soundKind) {
     stopAlarmSoundLoop();
-    if (soundKind === 'timer') {
-      playTimerPattern();
-      alarmSoundInterval = window.setInterval(function () {
-        playTimerPattern();
-      }, 920);
-    } else {
-      playAlarmPattern();
-      alarmSoundInterval = window.setInterval(function () {
-        playAlarmPattern();
-      }, 1080);
-    }
+    var key = soundKind === 'timer' ? soundPrefs.timer : soundPrefs.alarm;
+    var intervalMs = playSoundByKey(key);
+    alarmSoundInterval = window.setInterval(function () {
+      playSoundByKey(key);
+    }, intervalMs);
   }
 
   function stopAlarmSoundLoop() {
@@ -227,20 +284,80 @@
   function setSoundButtonEnabled() {
     soundUnlocked = true;
     soundToggleBtn.className = 'sound-btn sound-enabled';
-    soundBtnLabel.textContent = '소리 켜짐';
-    soundBtnIcon.innerHTML =
-      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
-      '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
-      '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>' +
-      '</svg>';
+    soundBtnLabel.textContent = '소리';
+  }
+
+  function renderSoundOptionsUI() {
+    var applyGroup = function (container, activeVal) {
+      if (!container) return;
+      var btns = container.getElementsByTagName('button');
+      var i;
+      for (i = 0; i < btns.length; i++) {
+        var val = btns[i].getAttribute('data-sound');
+        btns[i].className = val === activeVal ? 'sound-opt-btn active' : 'sound-opt-btn';
+      }
+    };
+    applyGroup(timerSoundOptions, soundPrefs.timer);
+    applyGroup(alarmSoundOptions, soundPrefs.alarm);
+  }
+
+  function openSoundModal() {
+    ensureAudioContext();
+    setSoundButtonEnabled();
+    renderSoundOptionsUI();
+    if (soundModalSheet) {
+      soundModalSheet.className = 'schedule-modal-sheet visible';
+      soundModalSheet.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function closeSoundModal() {
+    if (soundModalSheet) {
+      soundModalSheet.className = 'schedule-modal-sheet';
+      soundModalSheet.setAttribute('aria-hidden', 'true');
+    }
   }
 
   soundToggleBtn.addEventListener('click', function () {
-    ensureAudioContext();
-    setSoundButtonEnabled();
-    playUnlockChime();
+    openSoundModal();
   });
+
+  if (soundModalCloseBtn) {
+    soundModalCloseBtn.addEventListener('click', closeSoundModal);
+  }
+  if (soundModalSheet) {
+    soundModalSheet.addEventListener('click', function (e) {
+      if (e.target === soundModalSheet) closeSoundModal();
+    });
+  }
+  if (timerSoundOptions) {
+    timerSoundOptions.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || target.tagName !== 'BUTTON') return;
+      var key = target.getAttribute('data-sound');
+      if (!key) return;
+      soundPrefs.timer = key;
+      saveSoundPrefs();
+      renderSoundOptionsUI();
+      ensureAudioContext();
+      setSoundButtonEnabled();
+      playSoundByKey(key);
+    });
+  }
+  if (alarmSoundOptions) {
+    alarmSoundOptions.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || target.tagName !== 'BUTTON') return;
+      var key = target.getAttribute('data-sound');
+      if (!key) return;
+      soundPrefs.alarm = key;
+      saveSoundPrefs();
+      renderSoundOptionsUI();
+      ensureAudioContext();
+      setSoundButtonEnabled();
+      playSoundByKey(key);
+    });
+  }
 
   /* ----------------------------------------------------------
      2. Clock & Date Card (updates every 250ms for accuracy)
@@ -1315,7 +1432,7 @@
     setSoundButtonEnabled();
     triggerAlarmOverlay(
       '알람 미리듣기',
-      '매일 알람(아이폰 레이더음)이 울릴 때 이 소리가 반복됩니다.',
+      '설정한 매일 알람 소리가 울릴 때 이 소리가 반복됩니다.',
       'alarm'
     );
   });
@@ -2697,6 +2814,8 @@
      Initialize Dashboard
      ---------------------------------------------------------- */
   applyWeatherTheme(liveWeatherTheme, liveIsNight);
+  loadSoundPrefs();
+  renderSoundOptionsUI();
   loadAlarmState();
   loadScheduleConfig();
   renderScheduleView(false);
