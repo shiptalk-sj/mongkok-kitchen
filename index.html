@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261219-9">
+  <link rel="stylesheet" href="styles.css?v=20261219-10">
 </head>
 <body>
   <div class="viewport-stage">
@@ -421,17 +421,17 @@
                       <line x1="8" y1="17" x2="16" y2="17"></line>
                     </svg>
                   </div>
-                  <div class="schedule-empty-title">OneDrive 엑셀 또는 구글 시트를 연결해 주세요</div>
+                  <div class="schedule-empty-title">Google Drive PDF · 구글 시트를 연결해 주세요</div>
                   <div class="schedule-empty-desc">
-                    링크를 한 번만 붙여넣어 두면 엑셀에서 수정·저장할 때마다 주방 아이패드에 자동 반영됩니다.<br>
-                    화면을 왼쪽·오른쪽으로 스와이프하거나 상단 <strong>대시보드 · 스케줄</strong> 버튼으로 전환할 수 있습니다.
+                    PC 엑셀에서 이번 달 시트를 <strong>PDF로 저장</strong>해 구글 드라이브에 올려두면 아이패드에서 0.3초 만에 뜹니다.<br>
+                    수정할 때는 구글 드라이브의 <strong>버전 관리(새 버전 업로드)</strong>로 덮어쓰면 링크를 바꿀 필요가 없습니다.
                   </div>
                   <div class="schedule-steps-box">
-                    <div class="schedule-step-item"><strong>1.</strong> OneDrive 웹(onedrive.live.com)에서 엑셀 파일 열기</div>
-                    <div class="schedule-step-item"><strong>2.</strong> 상단 메뉴 <strong>파일 → 공유 → 포함(Embed)</strong> 클릭</div>
-                    <div class="schedule-step-item"><strong>3.</strong> 생성된 <code>&lt;iframe ...&gt;</code> 코드(또는 주소)를 그대로 복사해 아래 버튼으로 붙여넣기</div>
+                    <div class="schedule-step-item"><strong>1.</strong> PC 엑셀에서 이번 달 시트를 <strong>다른 이름으로 저장 → PDF</strong></div>
+                    <div class="schedule-step-item"><strong>2.</strong> 구글 드라이브 업로드 후 <strong>공유 → 링크가 있는 모든 사용자(뷰어) → 링크 복사</strong></div>
+                    <div class="schedule-step-item"><strong>3.</strong> 복사한 링크를 아래 버튼에 그대로 붙여넣기 *(미리보기 주소로 자동 변환)*</div>
                   </div>
-                  <button type="button" class="schedule-connect-btn" id="scheduleConnectBtn">+ OneDrive / 구글 시트 링크 연결하기</button>
+                  <button type="button" class="schedule-connect-btn" id="scheduleConnectBtn">+ 스케줄 PDF / 시트 링크 연결하기</button>
                 </div>
 
                 <!-- Iframe Embed View (OneDrive Excel / Google Sheets pubhtml) -->
@@ -453,7 +453,7 @@
       <div class="photo-mgr-header">
         <div>
           <div class="photo-mgr-title">스케줄 링크 설정</div>
-          <div class="photo-mgr-sub">OneDrive 포함(&lt;iframe&gt;) 코드나 구글 시트 웹 게시 링크를 그대로 붙여넣으세요</div>
+          <div class="photo-mgr-sub">Google Drive PDF 공유 링크, 구글 시트, OneDrive 코드를 그대로 붙여넣으세요</div>
         </div>
         <button type="button" class="voice-close-btn" id="scheduleModalCloseBtn" aria-label="닫기">✕</button>
       </div>
@@ -464,10 +464,10 @@
         </div>
         <div class="schedule-field-group">
           <div class="schedule-field-label-row">
-            <label class="schedule-field-label" for="scheduleUrlInput">OneDrive 포함 코드 또는 URL</label>
+            <label class="schedule-field-label" for="scheduleUrlInput">Google Drive PDF 공유 링크 또는 URL</label>
             <span class="schedule-url-len" id="scheduleUrlLen">0자</span>
           </div>
-          <textarea class="schedule-textarea" id="scheduleUrlInput" rows="6" placeholder="예: <iframe src=&quot;https://onedrive.live.com/embed?...&quot;></iframe> 또는 https://docs.google.com/spreadsheets/..."></textarea>
+          <textarea class="schedule-textarea" id="scheduleUrlInput" rows="6" placeholder="예: https://drive.google.com/file/d/.../view?usp=sharing (자동으로 미리보기 주소로 변환됩니다)"></textarea>
         </div>
         <div class="schedule-modal-footer">
           <button type="submit" class="schedule-save-btn">저장 및 불러오기</button>
@@ -541,6 +541,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261219-9"></script>
+  <script src="app.js?v=20261219-10"></script>
 </body>
 </html>

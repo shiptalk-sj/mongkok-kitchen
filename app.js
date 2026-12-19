@@ -2063,6 +2063,14 @@
       }
     }
     trimmed = trimmed.replace(/&amp;/g, '&').replace(/\s+/g, '').trim();
+    // Auto-convert Google Drive share links into lightweight /preview embed URLs (works great on iPadOS 15!)
+    var gdriveFileM = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+    if (!gdriveFileM) {
+      gdriveFileM = trimmed.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([a-zA-Z0-9_-]+)/i);
+    }
+    if (gdriveFileM && gdriveFileM[1]) {
+      return 'https://drive.google.com/file/d/' + gdriveFileM[1] + '/preview';
+    }
     // Encode raw single quotes so iframe src stays valid
     trimmed = trimmed.replace(/'/g, '%27');
     return trimmed;
@@ -2071,6 +2079,7 @@
   function detectScheduleType(url) {
     if (!url) return 'none';
     if (/output=csv/i.test(url) || /\.csv(\?|$)/i.test(url)) return 'csv';
+    if (/drive\.google\.com\/file\/d\//i.test(url)) return 'gdrive';
     if (/onedrive\.live\.com|1drv\.ms|sharepoint\.com|office\.com/i.test(url)) return 'onedrive';
     if (/docs\.google\.com\/spreadsheets/i.test(url)) return 'gsheets';
     return 'iframe';
@@ -2223,7 +2232,11 @@
         });
     } else {
       scheduleSourceBadge.textContent =
-        kind === 'onedrive' ? 'OneDrive 엑셀 연동됨' : (kind === 'gsheets' ? 'Google 시트 연동됨' : '웹 문서 연동됨');
+        kind === 'gdrive'
+          ? 'Google Drive PDF 연동됨'
+          : (kind === 'onedrive'
+            ? 'OneDrive 엑셀 연동됨'
+            : (kind === 'gsheets' ? 'Google 시트 연동됨' : '웹 문서 연동됨'));
       scheduleCsvWrap.className = 'schedule-csv-wrap';
       scheduleCsvWrap.innerHTML = '';
       scheduleIframe.className = 'schedule-iframe visible';
