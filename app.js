@@ -1491,7 +1491,7 @@
       photoLayerA.className = 'photo-layer';
       photoLayerB.className = 'photo-layer';
       photoCounterBadge.textContent = '0 / 0';
-      photoCaption.textContent = '';
+      if (photoCaption) photoCaption.textContent = '';
       return;
     }
 
@@ -1522,7 +1522,7 @@
     }
 
     photoCounterBadge.textContent = (currentPhotoIndex + 1) + ' / ' + photoItems.length;
-    photoCaption.textContent = item.caption || '';
+    if (photoCaption) photoCaption.textContent = '';
 
     if (isLightboxOpen && lightboxImg) {
       lightboxImg.src = item.url;
