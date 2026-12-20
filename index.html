@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Mongkok Kitchen">
   <meta name="format-detection" content="telephone=no">
   <title>Mongkok Kitchen</title>
-  <link rel="stylesheet" href="styles.css?v=20261220-03">
+  <link rel="stylesheet" href="styles.css?v=20261220-04">
 </head>
 <body>
   <div class="viewport-stage">
@@ -25,6 +25,7 @@
             <button type="button" class="page-switch-btn active" id="navDashboardBtn" role="tab" aria-selected="true">대시보드</button>
             <button type="button" class="page-switch-btn" id="navScheduleBtn" role="tab" aria-selected="false">스케줄</button>
             <button type="button" class="page-switch-btn" id="navRecipeBtn" role="tab" aria-selected="false">레시피</button>
+            <button type="button" class="page-switch-btn" id="navRouletteBtn" role="tab" aria-selected="false">룰렛</button>
           </div>
           <div class="top-status-pills" id="topStatusPills"></div>
         </div>
@@ -501,6 +502,38 @@
               </div>
             </article>
           </section>
+
+          <!-- PAGE 4: Two-stage Menu Roulette (종류 → 세부 메뉴) -->
+          <section class="page-slide roulette-page" id="pageRoulette" aria-label="메뉴 룰렛 화면">
+            <div class="card roulette-card">
+              <div class="roulette-wheel-area">
+                <div class="roulette-wheel-wrap" id="rouletteWheelWrap">
+                  <div class="roulette-pointer" aria-hidden="true"></div>
+                  <canvas class="roulette-wheel" id="rouletteWheel" width="560" height="560" aria-label="메뉴 룰렛"></canvas>
+                  <button type="button" class="roulette-hub" id="rouletteHubBtn" aria-label="룰렛 돌리기">START</button>
+                </div>
+              </div>
+
+              <div class="roulette-panel">
+                <div class="roulette-steps">
+                  <span class="roulette-step active" id="rouletteStep1">① 종류</span>
+                  <span class="roulette-step-arrow">›</span>
+                  <span class="roulette-step" id="rouletteStep2">② 메뉴</span>
+                </div>
+                <h2 class="roulette-title" id="rouletteTitle">오늘 뭐 먹지?</h2>
+                <p class="roulette-sub" id="rouletteSub">먼저 음식 종류를 골라볼게요</p>
+
+                <div class="roulette-result" id="rouletteResult">
+                  <div class="roulette-result-emoji" id="rouletteResultEmoji">🎲</div>
+                  <div class="roulette-result-text" id="rouletteResultText">?</div>
+                  <div class="roulette-result-path" id="rouletteResultPath">&nbsp;</div>
+                </div>
+
+                <button type="button" class="roulette-spin-btn" id="rouletteSpinBtn">돌리기</button>
+                <button type="button" class="roulette-reset-btn" id="rouletteResetBtn">처음부터</button>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </div>
@@ -689,6 +722,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261220-03"></script>
+  <script src="app.js?v=20261220-04"></script>
 </body>
 </html>

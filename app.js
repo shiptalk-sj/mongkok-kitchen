@@ -2666,6 +2666,7 @@
   var navDashboardBtn = $('navDashboardBtn');
   var navScheduleBtn = $('navScheduleBtn');
   var navRecipeBtn = $('navRecipeBtn');
+  var navRouletteBtn = $('navRouletteBtn');
 
   var scheduleCard = $('scheduleCard');
   var scheduleCardAnchor = $('scheduleCardAnchor');
@@ -2702,7 +2703,7 @@
   var scheduleUnlinkBtn = $('scheduleUnlinkBtn');
 
   var activePageIndex = 0; // 0 = Dashboard, 1 = Schedule, 2 = Recipe
-  var PAGE_COUNT = 3;
+  var PAGE_COUNT = 4;
   var scheduleConfig = {
     title: '우리 아이 스케줄',
     url: ''
@@ -2722,11 +2723,12 @@
     if (pagesTrack) {
       pagesTrack.className = idx === 1
         ? 'pages-track show-schedule'
-        : (idx === 2 ? 'pages-track show-recipe' : 'pages-track');
+        : (idx === 2 ? 'pages-track show-recipe' : (idx === 3 ? 'pages-track show-roulette' : 'pages-track'));
     }
     setNavBtnState(navDashboardBtn, idx === 0);
     setNavBtnState(navScheduleBtn, idx === 1);
     setNavBtnState(navRecipeBtn, idx === 2);
+    setNavBtnState(navRouletteBtn, idx === 3);
   }
 
   if (navDashboardBtn) {
@@ -2742,6 +2744,11 @@
   if (navRecipeBtn) {
     navRecipeBtn.addEventListener('click', function () {
       goToPage(2);
+    });
+  }
+  if (navRouletteBtn) {
+    navRouletteBtn.addEventListener('click', function () {
+      goToPage(3);
     });
   }
   if (topStatusPills) {
@@ -3317,6 +3324,258 @@
       closeScheduleModal();
       showVoiceToast('스케줄 연결을 해제했습니다.', false);
     });
+  }
+
+  /* ----------------------------------------------------------
+     Two-stage Menu Roulette (종류 → 세부 메뉴)
+     ---------------------------------------------------------- */
+  var ROULETTE_CATEGORIES = [
+    { name: '양식', emoji: '🍝', colors: ['#FF9F43', '#FFB56B'],
+      menus: ['파스타', '피자', '스테이크', '햄버거', '리조또', '샌드위치', '그라탕', '감바스'] },
+    { name: '중식', emoji: '🥟', colors: ['#EE5253', '#F47272'],
+      menus: ['짜장면', '짬뽕', '탕수육', '볶음밥', '마파두부', '깐풍기', '양장피', '마라탕'] },
+    { name: '일식', emoji: '🍣', colors: ['#2E86DE', '#54A0FF'],
+      menus: ['초밥', '라멘', '돈가스', '우동', '규동', '소바', '텐동', '오코노미야키'] },
+    { name: '한식', emoji: '🍚', colors: ['#10AC84', '#1DD1A1'],
+      menus: ['김치찌개', '된장찌개', '불고기', '비빔밥', '삼겹살', '제육볶음', '떡볶이', '칼국수'] },
+    { name: '기타', emoji: '🌮', colors: ['#8854D0', '#A55EEA'],
+      menus: ['쌀국수', '팟타이', '커리', '타코', '분짜', '케밥', '나시고렝', '월남쌈'] }
+  ];
+  var ROULETTE_SPIN_MS = 4200;
+
+  var rouletteWheel = $('rouletteWheel');
+  var rouletteHubBtn = $('rouletteHubBtn');
+  var rouletteSpinBtn = $('rouletteSpinBtn');
+  var rouletteResetBtn = $('rouletteResetBtn');
+  var rouletteTitle = $('rouletteTitle');
+  var rouletteSub = $('rouletteSub');
+  var rouletteResult = $('rouletteResult');
+  var rouletteResultEmoji = $('rouletteResultEmoji');
+  var rouletteResultText = $('rouletteResultText');
+  var rouletteResultPath = $('rouletteResultPath');
+  var rouletteStep1 = $('rouletteStep1');
+  var rouletteStep2 = $('rouletteStep2');
+
+  var rouletteStage = 1;          // 1 = category, 2 = menu
+  var rouletteCategory = null;    // chosen category object
+  var rouletteItems = [];
+  var rouletteColors = [];
+  var rouletteRotation = 0;
+  var rouletteSpinning = false;
+  var rouletteTimer = null;
+
+  function drawRouletteWheel() {
+    if (!rouletteWheel || !rouletteWheel.getContext) return;
+    var cssSize = 560;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (rouletteWheel.width !== cssSize * dpr) {
+      rouletteWheel.width = cssSize * dpr;
+      rouletteWheel.height = cssSize * dpr;
+    }
+    var ctx = rouletteWheel.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssSize, cssSize);
+
+    var cx = cssSize / 2;
+    var cy = cssSize / 2;
+    var r = cssSize / 2 - 4;
+    var n = rouletteItems.length;
+    var seg = (Math.PI * 2) / n;
+    var i, start, end, item;
+
+    for (i = 0; i < n; i++) {
+      // Slice i spans clockwise from the top (-90deg)
+      start = -Math.PI / 2 + i * seg;
+      end = start + seg;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, end, false);
+      ctx.closePath();
+      ctx.fillStyle = rouletteColors[i % rouletteColors.length];
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.stroke();
+
+      item = rouletteItems[i];
+      ctx.save();
+      ctx.translate(cx, cy);
+      // Tangential text with letters pointing outward: the winning slice (always stopped at the top) reads upright
+      ctx.rotate(start + seg / 2 + Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = 'rgba(0,0,0,0.28)';
+      ctx.shadowBlur = 4;
+      if (rouletteStage === 1) {
+        ctx.font = '800 36px -apple-system, "Apple SD Gothic Neo", sans-serif';
+        ctx.fillText(item.label, 0, -(r - 62));
+        ctx.font = '44px -apple-system, sans-serif';
+        ctx.fillText(item.emoji, 0, -(r - 128));
+      } else {
+        var len = item.label.length;
+        var fs = len >= 6 ? 22 : (len >= 5 ? 25 : 28);
+        ctx.font = '800 ' + fs + 'px -apple-system, "Apple SD Gothic Neo", sans-serif';
+        ctx.fillText(item.label, 0, -(r - 54));
+      }
+      ctx.restore();
+    }
+
+    // Outer ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.stroke();
+  }
+
+  function setWheelRotation(deg, animate) {
+    if (!rouletteWheel) return;
+    if (!animate) {
+      rouletteWheel.style.webkitTransition = 'none';
+      rouletteWheel.style.transition = 'none';
+    }
+    rouletteWheel.style.webkitTransform = 'rotate(' + deg + 'deg)';
+    rouletteWheel.style.transform = 'rotate(' + deg + 'deg)';
+    if (!animate) {
+      void rouletteWheel.offsetHeight;
+      rouletteWheel.style.webkitTransition = '';
+      rouletteWheel.style.transition = '';
+    }
+  }
+
+  function setRouletteButtonsDisabled(disabled) {
+    if (rouletteSpinBtn) rouletteSpinBtn.disabled = disabled;
+    if (rouletteHubBtn) rouletteHubBtn.disabled = disabled;
+    if (rouletteResetBtn) rouletteResetBtn.disabled = disabled;
+  }
+
+  function renderRouletteStageUI() {
+    if (rouletteStage === 1) {
+      rouletteStep1.className = 'roulette-step active';
+      rouletteStep2.className = 'roulette-step';
+      rouletteTitle.textContent = '오늘 뭐 먹지?';
+      rouletteSub.textContent = '먼저 음식 종류를 골라볼게요';
+      rouletteSpinBtn.textContent = '종류 돌리기';
+    } else {
+      rouletteStep1.className = 'roulette-step done';
+      rouletteStep2.className = 'roulette-step active';
+      rouletteTitle.textContent = rouletteCategory.emoji + ' ' + rouletteCategory.name + ' 중에서 뭐 먹을까?';
+      rouletteSub.textContent = '이제 세부 메뉴를 돌려보세요';
+      rouletteSpinBtn.textContent = '메뉴 돌리기';
+    }
+  }
+
+  function loadRouletteStage(stage, category) {
+    var i;
+    rouletteStage = stage;
+    rouletteCategory = category || null;
+    rouletteItems = [];
+    if (stage === 1) {
+      rouletteColors = [];
+      for (i = 0; i < ROULETTE_CATEGORIES.length; i++) {
+        rouletteItems.push({ label: ROULETTE_CATEGORIES[i].name, emoji: ROULETTE_CATEGORIES[i].emoji, ref: ROULETTE_CATEGORIES[i] });
+        rouletteColors.push(ROULETTE_CATEGORIES[i].colors[0]);
+      }
+    } else {
+      rouletteColors = category.colors;
+      for (i = 0; i < category.menus.length; i++) {
+        rouletteItems.push({ label: category.menus[i] });
+      }
+    }
+    rouletteRotation = 0;
+    setWheelRotation(0, false);
+    drawRouletteWheel();
+    renderRouletteStageUI();
+  }
+
+  function showRouletteResult(emoji, text, path, isFinal) {
+    rouletteResultEmoji.textContent = emoji;
+    rouletteResultText.textContent = text;
+    rouletteResultPath.innerHTML = path || '&nbsp;';
+    rouletteResult.className = 'roulette-result';
+    if (isFinal) {
+      void rouletteResult.offsetWidth;
+      rouletteResult.className = 'roulette-result is-final';
+    }
+  }
+
+  function playRouletteDing(isFinal) {
+    try {
+      ensureAudioContext();
+      if (isFinal) {
+        playTone(1046.5, 0, 0.18, 0.32, 'triangle');
+        playTone(1318.5, 0.14, 0.18, 0.32, 'triangle');
+        playTone(1568.0, 0.28, 0.32, 0.34, 'triangle');
+      } else {
+        playTone(880.0, 0, 0.16, 0.28, 'triangle');
+        playTone(1174.7, 0.13, 0.24, 0.3, 'triangle');
+      }
+    } catch (e) {
+      // Sound is optional
+    }
+  }
+
+  function spinRoulette() {
+    if (rouletteSpinning || !rouletteItems.length) return;
+    ensureAudioContext();
+    rouletteSpinning = true;
+    setRouletteButtonsDisabled(true);
+    showRouletteResult('🎲', '돌리는 중...', rouletteStage === 2 ? rouletteCategory.name : '', false);
+
+    var n = rouletteItems.length;
+    var segDeg = 360 / n;
+    var pick = Math.floor(Math.random() * n);
+    var jitter = (Math.random() - 0.5) * segDeg * 0.6;
+    var landAngle = pick * segDeg + segDeg / 2 + jitter;   // wheel angle that must end up under the top pointer
+    var targetMod = ((360 - landAngle) % 360 + 360) % 360;
+    var currentMod = ((rouletteRotation % 360) + 360) % 360;
+    var delta = ((targetMod - currentMod) % 360 + 360) % 360;
+    rouletteRotation = rouletteRotation + 360 * 6 + delta;
+    setWheelRotation(rouletteRotation, true);
+
+    if (rouletteTimer) window.clearTimeout(rouletteTimer);
+    rouletteTimer = window.setTimeout(function () {
+      rouletteSpinning = false;
+      var chosen = rouletteItems[pick];
+      if (rouletteStage === 1) {
+        var cat = chosen.ref;
+        showRouletteResult(cat.emoji, cat.name + '!', '세부 메뉴 룰렛으로 넘어가요', false);
+        playRouletteDing(false);
+        rouletteTimer = window.setTimeout(function () {
+          rouletteWheel.className = 'roulette-wheel is-swapping';
+          rouletteTimer = window.setTimeout(function () {
+            loadRouletteStage(2, cat);
+            showRouletteResult(cat.emoji, '?', cat.name + ' 메뉴 중에서 골라요', false);
+            rouletteWheel.className = 'roulette-wheel';
+            setRouletteButtonsDisabled(false);
+          }, 260);
+        }, 1400);
+      } else {
+        showRouletteResult(rouletteCategory.emoji, chosen.label, rouletteCategory.name + ' → <b>' + chosen.label + '</b>', true);
+        rouletteTitle.textContent = '오늘은 ' + chosen.label + ' 어때요?';
+        rouletteSub.textContent = '마음에 안 들면 한 번 더 돌려도 돼요';
+        rouletteSpinBtn.textContent = '다시 돌리기';
+        playRouletteDing(true);
+        setRouletteButtonsDisabled(false);
+      }
+    }, ROULETTE_SPIN_MS + 80);
+  }
+
+  function resetRoulette() {
+    if (rouletteSpinning) return;
+    if (rouletteTimer) window.clearTimeout(rouletteTimer);
+    rouletteWheel.className = 'roulette-wheel';
+    loadRouletteStage(1, null);
+    showRouletteResult('🎲', '?', '', false);
+    setRouletteButtonsDisabled(false);
+  }
+
+  if (rouletteWheel) {
+    if (rouletteSpinBtn) rouletteSpinBtn.addEventListener('click', spinRoulette);
+    if (rouletteHubBtn) rouletteHubBtn.addEventListener('click', spinRoulette);
+    if (rouletteResetBtn) rouletteResetBtn.addEventListener('click', resetRoulette);
+    loadRouletteStage(1, null);
   }
 
   /* ----------------------------------------------------------

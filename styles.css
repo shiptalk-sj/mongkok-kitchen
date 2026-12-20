@@ -386,7 +386,7 @@ button:active {
 }
 
 .pages-track {
-  width: 300%;
+  width: 400%;
   height: 100%;
   display: -webkit-flex;
   display: flex;
@@ -399,17 +399,22 @@ button:active {
 }
 
 .pages-track.show-schedule {
-  -webkit-transform: translate3d(-33.3333%, 0, 0);
-  transform: translate3d(-33.3333%, 0, 0);
+  -webkit-transform: translate3d(-25%, 0, 0);
+  transform: translate3d(-25%, 0, 0);
 }
 
 .pages-track.show-recipe {
-  -webkit-transform: translate3d(-66.6667%, 0, 0);
-  transform: translate3d(-66.6667%, 0, 0);
+  -webkit-transform: translate3d(-50%, 0, 0);
+  transform: translate3d(-50%, 0, 0);
+}
+
+.pages-track.show-roulette {
+  -webkit-transform: translate3d(-75%, 0, 0);
+  transform: translate3d(-75%, 0, 0);
 }
 
 .page-slide {
-  width: 33.3333%;
+  width: 25%;
   height: 100%;
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
@@ -5472,4 +5477,258 @@ body.is-night-mode .clock-fs-ny-city {
 
 body.is-night-mode .clock-fs-ny-sep {
   color: rgba(255, 255, 255, 0.25);
+}
+
+/* ==========================================================
+   PAGE 4: Two-stage Menu Roulette
+   ========================================================== */
+.roulette-page {
+  display: -webkit-flex;
+  display: flex;
+}
+
+.roulette-card {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 0 28px 0 20px;
+}
+
+.roulette-wheel-area {
+  width: 600px;
+  min-width: 600px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+
+.roulette-wheel-wrap {
+  position: relative;
+  width: 560px;
+  height: 560px;
+}
+
+.roulette-wheel {
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  display: block;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  -webkit-transform: rotate(0deg);
+  transform: rotate(0deg);
+  -webkit-transition: -webkit-transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 0.99), opacity 0.25s ease;
+  transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 0.99), opacity 0.25s ease;
+}
+
+.roulette-wheel.is-swapping {
+  opacity: 0;
+}
+
+/* Downward pointer at the top center of the wheel */
+.roulette-pointer {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  margin-left: -18px;
+  border-left: 18px solid transparent;
+  border-right: 18px solid transparent;
+  border-top: 34px solid #FF3B30;
+  -webkit-filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.3));
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.3));
+}
+
+.roulette-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  border: 5px solid #1D1D1F;
+  color: #1D1D1F;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.roulette-hub:disabled {
+  color: #AEAEB2;
+}
+
+.roulette-panel {
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+  padding-left: 12px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.roulette-steps {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.roulette-step {
+  padding: 6px 12px;
+  border-radius: 14px;
+  background-color: #F2F2F7;
+  color: #8E8E93;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.roulette-step.active {
+  background-color: #FF9500;
+  color: #FFFFFF;
+}
+
+.roulette-step.done {
+  background-color: #FFF4E5;
+  color: #C25E00;
+}
+
+.roulette-step-arrow {
+  margin: 0 8px;
+  color: #C7C7CC;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.roulette-title {
+  margin: 0 0 6px 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  color: #1D1D1F;
+}
+
+.roulette-sub {
+  margin: 0 0 20px 0;
+  font-size: 15px;
+  color: #6E6E73;
+  line-height: 1.45;
+}
+
+.roulette-result {
+  padding: 22px 16px;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  background-color: #F5F5F7;
+  text-align: center;
+}
+
+.roulette-result.is-final {
+  background-color: #FFF4E5;
+  -webkit-animation: roulettePop 0.45s ease;
+  animation: roulettePop 0.45s ease;
+}
+
+@-webkit-keyframes roulettePop {
+  0% { -webkit-transform: scale(0.92); }
+  60% { -webkit-transform: scale(1.04); }
+  100% { -webkit-transform: scale(1); }
+}
+@keyframes roulettePop {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+.roulette-result-emoji {
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.roulette-result-text {
+  margin-top: 6px;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.6px;
+  color: #1D1D1F;
+}
+
+.roulette-result-path {
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #8E8E93;
+}
+
+.roulette-spin-btn {
+  height: 60px;
+  margin-bottom: 10px;
+  border-radius: 18px;
+  background-color: #FF9500;
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(255, 149, 0, 0.3);
+}
+
+.roulette-spin-btn:disabled {
+  opacity: 0.5;
+}
+
+.roulette-reset-btn {
+  height: 46px;
+  border-radius: 14px;
+  background-color: #F2F2F7;
+  color: #3A3A3C;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+body.is-night-mode .roulette-card {
+  background-color: rgba(28, 33, 46, 0.94);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.is-night-mode .roulette-title,
+body.is-night-mode .roulette-result-text {
+  color: #FFFFFF;
+}
+
+body.is-night-mode .roulette-sub,
+body.is-night-mode .roulette-result-path {
+  color: rgba(235, 235, 245, 0.62);
+}
+
+body.is-night-mode .roulette-result,
+body.is-night-mode .roulette-step,
+body.is-night-mode .roulette-reset-btn {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(235, 235, 245, 0.75);
+}
+
+body.is-night-mode .roulette-result.is-final {
+  background-color: rgba(255, 159, 10, 0.16);
+}
+
+body.is-night-mode .roulette-step.active {
+  background-color: #FF9F0A;
+  color: #FFFFFF;
+}
+
+body.is-night-mode .roulette-step.done {
+  background-color: rgba(255, 159, 10, 0.2);
+  color: #FFB340;
 }
