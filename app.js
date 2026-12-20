@@ -3329,17 +3329,23 @@
   /* ----------------------------------------------------------
      Two-stage Menu Roulette (종류 → 세부 메뉴)
      ---------------------------------------------------------- */
+  // Each menu has its own emoji so the wheel slice and the final result show the matching picture
   var ROULETTE_CATEGORIES = [
     { name: '양식', emoji: '🍝', colors: ['#FF9F43', '#FFB56B'],
-      menus: ['파스타', '피자', '스테이크', '햄버거', '리조또', '샌드위치', '그라탕', '감바스'] },
+      menus: [['파스타', '🍝'], ['피자', '🍕'], ['스테이크', '🥩'], ['햄버거', '🍔'],
+              ['리조또', '🥘'], ['샌드위치', '🥪'], ['그라탕', '🧀'], ['감바스', '🦐']] },
     { name: '중식', emoji: '🥟', colors: ['#EE5253', '#F47272'],
-      menus: ['짜장면', '짬뽕', '탕수육', '볶음밥', '마파두부', '깐풍기', '양장피', '마라탕'] },
+      menus: [['짜장면', '🥢'], ['짬뽕', '🍜'], ['탕수육', '🍖'], ['볶음밥', '🍳'],
+              ['마파두부', '🌶️'], ['깐풍기', '🍗'], ['양장피', '🥗'], ['마라탕', '🍲']] },
     { name: '일식', emoji: '🍣', colors: ['#2E86DE', '#54A0FF'],
-      menus: ['초밥', '라멘', '돈가스', '우동', '규동', '소바', '텐동', '오코노미야키'] },
+      menus: [['초밥', '🍣'], ['라멘', '🍜'], ['돈가스', '🍱'], ['우동', '🍥'],
+              ['규동', '🍚'], ['소바', '🥢'], ['텐동', '🍤'], ['오코노미야키', '🥞']] },
     { name: '한식', emoji: '🍚', colors: ['#10AC84', '#1DD1A1'],
-      menus: ['김치찌개', '된장찌개', '불고기', '비빔밥', '삼겹살', '제육볶음', '떡볶이', '칼국수'] },
+      menus: [['김치찌개', '🍲'], ['된장찌개', '🥘'], ['불고기', '🍖'], ['비빔밥', '🍚'],
+              ['삼겹살', '🥓'], ['제육볶음', '🐷'], ['떡볶이', '🍢'], ['칼국수', '🍜']] },
     { name: '기타', emoji: '🌮', colors: ['#8854D0', '#A55EEA'],
-      menus: ['쌀국수', '팟타이', '커리', '타코', '분짜', '케밥', '나시고렝', '월남쌈'] }
+      menus: [['쌀국수', '🍜'], ['팟타이', '🥡'], ['커리', '🍛'], ['타코', '🌮'],
+              ['분짜', '🥢'], ['케밥', '🥙'], ['나시고렝', '🍳'], ['월남쌈', '🥬']] }
   ];
   var ROULETTE_SPIN_MS = 4200;
 
@@ -3416,7 +3422,9 @@
         var len = item.label.length;
         var fs = len >= 6 ? 22 : (len >= 5 ? 25 : 28);
         ctx.font = '800 ' + fs + 'px -apple-system, "Apple SD Gothic Neo", sans-serif';
-        ctx.fillText(item.label, 0, -(r - 54));
+        ctx.fillText(item.label, 0, -(r - 50));
+        ctx.font = '36px -apple-system, sans-serif';
+        ctx.fillText(item.emoji, 0, -(r - 104));
       }
       ctx.restore();
     }
@@ -3480,7 +3488,7 @@
     } else {
       rouletteColors = category.colors;
       for (i = 0; i < category.menus.length; i++) {
-        rouletteItems.push({ label: category.menus[i] });
+        rouletteItems.push({ label: category.menus[i][0], emoji: category.menus[i][1] });
       }
     }
     rouletteRotation = 0;
@@ -3552,7 +3560,7 @@
           }, 260);
         }, 1400);
       } else {
-        showRouletteResult(rouletteCategory.emoji, chosen.label, rouletteCategory.name + ' → <b>' + chosen.label + '</b>', true);
+        showRouletteResult(chosen.emoji, chosen.label, rouletteCategory.emoji + ' ' + rouletteCategory.name + ' → <b>' + chosen.label + '</b>', true);
         rouletteTitle.textContent = '오늘은 ' + chosen.label + ' 어때요?';
         rouletteSub.textContent = '마음에 안 들면 한 번 더 돌려도 돼요';
         rouletteSpinBtn.textContent = '다시 돌리기';
